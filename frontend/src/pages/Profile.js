@@ -1,0 +1,110 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth, axiosInstance } from '../App';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
+
+const Profile = () => {
+  const navigate = useNavigate();
+  const { user, refreshUser } = useAuth();
+  const [profile, setProfile] = useState({
+    profile_country: user?.profile_country || '',
+    profile_specialty: user?.profile_specialty || '',
+  });
+
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    toast.info('تحديث الملف الشخصي سيكون متاحًا قريبًا');
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50" data-testid="profile-page">
+      <div className="max-w-2xl mx-auto px-4 py-8">
+        <Button
+          onClick={() => navigate(-1)}
+          data-testid="back-button"
+          variant="ghost"
+          className="mb-6 gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          عودة
+        </Button>
+
+        <Card className="shadow-xl">
+          <CardHeader>
+            <CardTitle className="text-3xl">الملف الشخصي</CardTitle>
+            <CardDescription>إدارة معلوماتك الشخصية</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label>البريد الإلكتروني</Label>
+              <Input value={user?.email} disabled className="bg-gray-100" />
+            </div>
+
+            <div className="space-y-2">
+              <Label>الدور</Label>
+              <Input value={user?.role} disabled className="bg-gray-100" />
+            </div>
+
+            <div className="space-y-2">
+              <Label>حالة الحساب</Label>
+              <Input
+                value={
+                  user?.approval_status === 'approved'
+                    ? 'موافق عليه'
+                    : user?.approval_status === 'pending'
+                    ? 'بانتظار الموافقة'
+                    : user?.approval_status === 'suspended'
+                    ? 'معلّق'
+                    : 'مرفوض'
+                }
+                disabled
+                className="bg-gray-100"
+              />
+            </div>
+
+            <form onSubmit={handleUpdate} className="space-y-4 pt-4 border-t">
+              <div className="space-y-2">
+                <Label htmlFor="country">الدولة</Label>
+                <Input
+                  id="country"
+                  data-testid="country-input"
+                  value={profile.profile_country}
+                  onChange={(e) => setProfile({ ...profile, profile_country: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="specialty">التخصص</Label>
+                <Input
+                  id="specialty"
+                  data-testid="specialty-input"
+                  value={profile.profile_specialty}
+                  onChange={(e) => setProfile({ ...profile, profile_specialty: e.target.value })}
+                />
+              </div>
+
+              <Button
+                type="submit"
+                data-testid="update-profile-btn"
+                className="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+              >
+                تحديث الملف
+              </Button>
+            </form>
+
+            <div className="pt-4 border-t text-center text-sm text-gray-500">
+              <p>عضو منذ {new Date(user?.created_at).toLocaleDateString('ar-SA')}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default Profile;
