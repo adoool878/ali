@@ -1,0 +1,191 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth, axiosInstance } from '../App';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { toast } from 'sonner';
+import { Sparkles } from 'lucide-react';
+
+const Auth = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [signupData, setSignupData] = useState({
+    email: '',
+    password: '',
+    profile_country: '',
+    profile_specialty: '',
+  });
+
+  const [loginData, setLoginData] = useState({
+    email: '',
+    password: '',
+  });
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const { data } = await axiosInstance.post('/auth/signup', signupData);
+      toast.success('تم إنشاء الحساب بنجاح!');
+      // Auto login
+      const loginRes = await axiosInstance.post('/auth/login', {
+        email: signupData.email,
+        password: signupData.password,
+      });
+      login(loginRes.data.access_token, loginRes.data.user);
+      if (loginRes.data.user.approval_status === 'pending') {
+        navigate('/pending');
+      } else {
+        navigate('/home');
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ أثناء إنشاء الحساب');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const { data } = await axiosInstance.post('/auth/login', loginData);
+      login(data.access_token, data.user);
+      toast.success('مرحبًا بعودتك!');
+      if (data.user.approval_status === 'pending') {
+        navigate('/pending');
+      } else {
+        navigate('/home');
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'بيانات تسجيل الدخول غير صحيحة');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-2xl">
+        <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <Sparkles className="w-12 h-12 text-emerald-600" />
+          </div>
+          <CardTitle className="text-3xl gradient-text">مجتمع عربي</CardTitle>
+          <CardDescription>انضم إلى مجتمعنا التفاعلي</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="login" data-testid="tab-login">تسجيل الدخول</TabsTrigger>
+              <TabsTrigger value="signup" data-testid="tab-signup">إنشاء حساب</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="login">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <Label htmlFor="login-email">البريد الإلكتروني</Label>
+                  <Input
+                    id="login-email"
+                    data-testid="login-email-input"
+                    type="email"
+                    required
+                    value={loginData.email}
+                    onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="login-password">كلمة المرور</Label>
+                  <Input
+                    id="login-password"
+                    data-testid="login-password-input"
+                    type="password"
+                    required
+                    value={loginData.password}
+                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  data-testid="login-submit-btn"
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                >
+                  {isLoading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
+                </Button>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="signup">
+              <form onSubmit={handleSignup} className="space-y-4">
+                <div>
+                  <Label htmlFor="signup-email">البريد الإلكتروني</Label>
+                  <Input
+                    id="signup-email"
+                    data-testid="signup-email-input"
+                    type="email"
+                    required
+                    value={signupData.email}
+                    onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="signup-password">كلمة المرور</Label>
+                  <Input
+                    id="signup-password"
+                    data-testid="signup-password-input"
+                    type="password"
+                    required
+                    value={signupData.password}
+                    onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="signup-country">الدولة</Label>
+                  <Input
+                    id="signup-country"
+                    data-testid="signup-country-input"
+                    type="text"
+                    value={signupData.profile_country}
+                    onChange={(e) => setSignupData({ ...signupData, profile_country: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="signup-specialty">التخصص</Label>
+                  <Input
+                    id="signup-specialty"
+                    data-testid="signup-specialty-input"
+                    type="text"
+                    value={signupData.profile_specialty}
+                    onChange={(e) => setSignupData({ ...signupData, profile_specialty: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  data-testid="signup-submit-btn"
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                >
+                  {isLoading ? 'جاري إنشاء الحساب...' : 'إنشاء حساب'}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default Auth;
