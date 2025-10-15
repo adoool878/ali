@@ -1,0 +1,212 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth, axiosInstance } from '../App';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Home as HomeIcon, PlusCircle, Brain, User, LogOut, Shield, AlertCircle } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import { toast } from 'sonner';
+
+const HomeFeed = () => {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [posts, setPosts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user?.approval_status === 'pending') {
+      navigate('/pending');
+      return;
+    }
+    if (user?.approval_status === 'suspended') {
+      toast.error('حسابك معلّق مؤقتًا');
+    }
+    fetchCategories();
+    fetchPosts();
+  }, [user, navigate]);
+
+  const fetchCategories = async () => {
+    try {
+      const { data } = await axiosInstance.get('/categories');
+      setCategories(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchPosts = async (category = '') => {
+    try {
+      const { data } = await axiosInstance.get('/posts', {
+        params: category ? { category } : {},
+      });
+      setPosts(data);
+    } catch (error) {
+      toast.error('حدث خطأ في تحميل المنشورات');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCategoryChange = (value) => {
+    setSelectedCategory(value);
+    fetchPosts(value);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50" data-testid="home-feed">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <HomeIcon className="w-6 h-6 text-emerald-600" />
+            <h1 className="text-2xl font-bold gradient-text">الرئيسية</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            {(user?.role === 'admin' || user?.role === 'moderator') && (
+              <Button
+                onClick={() => navigate('/admin')}
+                data-testid="admin-dashboard-btn"
+                variant="outline"
+                size="sm"
+                className="gap-2"
+              >
+                <Shield className="w-4 h-4" />
+                لوحة التحكم
+              </Button>
+            )}
+            <Button
+              onClick={() => navigate('/ai')}
+              data-testid="ai-assistant-btn"
+              variant="outline"
+              size="sm"
+              className="gap-2"
+            >
+              <Brain className="w-4 h-4" />
+              المساعد الذكي
+            </Button>
+            <Button
+              onClick={() => navigate('/profile')}
+              data-testid="profile-btn"
+              variant="outline"
+              size="sm"
+            >
+              <User className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={logout}
+              data-testid="logout-btn"
+              variant="ghost"
+              size="sm"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Suspended Alert */}
+      {user?.approval_status === 'suspended' && (
+        <div className="bg-red-50 border-b border-red-200 px-4 py-3" data-testid="suspended-alert">
+          <div className="max-w-7xl mx-auto flex items-center gap-3 text-red-800">
+            <AlertCircle className="w-5 h-5" />
+            <span>حسابك معلّق مؤقتًا. يمكنك القراءة فقط.</span>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid md:grid-cols-4 gap-6">
+          {/* Sidebar */}
+          <div className="md:col-span-1 space-y-4">
+            {user?.approval_status === 'approved' && (
+              <Button
+                onClick={() => navigate('/create-post')}
+                data-testid="create-post-btn"
+                className="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white gap-2"
+              >
+                <PlusCircle className="w-5 h-5" />
+                منشور جديد
+              </Button>
+            )}
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">الفئات</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Select value={selectedCategory} onValueChange={handleCategoryChange}>
+                  <SelectTrigger data-testid="category-filter">
+                    <SelectValue placeholder="كل الفئات" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">كل الفئات</SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Posts Feed */}
+          <div className="md:col-span-3 space-y-4">
+            {loading ? (
+              <div className="flex justify-center py-12">
+                <div className="spinner"></div>
+              </div>
+            ) : posts.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-gray-500">
+                  لا توجد منشورات حاليًا
+                </CardContent>
+              </Card>
+            ) : (
+              posts.map((post) => (
+                <Card
+                  key={post.id}
+                  className="card-hover cursor-pointer"
+                  onClick={() => navigate(`/posts/${post.id}`)}
+                  data-testid={`post-card-${post.id}`}
+                >
+                  <CardHeader>
+                    <CardTitle className="text-xl">{post.title}</CardTitle>
+                    <CardDescription>
+                      بواسطة {post.author_email || 'مستخدم'} •{' '}
+                      {new Date(post.created_at).toLocaleDateString('ar-SA')}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="prose prose-sm max-w-none line-clamp-3">
+                      <ReactMarkdown>{post.body_markdown.substring(0, 200) + '...'}</ReactMarkdown>
+                    </div>
+                    {post.tags.length > 0 && (
+                      <div className="flex gap-2 mt-4 flex-wrap">
+                        {post.tags.map((tag, idx) => (
+                          <span
+                            key={idx}
+                            className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HomeFeed;
