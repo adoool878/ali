@@ -1,72 +1,791 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Literal
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+import jwt
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import markdown
+import base64
+from PyPDF2 import PdfReader
+import io
+import asyncio
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
+app = FastAPI(title="Arabic Community Platform")
 api_router = APIRouter(prefix="/api")
 
+security = HTTPBearer()
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+JWT_SECRET = os.getenv("JWT_SECRET_KEY")
+JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "43200"))
+EMERGENT_KEY = os.getenv("EMERGENT_LLM_KEY")
+
+# ========== Models ==========
+
+class AppSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: int = Field(default=1)
+    auto_approve_new_users: bool = Field(default=False)
+    onboarding_message: Optional[str] = Field(default="مرحبًا بك في المجتمع!")
+
+class UserBase(BaseModel):
+    email: EmailStr
+    role: Literal["member", "moderator", "admin"] = "member"
+    approval_status: Literal["pending", "approved", "rejected", "suspended"] = "pending"
+    profile_country: Optional[str] = None
+    profile_specialty: Optional[str] = None
+
+class User(UserBase):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    password_hash: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_login_at: Optional[datetime] = None
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserSignup(BaseModel):
+    email: EmailStr
+    password: str
+    profile_country: Optional[str] = None
+    profile_specialty: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    role: str
+    approval_status: str
+    profile_country: Optional[str]
+    profile_specialty: Optional[str]
+    created_at: datetime
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+class Category(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: Literal["ecommerce", "e_marketing", "ai", "affiliate", "learning", "useful_links"]
+    slug: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Tag(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    slug: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Post(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    author_id: str
+    title: str
+    body_markdown: str
+    category_id: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    is_published: bool = True
+    published_at: Optional[datetime] = None
+    visibility: Literal["public", "members"] = "members"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class PostCreate(BaseModel):
+    title: str
+    body_markdown: str
+    category_id: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    visibility: Literal["public", "members"] = "members"
+
+class PostResponse(BaseModel):
+    id: str
+    author_id: str
+    author_email: Optional[str] = None
+    title: str
+    body_markdown: str
+    category_id: Optional[str]
+    tags: List[str]
+    is_published: bool
+    visibility: str
+    created_at: datetime
+    updated_at: datetime
+
+class Comment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    post_id: str
+    author_id: str
+    body_markdown: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CommentCreate(BaseModel):
+    body_markdown: str
+
+class CommentResponse(BaseModel):
+    id: str
+    post_id: str
+    author_id: str
+    author_email: Optional[str] = None
+    body_markdown: str
+    created_at: datetime
+
+class Attachment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    post_id: str
+    kind: Literal["image", "pdf", "video", "link"]
+    url: Optional[str] = None
+    file_data: Optional[str] = None  # base64
+    file_size: Optional[int] = None
+    mime_type: Optional[str] = None
+    title: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AttachmentResponse(BaseModel):
+    id: str
+    post_id: str
+    kind: str
+    url: Optional[str]
+    title: Optional[str]
+    file_size: Optional[int]
+    mime_type: Optional[str]
+    created_at: datetime
+
+class AIConversation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    title: str = "محادثة جديدة"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_activity_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AIMessage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    conversation_id: str
+    role: Literal["user", "assistant", "system"]
+    content: str
+    citations: List[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AIAskRequest(BaseModel):
+    message: str
+    conversation_id: Optional[str] = None
+    category: Optional[str] = None
+    tags: Optional[List[str]] = None
+
+class AIAskResponse(BaseModel):
+    conversation_id: str
+    answer: str
+    citations: List[dict]
+    message_id: str
+
+class AIFeedback(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    message_id: str
+    user_id: str
+    rating: Literal["up", "down"]
+    notes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class AIFeedbackRequest(BaseModel):
+    message_id: str
+    rating: Literal["up", "down"]
+    notes: Optional[str] = None
+
+class DocumentChunk(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    source_type: Literal["post", "attachment"]
+    source_id: str
+    chunk_index: int
+    text: str
+    category_id: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ModerationFlag(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    target_type: Literal["post", "comment"]
+    target_id: str
+    reason: str
+    status: Literal["open", "reviewed", "actioned"] = "open"
+    created_by: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    resolved_at: Optional[datetime] = None
+
+class AuditLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    actor_id: str
+    action: str
+    target_type: Optional[str] = None
+    target_id: Optional[str] = None
+    meta: dict = Field(default_factory=dict)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# ========== Auth Helpers ==========
+
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
+
+def create_token(user_id: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE)
+    payload = {"sub": user_id, "exp": expire}
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="مستخدم غير موجود")
+        return user
+    except:
+        raise HTTPException(status_code=401, detail="رمز غير صالح")
+
+async def require_approved(user: dict = Depends(get_current_user)) -> dict:
+    if user["approval_status"] != "approved":
+        raise HTTPException(status_code=403, detail="حسابك بحاجة إلى موافقة الأدمن")
+    return user
+
+async def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] not in ["admin", "moderator"]:
+        raise HTTPException(status_code=403, detail="صلاحيات غير كافية")
+    return user
+
+# ========== Workflow Helpers ==========
+
+async def auto_approve_workflow(user_id: str):
+    settings_doc = await db.app_settings.find_one({"id": 1}, {"_id": 0})
+    if not settings_doc:
+        settings_doc = {"id": 1, "auto_approve_new_users": False}
+        await db.app_settings.insert_one(settings_doc)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    if settings_doc.get("auto_approve_new_users", False):
+        await db.users.update_one({"id": user_id}, {"$set": {"approval_status": "approved"}})
+        await db.audit_logs.insert_one({
+            "id": str(uuid.uuid4()),
+            "actor_id": "system",
+            "action": "auto_approve_user",
+            "target_type": "user",
+            "target_id": user_id,
+            "meta": {},
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+        return True
+    return False
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+async def index_post_to_rag(post_id: str):
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post or not post.get("is_published"):
+        return
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    text = f"{post.get('title', '')}\n\n{post.get('body_markdown', '')}"
+    chunks = [text[i:i+1000] for i in range(0, len(text), 1000)]
     
-    return status_checks
+    for idx, chunk_text in enumerate(chunks):
+        chunk_doc = {
+            "id": str(uuid.uuid4()),
+            "source_type": "post",
+            "source_id": post_id,
+            "chunk_index": idx,
+            "text": chunk_text,
+            "category_id": post.get("category_id"),
+            "tags": post.get("tags", []),
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.document_chunks.insert_one(chunk_doc)
 
-# Include the router in the main app
+# ========== Routes ==========
+
+@api_router.post("/auth/signup", response_model=UserResponse)
+async def signup(data: UserSignup):
+    existing = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="البريد الإلكتروني مستخدم بالفعل")
+    
+    user = User(
+        id=str(uuid.uuid4()),
+        email=data.email,
+        password_hash=hash_password(data.password),
+        profile_country=data.profile_country,
+        profile_specialty=data.profile_specialty,
+        approval_status="pending"
+    )
+    
+    user_dict = user.model_dump()
+    user_dict["created_at"] = user_dict["created_at"].isoformat()
+    await db.users.insert_one(user_dict)
+    
+    auto_approved = await auto_approve_workflow(user.id)
+    
+    if auto_approved:
+        user.approval_status = "approved"
+    
+    return UserResponse(
+        id=user.id,
+        email=user.email,
+        role=user.role,
+        approval_status=user.approval_status,
+        profile_country=user.profile_country,
+        profile_specialty=user.profile_specialty,
+        created_at=user.created_at
+    )
+
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(data: UserLogin):
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if not user or not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(status_code=400, detail="بريد إلكتروني أو كلمة مرور خاطئة")
+    
+    if user["approval_status"] == "rejected":
+        raise HTTPException(status_code=403, detail="تم رفض حسابك. تواصل مع الدعم")
+    
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"last_login_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    token = create_token(user["id"])
+    
+    return TokenResponse(
+        access_token=token,
+        user=UserResponse(
+            id=user["id"],
+            email=user["email"],
+            role=user["role"],
+            approval_status=user["approval_status"],
+            profile_country=user.get("profile_country"),
+            profile_specialty=user.get("profile_specialty"),
+            created_at=datetime.fromisoformat(user["created_at"])
+        )
+    )
+
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_me(user: dict = Depends(get_current_user)):
+    return UserResponse(
+        id=user["id"],
+        email=user["email"],
+        role=user["role"],
+        approval_status=user["approval_status"],
+        profile_country=user.get("profile_country"),
+        profile_specialty=user.get("profile_specialty"),
+        created_at=datetime.fromisoformat(user["created_at"])
+    )
+
+@api_router.get("/settings")
+async def get_settings(user: dict = Depends(require_admin)):
+    settings = await db.app_settings.find_one({"id": 1}, {"_id": 0})
+    if not settings:
+        settings = {"id": 1, "auto_approve_new_users": False, "onboarding_message": "مرحبًا بك!"}
+    return settings
+
+@api_router.patch("/settings")
+async def update_settings(auto_approve: Optional[bool] = None, onboarding_message: Optional[str] = None, user: dict = Depends(require_admin)):
+    update_data = {}
+    if auto_approve is not None:
+        update_data["auto_approve_new_users"] = auto_approve
+    if onboarding_message is not None:
+        update_data["onboarding_message"] = onboarding_message
+    
+    await db.app_settings.update_one({"id": 1}, {"$set": update_data}, upsert=True)
+    return {"message": "تم تحديث الإعدادات"}
+
+@api_router.get("/users")
+async def list_users(status: Optional[str] = None, user: dict = Depends(require_admin)):
+    query = {}
+    if status:
+        query["approval_status"] = status
+    users = await db.users.find(query, {"_id": 0, "password_hash": 0}).to_list(1000)
+    return users
+
+@api_router.post("/users/{user_id}/approve")
+async def approve_user(user_id: str, admin: dict = Depends(require_admin)):
+    await db.users.update_one({"id": user_id}, {"$set": {"approval_status": "approved"}})
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "approve_user",
+        "target_type": "user",
+        "target_id": user_id,
+        "meta": {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    return {"message": "تمت الموافقة على المستخدم"}
+
+@api_router.post("/users/{user_id}/reject")
+async def reject_user(user_id: str, admin: dict = Depends(require_admin)):
+    await db.users.update_one({"id": user_id}, {"$set": {"approval_status": "rejected"}})
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "reject_user",
+        "target_type": "user",
+        "target_id": user_id,
+        "meta": {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    return {"message": "تم رفض المستخدم"}
+
+@api_router.post("/users/{user_id}/suspend")
+async def suspend_user(user_id: str, admin: dict = Depends(require_admin)):
+    await db.users.update_one({"id": user_id}, {"$set": {"approval_status": "suspended"}})
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "suspend_user",
+        "target_type": "user",
+        "target_id": user_id,
+        "meta": {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    return {"message": "تم تعليق المستخدم"}
+
+@api_router.post("/users/{user_id}/unsuspend")
+async def unsuspend_user(user_id: str, admin: dict = Depends(require_admin)):
+    await db.users.update_one({"id": user_id}, {"$set": {"approval_status": "approved"}})
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "unsuspend_user",
+        "target_type": "user",
+        "target_id": user_id,
+        "meta": {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    return {"message": "تم إلغاء تعليق المستخدم"}
+
+@api_router.get("/categories")
+async def get_categories():
+    categories = await db.categories.find({}, {"_id": 0}).to_list(100)
+    if not categories:
+        default_cats = [
+            {"id": str(uuid.uuid4()), "name": "ecommerce", "slug": "ecommerce", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": str(uuid.uuid4()), "name": "e_marketing", "slug": "e_marketing", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": str(uuid.uuid4()), "name": "ai", "slug": "ai", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": str(uuid.uuid4()), "name": "affiliate", "slug": "affiliate", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": str(uuid.uuid4()), "name": "learning", "slug": "learning", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": str(uuid.uuid4()), "name": "useful_links", "slug": "useful_links", "created_at": datetime.now(timezone.utc).isoformat()},
+        ]
+        await db.categories.insert_many(default_cats)
+        categories = default_cats
+    return categories
+
+@api_router.get("/posts", response_model=List[PostResponse])
+async def get_posts(category: Optional[str] = None, tag: Optional[str] = None, visibility: Optional[str] = None):
+    query = {"is_published": True}
+    if category:
+        query["category_id"] = category
+    if tag:
+        query["tags"] = tag
+    if visibility:
+        query["visibility"] = visibility
+    
+    posts = await db.posts.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    for post in posts:
+        post["created_at"] = datetime.fromisoformat(post["created_at"])
+        post["updated_at"] = datetime.fromisoformat(post["updated_at"])
+        author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1})
+        post["author_email"] = author.get("email") if author else None
+    
+    return posts
+
+@api_router.get("/posts/{post_id}", response_model=PostResponse)
+async def get_post(post_id: str):
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    
+    post["created_at"] = datetime.fromisoformat(post["created_at"])
+    post["updated_at"] = datetime.fromisoformat(post["updated_at"])
+    author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1})
+    post["author_email"] = author.get("email") if author else None
+    
+    return post
+
+@api_router.post("/posts", response_model=PostResponse)
+async def create_post(data: PostCreate, user: dict = Depends(require_approved)):
+    post = Post(
+        id=str(uuid.uuid4()),
+        author_id=user["id"],
+        title=data.title,
+        body_markdown=data.body_markdown,
+        category_id=data.category_id,
+        tags=data.tags,
+        visibility=data.visibility,
+        published_at=datetime.now(timezone.utc)
+    )
+    
+    post_dict = post.model_dump()
+    post_dict["created_at"] = post_dict["created_at"].isoformat()
+    post_dict["updated_at"] = post_dict["updated_at"].isoformat()
+    if post_dict["published_at"]:
+        post_dict["published_at"] = post_dict["published_at"].isoformat()
+    
+    await db.posts.insert_one(post_dict)
+    
+    asyncio.create_task(index_post_to_rag(post.id))
+    
+    author = await db.users.find_one({"id": post.author_id}, {"_id": 0, "email": 1})
+    
+    return PostResponse(
+        id=post.id,
+        author_id=post.author_id,
+        author_email=author.get("email") if author else None,
+        title=post.title,
+        body_markdown=post.body_markdown,
+        category_id=post.category_id,
+        tags=post.tags,
+        is_published=post.is_published,
+        visibility=post.visibility,
+        created_at=post.created_at,
+        updated_at=post.updated_at
+    )
+
+@api_router.get("/posts/{post_id}/comments", response_model=List[CommentResponse])
+async def get_comments(post_id: str):
+    comments = await db.comments.find({"post_id": post_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    for comment in comments:
+        comment["created_at"] = datetime.fromisoformat(comment["created_at"])
+        author = await db.users.find_one({"id": comment["author_id"]}, {"_id": 0, "email": 1})
+        comment["author_email"] = author.get("email") if author else None
+    
+    return comments
+
+@api_router.post("/posts/{post_id}/comments", response_model=CommentResponse)
+async def create_comment(post_id: str, data: CommentCreate, user: dict = Depends(require_approved)):
+    comment = Comment(
+        id=str(uuid.uuid4()),
+        post_id=post_id,
+        author_id=user["id"],
+        body_markdown=data.body_markdown
+    )
+    
+    comment_dict = comment.model_dump()
+    comment_dict["created_at"] = comment_dict["created_at"].isoformat()
+    await db.comments.insert_one(comment_dict)
+    
+    author = await db.users.find_one({"id": comment.author_id}, {"_id": 0, "email": 1})
+    
+    return CommentResponse(
+        id=comment.id,
+        post_id=comment.post_id,
+        author_id=comment.author_id,
+        author_email=author.get("email") if author else None,
+        body_markdown=comment.body_markdown,
+        created_at=comment.created_at
+    )
+
+@api_router.post("/posts/{post_id}/attachments/upload")
+async def upload_attachment(
+    post_id: str,
+    file: UploadFile = File(...),
+    user: dict = Depends(require_approved)
+):
+    content = await file.read()
+    file_size = len(content)
+    
+    if file.content_type and file.content_type.startswith("image/"):
+        if file_size > 5 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="حجم الصورة يجب أن يكون أقل من 5MB")
+        kind = "image"
+    elif file.content_type == "application/pdf":
+        if file_size > 20 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="حجم PDF يجب أن يكون أقل من 20MB")
+        kind = "pdf"
+    elif file.content_type and file.content_type.startswith("video/"):
+        if file_size > 200 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="حجم الفيديو يجب أن يكون أقل من 200MB")
+        kind = "video"
+    else:
+        raise HTTPException(status_code=400, detail="نوع ملف غير مدعوم")
+    
+    file_data_b64 = base64.b64encode(content).decode("utf-8")
+    
+    attachment = Attachment(
+        id=str(uuid.uuid4()),
+        post_id=post_id,
+        kind=kind,
+        file_data=file_data_b64,
+        file_size=file_size,
+        mime_type=file.content_type,
+        title=file.filename
+    )
+    
+    attach_dict = attachment.model_dump()
+    attach_dict["created_at"] = attach_dict["created_at"].isoformat()
+    await db.attachments.insert_one(attach_dict)
+    
+    return {"id": attachment.id, "message": "تم رفع الملف بنجاح"}
+
+@api_router.get("/posts/{post_id}/attachments", response_model=List[AttachmentResponse])
+async def get_attachments(post_id: str):
+    attachments = await db.attachments.find({"post_id": post_id}, {"_id": 0, "file_data": 0}).to_list(100)
+    
+    for att in attachments:
+        att["created_at"] = datetime.fromisoformat(att["created_at"])
+    
+    return attachments
+
+@api_router.get("/attachments/{attachment_id}/download")
+async def download_attachment(attachment_id: str):
+    attachment = await db.attachments.find_one({"id": attachment_id}, {"_id": 0})
+    if not attachment:
+        raise HTTPException(status_code=404, detail="المرفق غير موجود")
+    
+    file_data = base64.b64decode(attachment["file_data"])
+    from fastapi.responses import Response
+    return Response(content=file_data, media_type=attachment.get("mime_type", "application/octet-stream"))
+
+@api_router.post("/ai/ask", response_model=AIAskResponse)
+async def ai_ask(data: AIAskRequest, user: dict = Depends(require_approved)):
+    conversation_id = data.conversation_id
+    if not conversation_id:
+        conv = AIConversation(
+            id=str(uuid.uuid4()),
+            user_id=user["id"],
+            title=data.message[:50]
+        )
+        conv_dict = conv.model_dump()
+        conv_dict["created_at"] = conv_dict["created_at"].isoformat()
+        conv_dict["last_activity_at"] = conv_dict["last_activity_at"].isoformat()
+        await db.ai_conversations.insert_one(conv_dict)
+        conversation_id = conv.id
+    
+    query = {}
+    if data.category:
+        query["category_id"] = data.category
+    if data.tags:
+        query["tags"] = {"$in": data.tags}
+    
+    chunks = await db.document_chunks.find(query, {"_id": 0}).limit(5).to_list(5)
+    context = "\n\n".join([c["text"] for c in chunks])
+    
+    system_prompt = f"""أنت مساعد مجتمع عربي. ابدأ بخلاصة قصيرة، ثم خطوات عملية.
+اعتمد على محتوى المجتمع وأظهر 'المصادر' عند الاقتضاء.
+ارفض التفاعل إن لم يكن المستخدم معتمدًا (approved).
+احترم RTL، واستخدم لغة واضحة ومحايدة.
+
+السياق:
+{context}"""
+    
+    try:
+        llm_chat = LlmChat(
+            api_key=EMERGENT_KEY,
+            session_id=conversation_id,
+            system_message=system_prompt
+        )
+        llm_chat.with_model("openai", "gpt-4o")
+        
+        user_msg = UserMessage(text=data.message)
+        response_text = await llm_chat.send_message(user_msg)
+        
+        user_message = AIMessage(
+            id=str(uuid.uuid4()),
+            conversation_id=conversation_id,
+            role="user",
+            content=data.message
+        )
+        assistant_message = AIMessage(
+            id=str(uuid.uuid4()),
+            conversation_id=conversation_id,
+            role="assistant",
+            content=response_text,
+            citations=[c["source_id"] for c in chunks]
+        )
+        
+        user_msg_dict = user_message.model_dump()
+        user_msg_dict["created_at"] = user_msg_dict["created_at"].isoformat()
+        await db.ai_messages.insert_one(user_msg_dict)
+        
+        asst_msg_dict = assistant_message.model_dump()
+        asst_msg_dict["created_at"] = asst_msg_dict["created_at"].isoformat()
+        await db.ai_messages.insert_one(asst_msg_dict)
+        
+        await db.ai_conversations.update_one(
+            {"id": conversation_id},
+            {"$set": {"last_activity_at": datetime.now(timezone.utc).isoformat()}}
+        )
+        
+        citations = [{"post_id": c["source_id"], "text": c["text"][:100]} for c in chunks]
+        
+        return AIAskResponse(
+            conversation_id=conversation_id,
+            answer=response_text,
+            citations=citations,
+            message_id=assistant_message.id
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في المساعد الذكي: {str(e)}")
+
+@api_router.get("/ai/conversations")
+async def get_conversations(user: dict = Depends(require_approved)):
+    conversations = await db.ai_conversations.find({"user_id": user["id"]}, {"_id": 0}).sort("last_activity_at", -1).to_list(100)
+    return conversations
+
+@api_router.get("/ai/conversations/{conversation_id}/messages")
+async def get_conversation_messages(conversation_id: str, user: dict = Depends(require_approved)):
+    messages = await db.ai_messages.find({"conversation_id": conversation_id}, {"_id": 0}).sort("created_at", 1).to_list(1000)
+    return messages
+
+@api_router.post("/ai/feedback")
+async def ai_feedback(data: AIFeedbackRequest, user: dict = Depends(require_approved)):
+    feedback = AIFeedback(
+        id=str(uuid.uuid4()),
+        message_id=data.message_id,
+        user_id=user["id"],
+        rating=data.rating,
+        notes=data.notes
+    )
+    
+    feedback_dict = feedback.model_dump()
+    feedback_dict["created_at"] = feedback_dict["created_at"].isoformat()
+    await db.ai_feedbacks.insert_one(feedback_dict)
+    
+    return {"message": "شكرًا لتقييمك!"}
+
+@api_router.post("/admin/reindex")
+async def reindex_rag(admin: dict = Depends(require_admin)):
+    await db.document_chunks.delete_many({})
+    
+    posts = await db.posts.find({"is_published": True}, {"_id": 0}).to_list(10000)
+    
+    for post in posts:
+        await index_post_to_rag(post["id"])
+    
+    return {"message": f"تمت إعادة فهرسة {len(posts)} منشور"}
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +796,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
