@@ -1,53 +1,96 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect, createContext, useContext } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import './App.css';
+import Landing from './pages/Landing';
+import Auth from './pages/Auth';
+import PendingApproval from './pages/PendingApproval';
+import HomeFeed from './pages/HomeFeed';
+import PostDetail from './pages/PostDetail';
+import CreatePost from './pages/CreatePost';
+import AIAssistant from './pages/AIAssistant';
+import AdminDashboard from './pages/AdminDashboard';
+import Profile from './pages/Profile';
+import { Toaster } from './components/ui/sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+const AuthContext = createContext(null);
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+export const useAuth = () => useContext(AuthContext);
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+export const axiosInstance = axios.create({
+  baseURL: API,
+});
+
+axiosInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
 function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        const { data } = await axiosInstance.get('/auth/me');
+        setUser(data);
+      } catch (error) {
+        localStorage.removeItem('token');
+        setUser(null);
+      }
+    }
+    setLoading(false);
+  };
+
+  const login = (token, userData) => {
+    localStorage.setItem('token', token);
+    setUser(userData);
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    setUser(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-sky-50">
+        <div className="text-2xl font-semibold text-gray-700">جاري التحميل...</div>
+      </div>
+    );
+  }
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <AuthContext.Provider value={{ user, login, logout, refreshUser: checkAuth }}>
+      <div className="App" dir="rtl">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={user ? <Navigate to="/home" /> : <Landing />} />
+            <Route path="/auth" element={!user ? <Auth /> : <Navigate to="/home" />} />
+            <Route path="/pending" element={user ? <PendingApproval /> : <Navigate to="/auth" />} />
+            <Route path="/home" element={user ? <HomeFeed /> : <Navigate to="/auth" />} />
+            <Route path="/posts/:id" element={user ? <PostDetail /> : <Navigate to="/auth" />} />
+            <Route path="/create-post" element={user ? <CreatePost /> : <Navigate to="/auth" />} />
+            <Route path="/ai" element={user ? <AIAssistant /> : <Navigate to="/auth" />} />
+            <Route path="/admin" element={user?.role === 'admin' || user?.role === 'moderator' ? <AdminDashboard /> : <Navigate to="/home" />} />
+            <Route path="/profile" element={user ? <Profile /> : <Navigate to="/auth" />} />
+          </Routes>
+        </BrowserRouter>
+        <Toaster position="top-center" richColors />
+      </div>
+    </AuthContext.Provider>
   );
 }
 
