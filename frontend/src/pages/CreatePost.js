@@ -1,0 +1,188 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth, axiosInstance } from '../App';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Textarea } from '../components/ui/textarea';
+import { Label } from '../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { ArrowLeft, Upload } from 'lucide-react';
+import { toast } from 'sonner';
+
+const CreatePost = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [categories, setCategories] = useState([]);
+  const [formData, setFormData] = useState({
+    title: '',
+    body_markdown: '',
+    category_id: '',
+    tags: '',
+    visibility: 'members',
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user?.approval_status !== 'approved') {
+      toast.error('لا يمكنك إنشاء منشورات حاليًا');
+      navigate('/home');
+      return;
+    }
+    fetchCategories();
+  }, [user, navigate]);
+
+  const fetchCategories = async () => {
+    try {
+      const { data } = await axiosInstance.get('/categories');
+      setCategories(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const tagsArray = formData.tags
+        .split(',')
+        .map((t) => t.trim())
+        .filter((t) => t);
+
+      const { data } = await axiosInstance.post('/posts', {
+        ...formData,
+        tags: tagsArray,
+      });
+
+      toast.success('تم إنشاء المنشور بنجاح');
+      navigate(`/posts/${data.id}`);
+    } catch (error) {
+      toast.error('حدث خطأ في إنشاء المنشور');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50" data-testid="create-post-page">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <Button
+          onClick={() => navigate(-1)}
+          data-testid="back-button"
+          variant="ghost"
+          className="mb-6 gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          عودة
+        </Button>
+
+        <Card className="shadow-xl">
+          <CardHeader>
+            <CardTitle className="text-3xl">منشور جديد</CardTitle>
+            <CardDescription>شارك معرفتك مع المجتمع</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <Label htmlFor="title">العنوان *</Label>
+                <Input
+                  id="title"
+                  data-testid="post-title-input"
+                  type="text"
+                  required
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  className="mt-2"
+                  placeholder="عنوان المنشور"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="body">المحتوى (Markdown) *</Label>
+                <Textarea
+                  id="body"
+                  data-testid="post-body-input"
+                  required
+                  value={formData.body_markdown}
+                  onChange={(e) => setFormData({ ...formData, body_markdown: e.target.value })}
+                  className="mt-2"
+                  rows={12}
+                  placeholder="اكتب محتوى المنشور بصيغة Markdown"
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  يمكنك استخدام Markdown للتنسيق: **نص عريض** *نص مائل* # عنوان
+                </p>
+              </div>
+
+              <div>
+                <Label htmlFor="category">الفئة</Label>
+                <Select value={formData.category_id} onValueChange={(value) => setFormData({ ...formData, category_id: value })}>
+                  <SelectTrigger className="mt-2" data-testid="category-select">
+                    <SelectValue placeholder="اختر فئة" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="tags">الوسوم</Label>
+                <Input
+                  id="tags"
+                  data-testid="tags-input"
+                  type="text"
+                  value={formData.tags}
+                  onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                  className="mt-2"
+                  placeholder="وسما1, وسما2, وسما3"
+                />
+                <p className="text-sm text-gray-500 mt-1">افصل بين الوسوم بفاصلة</p>
+              </div>
+
+              <div>
+                <Label htmlFor="visibility">الظهور</Label>
+                <Select value={formData.visibility} onValueChange={(value) => setFormData({ ...formData, visibility: value })}>
+                  <SelectTrigger className="mt-2" data-testid="visibility-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="members">للأعضاء فقط</SelectItem>
+                    <SelectItem value="public">عام</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex gap-3">
+                <Button
+                  type="submit"
+                  data-testid="submit-post-btn"
+                  disabled={isSubmitting}
+                  className="bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white flex-1"
+                >
+                  {isSubmitting ? 'جاري النشر...' : 'نشر المنشور'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate(-1)}
+                  data-testid="cancel-btn"
+                >
+                  إلغاء
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default CreatePost;

@@ -1,0 +1,185 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth, axiosInstance } from '../App';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Textarea } from '../components/ui/textarea';
+import { ArrowLeft, MessageSquare } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { toast } from 'sonner';
+
+const PostDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [post, setPost] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [newComment, setNewComment] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPost();
+    fetchComments();
+  }, [id]);
+
+  const fetchPost = async () => {
+    try {
+      const { data } = await axiosInstance.get(`/posts/${id}`);
+      setPost(data);
+    } catch (error) {
+      toast.error('حدث خطأ في تحميل المنشور');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchComments = async () => {
+    try {
+      const { data } = await axiosInstance.get(`/posts/${id}/comments`);
+      setComments(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+    if (user?.approval_status !== 'approved') {
+      toast.error('لا يمكنك التعليق حاليًا');
+      return;
+    }
+
+    try {
+      const { data } = await axiosInstance.post(`/posts/${id}/comments`, {
+        body_markdown: newComment,
+      });
+      setComments([data, ...comments]);
+      setNewComment('');
+      toast.success('تم إضافة التعليق');
+    } catch (error) {
+      toast.error('حدث خطأ في إضافة التعليق');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-sky-50">
+        <div className="spinner"></div>
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-sky-50">
+        <Card>
+          <CardContent className="py-12 text-center text-gray-500">
+            لم يتم العثور على المنشور
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50" data-testid="post-detail">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <Button
+          onClick={() => navigate(-1)}
+          data-testid="back-button"
+          variant="ghost"
+          className="mb-6 gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          عودة
+        </Button>
+
+        {/* Post Card */}
+        <Card className="shadow-xl mb-8">
+          <CardHeader>
+            <CardTitle className="text-3xl">{post.title}</CardTitle>
+            <CardDescription className="text-base">
+              بواسطة {post.author_email || 'مستخدم'} •{' '}
+              {new Date(post.created_at).toLocaleDateString('ar-SA')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="prose prose-lg max-w-none" dir="rtl">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.body_markdown}</ReactMarkdown>
+            </div>
+            {post.tags.length > 0 && (
+              <div className="flex gap-2 mt-6 flex-wrap">
+                {post.tags.map((tag, idx) => (
+                  <span
+                    key={idx}
+                    className="text-sm bg-emerald-100 text-emerald-800 px-4 py-2 rounded-full"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Comments Section */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5" />
+              <CardTitle>التعليقات ({comments.length})</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Add Comment */}
+            {user?.approval_status === 'approved' && (
+              <div className="border-b border-gray-200 pb-4 mb-4">
+                <Textarea
+                  data-testid="comment-input"
+                  placeholder="اكتب تعليقك..."
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  className="mb-3"
+                  rows={3}
+                />
+                <Button
+                  onClick={handleAddComment}
+                  data-testid="add-comment-btn"
+                  className="bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                >
+                  إضافة تعليق
+                </Button>
+              </div>
+            )}
+
+            {/* Comments List */}
+            <div className="space-y-4">
+              {comments.length === 0 ? (
+                <p className="text-center text-gray-500 py-8">لا توجد تعليقات بعد</p>
+              ) : (
+                comments.map((comment) => (
+                  <div key={comment.id} className="bg-gray-50 rounded-lg p-4" data-testid={`comment-${comment.id}`}>
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="font-semibold text-gray-700">
+                        {comment.author_email || 'مستخدم'}
+                      </span>
+                      <span className="text-sm text-gray-500">
+                        {new Date(comment.created_at).toLocaleDateString('ar-SA')}
+                      </span>
+                    </div>
+                    <div className="prose prose-sm max-w-none" dir="rtl">
+                      <ReactMarkdown>{comment.body_markdown}</ReactMarkdown>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default PostDetail;
