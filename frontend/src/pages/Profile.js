@@ -96,6 +96,39 @@ const Profile = () => {
             <CardDescription>إدارة معلوماتك الشخصية</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Avatar Section */}
+            <div className="flex flex-col items-center gap-4 pb-6 border-b">
+              <div className="relative">
+                <Avatar className="w-32 h-32">
+                  <AvatarImage src={avatarPreview || getDefaultAvatar()} alt="الصورة الشخصية" />
+                  <AvatarFallback>
+                    <UserIcon className="w-16 h-16 text-gray-400" />
+                  </AvatarFallback>
+                </Avatar>
+                <Button
+                  size="sm"
+                  className="absolute bottom-0 left-0 rounded-full w-10 h-10 p-0 bg-emerald-600 hover:bg-emerald-700"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  data-testid="change-avatar-btn"
+                >
+                  <Camera className="w-5 h-5" />
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                  data-testid="avatar-input"
+                />
+              </div>
+              <div className="text-center">
+                <p className="text-sm text-gray-600">اضغط على الكاميرا لتغيير الصورة</p>
+                <p className="text-xs text-gray-500 mt-1">حجم الصورة: أقل من 2MB</p>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label>البريد الإلكتروني</Label>
               <Input value={user?.email} disabled className="bg-gray-100" />
