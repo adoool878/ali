@@ -1154,7 +1154,8 @@ async def download_attachment(attachment_id: str):
     file_data_field = attachment["file_data"]
     
     # Check if it's a filename (new system) or base64 data (old system)
-    if len(file_data_field) < 500 and not file_data_field.startswith("data:"):
+    # Backward compatibility for existing attachments
+    if len(file_data_field) < 500 and ("/" in file_data_field or file_data_field.endswith(('.mp4', '.mov', '.jpg', '.jpeg', '.png', '.webm', '.pdf'))):
         # New system: file_data contains filename
         file_path = Path("/app/backend/uploads") / file_data_field
         
@@ -1162,15 +1163,15 @@ async def download_attachment(attachment_id: str):
         if not file_path.exists():
             raise HTTPException(status_code=404, detail="الملف غير موجود على الخادم")
         
-        # Read file from disk
+        # Read file from disk (FAST!)
         with open(file_path, "rb") as f:
             file_data = f.read()
     else:
         # Old system: file_data contains base64 data
         try:
             file_data = base64.b64decode(file_data_field)
-        except:
-            raise HTTPException(status_code=500, detail="خطأ في قراءة الملف")
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"خطأ في قراءة الملف: {str(e)}")
     
     from fastapi.responses import Response
     return Response(content=file_data, media_type=attachment.get("mime_type", "application/octet-stream"))
