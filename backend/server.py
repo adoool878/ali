@@ -132,18 +132,20 @@ class Post(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     author_id: str
-    title: str
+    title: Optional[str] = None  # اختياري للمنشورات السريعة
     body_markdown: str
     category_id: Optional[str] = None
     tags: List[str] = Field(default_factory=list)
     is_published: bool = True
     published_at: Optional[datetime] = None
     visibility: Literal["public", "members"] = "members"
+    views_count: int = Field(default=0)  # عدد المشاهدات
+    comments_count: int = Field(default=0)  # عدد التعليقات
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class PostCreate(BaseModel):
-    title: str
+    title: Optional[str] = None  # اختياري للمنشورات السريعة
     body_markdown: str
     category_id: Optional[str] = None
     tags: List[str] = Field(default_factory=list)
