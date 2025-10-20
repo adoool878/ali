@@ -161,8 +161,8 @@ const PostDetail = () => {
               <div className="flex-1">
                 <CardTitle className="text-3xl">{post.title}</CardTitle>
                 <CardDescription className="text-base">
-                  بواسطة {post.author_email || 'مستخدم'} •{' '}
-                  {new Date(post.created_at).toLocaleDateString('ar-SA')}
+                  بواسطة {getAuthorName(postAuthor)} •{' '}
+                  {formatDate(post.created_at)}
                 </CardDescription>
               </div>
             </div>
