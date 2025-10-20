@@ -452,6 +452,7 @@ async def login(data: UserLogin):
         user=UserResponse(
             id=user["id"],
             email=user["email"],
+            name=user.get("name"),
             role=user["role"],
             approval_status=user["approval_status"],
             profile_country=user.get("profile_country"),
