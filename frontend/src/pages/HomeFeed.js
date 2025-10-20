@@ -298,11 +298,25 @@ const HomeFeed = () => {
                     {quickPostFile && (
                       <div className="text-xs space-y-1">
                         <p className="text-gray-700 font-medium">📎 {quickPostFile.name}</p>
-                        <p className="text-gray-500">
+                        <p className={`${
+                          (quickPostFile.type.startsWith('video/') && quickPostFile.size > 50 * 1024 * 1024) ||
+                          (quickPostFile.type.startsWith('image/') && quickPostFile.size > 5 * 1024 * 1024)
+                            ? 'text-orange-600 font-semibold'
+                            : 'text-gray-500'
+                        }`}>
                           الحجم: {(quickPostFile.size / (1024 * 1024)).toFixed(2)} MB
-                          {quickPostFile.type.startsWith('video/') && ' (أقصى حد: 200 MB)'}
+                          {quickPostFile.type.startsWith('video/') && (
+                            quickPostFile.size > 50 * 1024 * 1024 
+                              ? ' ⚠️ كبير - قد يستغرق دقائق'
+                              : ' ✅ حجم مناسب'
+                          )}
                           {quickPostFile.type.startsWith('image/') && ' (أقصى حد: 5 MB)'}
                         </p>
+                        {quickPostFile.type.startsWith('video/') && quickPostFile.size > 100 * 1024 * 1024 && (
+                          <p className="text-red-600 font-semibold">
+                            ⚠️ تحذير: الفيديو كبير جداً! يُنصح بضغطه أولاً
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
