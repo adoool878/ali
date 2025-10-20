@@ -746,13 +746,14 @@ async def ai_ask(data: AIAskRequest, user: dict = Depends(require_approved)):
     if data.tags:
         query["tags"] = {"$in": data.tags}
     
-    chunks = await db.document_chunks.find(query, {"_id": 0}).limit(5).to_list(5)
+    # Sort by priority (higher first) - Knowledge Base articles have higher priority
+    chunks = await db.document_chunks.find(query, {"_id": 0}).sort("priority", -1).limit(5).to_list(5)
     context = "\n\n".join([c["text"] for c in chunks])
     
     system_prompt = f"""أنت مساعد مجتمع عربي. ابدأ بخلاصة قصيرة، ثم خطوات عملية.
-اعتمد على محتوى المجتمع وأظهر 'المصادر' عند الاقتضاء.
+اعتمد على محتوى المجتمع وقاعدة المعرفة وأظهر 'المصادر' عند الاقتضاء.
 ارفض التفاعل إن لم يكن المستخدم معتمدًا (approved).
-احترم RTL، واستخدم لغة واضحة ومحايدة.
+احترم RTL، واستخدم لغة واضحة ومحايدة، وضع تحذيرات للمواضيع الحساسة.
 
 السياق:
 {context}"""
