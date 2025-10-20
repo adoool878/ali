@@ -267,7 +267,7 @@ const HomeFeed = () => {
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                           (item.category && selectedCategory === item.category) || 
                           (item.id === 'home' && !item.category)
-                            ? 'bg-teal-50 text-teal-700 font-semibold'
+                            ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
                             : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
