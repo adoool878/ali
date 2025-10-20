@@ -378,7 +378,7 @@ const HomeFeed = () => {
                       </TabsTrigger>
                       <TabsTrigger value="most_viewed" className="gap-1 text-xs sm:text-sm px-2 sm:px-3">
                         <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
-                        الأكثر مشاهدة
+                        <span className="hidden sm:inline">الأكثر مشاهدة</span>
                       </TabsTrigger>
                     </TabsList>
                   </Tabs>
@@ -389,22 +389,22 @@ const HomeFeed = () => {
             {/* Quick Post */}
             {user?.approval_status === 'approved' && (
               <Card className="shadow-sm">
-                <CardContent className="p-4">
+                <CardContent className="p-3 sm:p-4">
                   <div className="space-y-3">
                     {/* Post Type Selector */}
-                    <div className="flex gap-2 mb-2">
+                    <div className="flex gap-1.5 sm:gap-2 mb-2 overflow-x-auto pb-1">
                       {POST_TYPE_OPTIONS.filter(opt => opt.value !== 'all').map((option) => (
                         <button
                           key={option.value}
                           onClick={() => setQuickPostType(option.value)}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition-colors whitespace-nowrap flex-shrink-0 ${
                             quickPostType === option.value
                               ? 'bg-[#6b8afc] text-white'
                               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                           }`}
                           disabled={isPostingQuick}
                         >
-                          <option.icon className="w-4 h-4" />
+                          <option.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           {option.label}
                         </button>
                       ))}
@@ -420,7 +420,7 @@ const HomeFeed = () => {
                           ? 'ابدأ مناقشة...'
                           : 'شارك فكرة مع المجتمع...'
                       }
-                      className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#6b8afc]"
+                      className="w-full p-2.5 sm:p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#6b8afc] text-sm"
                       rows={3}
                       disabled={isPostingQuick}
                     />
