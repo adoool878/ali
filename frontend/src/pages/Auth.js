@@ -119,7 +119,7 @@ const Auth = () => {
                   type="submit"
                   data-testid="login-submit-btn"
                   disabled={isLoading}
-                  className="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                  className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
                 >
                   {isLoading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
                 </Button>
