@@ -54,28 +54,26 @@ const HomeFeed = () => {
     }
   };
 
-  const fetchPosts = async (category = '') => {
+  const fetchPosts = async (category = '', sort = sortBy) => {
     try {
-      const { data } = await axiosInstance.get('/posts', {
-        params: category ? { category } : {},
-      });
+      const params = { sort_by: sort };
+      if (category) params.category = category;
       
-      // Fetch author info and attachments for each post
-      const postsWithAuthors = await Promise.all(
+      const { data } = await axiosInstance.get('/posts', { params });
+      
+      // Fetch attachments for each post
+      const postsWithData = await Promise.all(
         data.map(async (post) => {
           try {
-            const [authorRes, attachmentsRes] = await Promise.all([
-              axiosInstance.get(`/users/${post.author_id}`),
-              axiosInstance.get(`/posts/${post.id}/attachments`)
-            ]);
-            return { ...post, author: authorRes.data, attachments: attachmentsRes.data };
+            const attachmentsRes = await axiosInstance.get(`/posts/${post.id}/attachments`);
+            return { ...post, attachments: attachmentsRes.data };
           } catch {
-            return { ...post, author: null, attachments: [] };
+            return { ...post, attachments: [] };
           }
         })
       );
       
-      setPosts(postsWithAuthors);
+      setPosts(postsWithData);
     } catch (error) {
       toast.error('حدث خطأ في تحميل المنشورات');
     } finally {
