@@ -850,6 +850,34 @@ async def reindex_rag(admin: dict = Depends(require_admin)):
     return {"message": f"تمت إعادة فهرسة {len(posts)} منشور و {len(kb_articles)} مقال معرفة"}
 
 # Knowledge Base Routes
+# Knowledge Base Routes
+@api_router.get("/knowledge-base/public", response_model=List[KnowledgeBaseResponse])
+async def get_public_knowledge_base(category: Optional[str] = None, tag: Optional[str] = None):
+    query = {"is_active": True}
+    if category:
+        query["category_id"] = category
+    if tag:
+        query["tags"] = tag
+    
+    articles = await db.knowledge_base.find(query, {"_id": 0}).sort("priority", -1).to_list(1000)
+    
+    for article in articles:
+        article["created_at"] = datetime.fromisoformat(article["created_at"])
+        article["updated_at"] = datetime.fromisoformat(article["updated_at"])
+    
+    return articles
+
+@api_router.get("/knowledge-base/public/{kb_id}", response_model=KnowledgeBaseResponse)
+async def get_public_knowledge_base_article(kb_id: str):
+    article = await db.knowledge_base.find_one({"id": kb_id, "is_active": True}, {"_id": 0})
+    if not article:
+        raise HTTPException(status_code=404, detail="المقال غير موجود")
+    
+    article["created_at"] = datetime.fromisoformat(article["created_at"])
+    article["updated_at"] = datetime.fromisoformat(article["updated_at"])
+    
+    return article
+
 @api_router.get("/knowledge-base", response_model=List[KnowledgeBaseResponse])
 async def get_knowledge_base(admin: dict = Depends(require_admin)):
     articles = await db.knowledge_base.find({}, {"_id": 0}).sort("priority", -1).to_list(1000)
