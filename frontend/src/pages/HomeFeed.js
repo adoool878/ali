@@ -271,7 +271,11 @@ const HomeFeed = () => {
               <Card className="shadow-lg border-2 border-[#6b8afc]/20">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-lg text-[#6b8afc]">منشور سريع</CardTitle>
-                  <CardDescription className="text-xs">شارك فكرة أو صورة بسرعة</CardDescription>
+                  <CardDescription className="text-xs">
+                    شارك فكرة أو صورة بسرعة
+                    <br />
+                    💡 للفيديو: يُفضل أقل من 50 MB للرفع السريع
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <textarea
