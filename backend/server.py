@@ -762,7 +762,7 @@ async def admin_reset_password(user_id: str, data: ResetPasswordRequest, admin: 
 @api_router.post("/users/create", response_model=UserResponse)
 async def admin_create_user(data: AdminCreateUser, admin: dict = Depends(require_admin)):
     """
-    إنشاء مستخدم جديد من قبل الأدمن
+    إنشاء مستخدم جديد من قبل المشرف
     """
     # Check if email already exists
     existing = await db.users.find_one({"email": data.email}, {"_id": 0})
