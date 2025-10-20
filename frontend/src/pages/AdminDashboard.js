@@ -814,6 +814,201 @@ const AdminDashboard = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Create User Dialog */}
+      <Dialog open={isCreateUserDialogOpen} onOpenChange={setIsCreateUserDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-[#6b8afc]">إضافة مستخدم جديد</DialogTitle>
+            <DialogDescription>قم بإنشاء حساب مستخدم جديد في النظام</DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleCreateUser} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="create-email">البريد الإلكتروني *</Label>
+                <Input
+                  id="create-email"
+                  type="email"
+                  value={newUserForm.email}
+                  onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })}
+                  required
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="create-name">الاسم الكامل *</Label>
+                <Input
+                  id="create-name"
+                  type="text"
+                  value={newUserForm.name}
+                  onChange={(e) => setNewUserForm({ ...newUserForm, name: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="create-password">كلمة المرور *</Label>
+              <Input
+                id="create-password"
+                type="password"
+                value={newUserForm.password}
+                onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })}
+                required
+                minLength={6}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="create-country">الدولة *</Label>
+                <Select
+                  value={newUserForm.profile_country}
+                  onValueChange={(value) => setNewUserForm({ ...newUserForm, profile_country: value })}
+                  required
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="اختر الدولة" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[200px]">
+                    {COUNTRIES.map((country) => (
+                      <SelectItem key={country} value={country}>
+                        {country}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="create-specialty">التخصص *</Label>
+                <Select
+                  value={newUserForm.profile_specialty}
+                  onValueChange={(value) => setNewUserForm({ ...newUserForm, profile_specialty: value })}
+                  required
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="اختر التخصص" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[200px]">
+                    {SPECIALTIES.map((specialty) => (
+                      <SelectItem key={specialty} value={specialty}>
+                        {specialty}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="create-gender">الجنس *</Label>
+                <Select
+                  value={newUserForm.gender}
+                  onValueChange={(value) => setNewUserForm({ ...newUserForm, gender: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="male">ذكر</SelectItem>
+                    <SelectItem value="female">أنثى</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="create-role">الدور</Label>
+                <Select
+                  value={newUserForm.role}
+                  onValueChange={(value) => setNewUserForm({ ...newUserForm, role: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="member">عضو</SelectItem>
+                    <SelectItem value="moderator">مشرف</SelectItem>
+                    <SelectItem value="admin">أدمن</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="create-status">الحالة</Label>
+                <Select
+                  value={newUserForm.approval_status}
+                  onValueChange={(value) => setNewUserForm({ ...newUserForm, approval_status: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="approved">موافق عليه</SelectItem>
+                    <SelectItem value="pending">بانتظار الموافقة</SelectItem>
+                    <SelectItem value="suspended">معلق</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setIsCreateUserDialogOpen(false)}>
+                إلغاء
+              </Button>
+              <Button type="submit" className="bg-[#6b8afc] hover:bg-[#5a7aec]">
+                إنشاء المستخدم
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reset Password Dialog */}
+      <Dialog open={isResetPasswordDialogOpen} onOpenChange={setIsResetPasswordDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-[#e7aa04]">إعادة تعيين كلمة المرور</DialogTitle>
+            <DialogDescription>
+              إعادة تعيين كلمة المرور للمستخدم: <strong>{resetPasswordUserEmail}</strong>
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleResetPassword} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="reset-new-password">كلمة المرور الجديدة *</Label>
+              <Input
+                id="reset-new-password"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={6}
+                placeholder="أدخل كلمة المرور الجديدة"
+              />
+              <p className="text-sm text-gray-500">يجب أن تكون 6 أحرف على الأقل</p>
+            </div>
+
+            <DialogFooter className="gap-2">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => {
+                  setIsResetPasswordDialogOpen(false);
+                  setNewPassword('');
+                }}
+              >
+                إلغاء
+              </Button>
+              <Button type="submit" className="bg-[#e7aa04] hover:bg-[#d79a04]">
+                إعادة تعيين
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
