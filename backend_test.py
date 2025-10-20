@@ -105,6 +105,12 @@ def create_test_post(token, title, body):
     response = test_api_call("POST", "/posts", headers=headers, json_data=post_data)
     if response and response.status_code == 200:
         return response.json()["id"]
+    elif response:
+        print(f"❌ فشل إنشاء المنشور: Status {response.status_code}")
+        try:
+            print(f"   الاستجابة: {response.json()}")
+        except:
+            print(f"   النص: {response.text}")
     return None
 
 def add_comment_to_post(token, post_id, comment_text):
