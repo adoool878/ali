@@ -7,8 +7,17 @@ import { Textarea } from '../components/ui/textarea.jsx';
 import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { ArrowLeft, Upload } from 'lucide-react';
+import { ArrowLeft, Upload, X, Image, FileText, Video } from 'lucide-react';
 import { toast } from 'sonner';
+
+const CATEGORY_LABELS = {
+  ecommerce: 'التجارة الإلكترونية',
+  e_marketing: 'التسويق الإلكتروني',
+  ai: 'الذكاء الاصطناعي',
+  affiliate: 'التسويق بالعمولة',
+  learning: 'التعلم والتطوير',
+  useful_links: 'روابط مفيدة',
+};
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -21,6 +30,7 @@ const CreatePost = () => {
     tags: '',
     visibility: 'members',
   });
+  const [attachments, setAttachments] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
