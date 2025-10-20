@@ -399,6 +399,28 @@ const HomeFeed = () => {
                         ))}
                       </div>
                     )}
+                    
+                    {/* Reactions */}
+                    {post.reactions && (
+                      <div className="flex gap-3 mt-4 pt-4 border-t">
+                        {Object.entries(post.reactions).map(([type, count]) => {
+                          if (count === 0) return null;
+                          const icons = {
+                            like: '👍',
+                            love: '❤️',
+                            fire: '🔥',
+                            idea: '💡',
+                            clap: '👏'
+                          };
+                          return (
+                            <div key={type} className="flex items-center gap-1 text-sm">
+                              <span>{icons[type]}</span>
+                              <span className="font-medium text-gray-700">{count}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))
