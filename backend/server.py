@@ -892,7 +892,7 @@ async def ai_ask(data: AIAskRequest, user: dict = Depends(require_approved)):
             conversation_id=conversation_id,
             role="assistant",
             content=response_text,
-            citations=[c["source_id"] for c in chunks]
+            citations=[c["source_id"] for c in all_chunks]
         )
         
         user_msg_dict = user_message.model_dump()
