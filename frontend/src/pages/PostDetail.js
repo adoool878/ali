@@ -31,6 +31,14 @@ const PostDetail = () => {
     try {
       const { data } = await axiosInstance.get(`/posts/${id}`);
       setPost(data);
+      
+      // Fetch post author
+      try {
+        const authorRes = await axiosInstance.get(`/users/${data.author_id}`);
+        setPostAuthor(authorRes.data);
+      } catch (error) {
+        console.error(error);
+      }
     } catch (error) {
       toast.error('حدث خطأ في تحميل المنشور');
     } finally {
@@ -41,10 +49,30 @@ const PostDetail = () => {
   const fetchComments = async () => {
     try {
       const { data } = await axiosInstance.get(`/posts/${id}/comments`);
-      setComments(data);
+      
+      // Fetch author info for each comment
+      const commentsWithAuthors = await Promise.all(
+        data.map(async (comment) => {
+          try {
+            const authorRes = await axiosInstance.get(`/users/${comment.author_id}`);
+            return { ...comment, author: authorRes.data };
+          } catch {
+            return { ...comment, author: null };
+          }
+        })
+      );
+      
+      setComments(commentsWithAuthors);
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const getAuthorAvatar = (author) => {
+    if (author?.avatar) return author.avatar;
+    if (author?.gender === 'male') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=male';
+    if (author?.gender === 'female') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=female';
+    return 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
   };
 
   const fetchAttachments = async () => {
