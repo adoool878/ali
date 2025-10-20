@@ -46,6 +46,11 @@ class AppSettings(BaseModel):
     onboarding_message: Optional[str] = Field(default="مرحبًا بك في المجتمع!")
     ai_system_prompt: Optional[str] = Field(default=None)
 
+class AppSettingsUpdate(BaseModel):
+    auto_approve: Optional[bool] = None
+    onboarding_message: Optional[str] = None
+    ai_system_prompt: Optional[str] = None
+
 class UserBase(BaseModel):
     email: EmailStr
     name: Optional[str] = None
