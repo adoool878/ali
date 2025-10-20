@@ -91,7 +91,7 @@ function App() {
             <Route path="/auth" element={!user ? <Auth /> : <Navigate to="/home" />} />
             <Route path="/pending" element={user ? <PendingApproval /> : <Navigate to="/auth" />} />
             <Route path="/home" element={user ? <HomeFeed /> : <Navigate to="/auth" />} />
-            <Route path="/posts/:id" element={user ? <PostDetail /> : <Navigate to="/auth" />} />
+            <Route path="/post/:id" element={user ? <PostDetail /> : <Navigate to="/auth" />} />
             <Route path="/create-post" element={user ? <CreatePost /> : <Navigate to="/auth" />} />
             <Route path="/ai" element={user ? <AIAssistant /> : <Navigate to="/auth" />} />
             <Route path="/knowledge" element={user ? <KnowledgeBase /> : <Navigate to="/auth" />} />
