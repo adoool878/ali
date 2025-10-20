@@ -82,6 +82,14 @@ const Auth = () => {
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    
+    // Validate all required fields
+    if (!signupData.name || !signupData.email || !signupData.password || 
+        !signupData.profile_country || !signupData.profile_specialty || !signupData.gender) {
+      toast.error('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+    
     setIsLoading(true);
     try {
       const { data } = await axiosInstance.post('/auth/signup', signupData);
