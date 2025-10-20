@@ -121,7 +121,11 @@ const HomeFeed = () => {
   };
 
   const getAuthorName = (post) => {
-    return post.author?.name || post.author_email || 'مستخدم';
+    return post.author_name || post.author?.name || post.author_email || 'مستخدم';
+  };
+
+  const getAuthorAvatar = (post) => {
+    return post.author_avatar || post.author?.avatar;
   };
 
   const getAuthorAvatar = (post) => {
