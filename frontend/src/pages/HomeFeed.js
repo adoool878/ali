@@ -248,11 +248,11 @@ const HomeFeed = () => {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid md:grid-cols-12 gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6">
           {/* Sidebar */}
-          <div className="md:col-span-3">
-            <div className="sticky top-20 space-y-4">
+          <div className="lg:col-span-3 order-2 lg:order-1">
+            <div className="lg:sticky lg:top-20 space-y-4">
               {/* Quick Actions */}
               {user?.approval_status === 'approved' && (
                 <Button
