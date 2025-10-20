@@ -177,7 +177,14 @@ const AIAssistant = () => {
                           <p className="text-xs text-gray-600 mb-2">المصادر:</p>
                           {msg.citations.map((cite, i) => (
                             <div key={i} className="text-xs text-gray-500 mb-1">
-                              • {cite.text}
+                              <span className={`inline-block px-2 py-1 rounded text-xs mr-2 ${
+                                cite.source_type === 'knowledge_base' 
+                                  ? 'bg-blue-100 text-blue-800' 
+                                  : 'bg-green-100 text-green-800'
+                              }`}>
+                                {cite.source_type === 'knowledge_base' ? 'قاعدة المعرفة' : 'منشور'}
+                              </span>
+                              {cite.text}
                             </div>
                           ))}
                         </div>
