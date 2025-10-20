@@ -543,10 +543,20 @@ const HomeFeed = () => {
                                 />
                               )}
                               {attachment.kind === 'video' && (
-                                <div className="relative w-full h-40 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer"
+                                <div className="relative w-full h-40 bg-black rounded-lg overflow-hidden cursor-pointer group"
                                      onClick={() => navigate(`/post/${post.id}`)}>
-                                  <FileText className="w-8 h-8 text-gray-400" />
-                                  <span className="absolute bottom-2 right-2 text-xs bg-black/70 text-white px-2 py-1 rounded">
+                                  <video
+                                    className="w-full h-full object-cover"
+                                    src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
+                                    preload="metadata"
+                                  />
+                                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/50 transition-colors">
+                                    <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                                      <div className="w-0 h-0 border-t-6 border-t-transparent border-l-10 border-l-gray-800 border-b-6 border-b-transparent mr-1"></div>
+                                    </div>
+                                  </div>
+                                  <span className="absolute bottom-2 right-2 text-xs bg-black/70 text-white px-2 py-1 rounded flex items-center gap-1">
+                                    <Video className="w-3 h-3" />
                                     فيديو
                                   </span>
                                 </div>
