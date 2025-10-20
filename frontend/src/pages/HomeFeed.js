@@ -216,6 +216,48 @@ const HomeFeed = () => {
         <div className="grid md:grid-cols-4 gap-6">
           {/* Sidebar */}
           <div className="md:col-span-1 space-y-4">
+            {/* Quick Post */}
+            {user?.approval_status === 'approved' && (
+              <Card className="shadow-lg border-2 border-[#6b8afc]/20">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg text-[#6b8afc]">منشور سريع</CardTitle>
+                  <CardDescription className="text-xs">شارك فكرة أو صورة بسرعة</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <textarea
+                    value={quickPostText}
+                    onChange={(e) => setQuickPostText(e.target.value)}
+                    placeholder="ما الذي تفكر به؟"
+                    className="w-full p-3 border rounded-lg resize-none text-sm"
+                    rows={3}
+                    disabled={isPostingQuick}
+                  />
+                  
+                  <div className="space-y-2">
+                    <Input
+                      type="file"
+                      accept="image/*,video/*"
+                      onChange={(e) => setQuickPostFile(e.target.files[0])}
+                      className="text-xs"
+                      disabled={isPostingQuick}
+                    />
+                    {quickPostFile && (
+                      <p className="text-xs text-gray-600">📎 {quickPostFile.name}</p>
+                    )}
+                  </div>
+
+                  <Button
+                    onClick={handleQuickPost}
+                    disabled={isPostingQuick || (!quickPostText.trim() && !quickPostFile)}
+                    className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
+                    size="sm"
+                  >
+                    {isPostingQuick ? 'جاري النشر...' : '🚀 نشر'}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
             {user?.approval_status === 'approved' && (
               <Button
                 onClick={() => navigate('/create-post')}
