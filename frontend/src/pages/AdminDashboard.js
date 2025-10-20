@@ -389,27 +389,38 @@ const AdminDashboard = () => {
                 <CardDescription>موافقة أو رفض أو تعليق المستخدمين</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex gap-2">
-                  <Input
-                    data-testid="search-email-input"
-                    placeholder="بحث بالبريد الإلكتروني"
-                    value={searchEmail}
-                    onChange={(e) => setSearchEmail(e.target.value)}
-                    className="max-w-xs"
-                  />
+                <div className="flex gap-2 justify-between items-center">
+                  <div className="flex gap-2">
+                    <Input
+                      data-testid="search-email-input"
+                      placeholder="بحث بالبريد الإلكتروني"
+                      value={searchEmail}
+                      onChange={(e) => setSearchEmail(e.target.value)}
+                      className="max-w-xs"
+                    />
+                    <Button
+                      onClick={() => fetchUsers('pending')}
+                      data-testid="filter-pending-btn"
+                      variant="outline"
+                    >
+                      بانتظار الموافقة
+                    </Button>
+                    <Button
+                      onClick={() => fetchUsers()}
+                      data-testid="filter-all-btn"
+                      variant="outline"
+                    >
+                      الكل
+                    </Button>
+                  </div>
+                  
                   <Button
-                    onClick={() => fetchUsers('pending')}
-                    data-testid="filter-pending-btn"
-                    variant="outline"
+                    onClick={() => setIsCreateUserDialogOpen(true)}
+                    data-testid="create-user-btn"
+                    className="gap-2 bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
                   >
-                    بانتظار الموافقة
-                  </Button>
-                  <Button
-                    onClick={() => fetchUsers()}
-                    data-testid="filter-all-btn"
-                    variant="outline"
-                  >
-                    الكل
+                    <Plus className="w-4 h-4" />
+                    إضافة مستخدم
                   </Button>
                 </div>
 
