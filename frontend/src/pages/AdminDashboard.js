@@ -569,6 +569,72 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
+          {/* Posts Management Tab */}
+          <TabsContent value="posts" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>إدارة المنشورات</CardTitle>
+                <CardDescription>عرض وحذف المنشورات</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-right py-2 px-4">العنوان</th>
+                        <th className="text-right py-2 px-4">الكاتب</th>
+                        <th className="text-right py-2 px-4">التاريخ</th>
+                        <th className="text-right py-2 px-4">المشاهدات</th>
+                        <th className="text-right py-2 px-4">التعليقات</th>
+                        <th className="text-right py-2 px-4">الإجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {posts.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="text-center py-8 text-gray-500">
+                            لا توجد منشورات
+                          </td>
+                        </tr>
+                      ) : (
+                        posts.map((post) => (
+                          <tr key={post.id} className="border-b hover:bg-gray-50">
+                            <td className="py-3 px-4">
+                              <button
+                                onClick={() => navigate(`/post/${post.id}`)}
+                                className="text-blue-600 hover:underline text-right"
+                              >
+                                {post.title || 'بدون عنوان'}
+                              </button>
+                            </td>
+                            <td className="py-3 px-4">{post.author_email || 'غير معروف'}</td>
+                            <td className="py-3 px-4">
+                              {new Date(post.created_at).toLocaleDateString('ar-EG')}
+                            </td>
+                            <td className="py-3 px-4">{post.views_count || 0}</td>
+                            <td className="py-3 px-4">{post.comments_count || 0}</td>
+                            <td className="py-3 px-4">
+                              <Button
+                                onClick={() => handleDeletePost(post.id)}
+                                variant="destructive"
+                                size="sm"
+                                className="gap-2"
+                                data-testid={`delete-post-${post.id}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                حذف
+                              </Button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Knowledge Base Tab */}
           <TabsContent value="knowledge" className="space-y-4">
             <Card>
