@@ -67,11 +67,13 @@ const HomeFeed = () => {
   const [loading, setLoading] = useState(true);
   const [sortBy, setSortBy] = useState('newest');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedPostType, setSelectedPostType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   
   // Quick Post states
   const [quickPostText, setQuickPostText] = useState('');
   const [quickPostFile, setQuickPostFile] = useState(null);
+  const [quickPostType, setQuickPostType] = useState('post');
   const [isPostingQuick, setIsPostingQuick] = useState(false);
 
   useEffect(() => {
