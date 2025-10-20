@@ -32,6 +32,19 @@ const AdminDashboard = () => {
   });
   const [searchEmail, setSearchEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  
+  // Knowledge Base states
+  const [knowledgeBase, setKnowledgeBase] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [isKbDialogOpen, setIsKbDialogOpen] = useState(false);
+  const [editingKb, setEditingKb] = useState(null);
+  const [kbForm, setKbForm] = useState({
+    title: '',
+    content: '',
+    category_id: '',
+    tags: '',
+    priority: 10,
+  });
 
   useEffect(() => {
     if (user?.role !== 'admin' && user?.role !== 'moderator') {
