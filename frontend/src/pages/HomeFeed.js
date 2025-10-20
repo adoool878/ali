@@ -263,8 +263,39 @@ const HomeFeed = () => {
                 </Button>
               )}
 
+              {/* Post Type Filter */}
+              <Card className="shadow-sm">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-semibold text-gray-700">نوع المحتوى</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <nav className="space-y-1 p-2">
+                    {POST_TYPE_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        onClick={() => {
+                          setSelectedPostType(option.value);
+                          setSelectedCategory('all');
+                        }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                          selectedPostType === option.value
+                            ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
+                            : 'text-gray-700 hover:bg-gray-50'
+                        }`}
+                      >
+                        <option.icon className="w-5 h-5" />
+                        <span className="text-sm">{option.label}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </CardContent>
+              </Card>
+
               {/* Navigation Menu */}
               <Card className="shadow-sm">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-semibold text-gray-700">الأقسام</CardTitle>
+                </CardHeader>
                 <CardContent className="p-0">
                   <nav className="space-y-1 p-2">
                     {SIDEBAR_MENU.map((item) => (
@@ -275,6 +306,7 @@ const HomeFeed = () => {
                             navigate(item.path);
                           } else if (item.category) {
                             setSelectedCategory(item.category);
+                            setSelectedPostType('all');
                           }
                         }}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
