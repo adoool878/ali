@@ -888,6 +888,97 @@ async def increment_post_view(post_id: str):
         raise HTTPException(status_code=404, detail="المنشور غير موجود")
     return {"message": "تم تسجيل المشاهدة"}
 
+@api_router.post("/posts/{post_id}/react")
+async def add_reaction(post_id: str, reaction_type: str, user: dict = Depends(require_approved)):
+    """إضافة أو تغيير تفاعل على منشور"""
+    # التحقق من نوع التفاعل
+    valid_reactions = ["like", "love", "fire", "idea", "clap"]
+    if reaction_type not in valid_reactions:
+        raise HTTPException(status_code=400, detail="نوع تفاعل غير صحيح")
+    
+    # التحقق من وجود المنشور
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    
+    # البحث عن تفاعل سابق للمستخدم
+    existing_reaction = await db.reactions.find_one({
+        "post_id": post_id,
+        "user_id": user["id"]
+    })
+    
+    if existing_reaction:
+        # تحديث التفاعل
+        await db.reactions.update_one(
+            {"id": existing_reaction["id"]},
+            {"$set": {"reaction_type": reaction_type}}
+        )
+    else:
+        # إضافة تفاعل جديد
+        reaction = Reaction(
+            post_id=post_id,
+            user_id=user["id"],
+            reaction_type=reaction_type
+        )
+        reaction_dict = reaction.model_dump()
+        reaction_dict["created_at"] = reaction_dict["created_at"].isoformat()
+        await db.reactions.insert_one(reaction_dict)
+    
+    return {"message": "تم إضافة التفاعل"}
+
+@api_router.delete("/posts/{post_id}/react")
+async def remove_reaction(post_id: str, user: dict = Depends(require_approved)):
+    """إزالة تفاعل من منشور"""
+    result = await db.reactions.delete_one({
+        "post_id": post_id,
+        "user_id": user["id"]
+    })
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="لا يوجد تفاعل لإزالته")
+    
+    return {"message": "تم إزالة التفاعل"}
+
+@api_router.get("/posts/{post_id}/reactions")
+async def get_post_reactions(post_id: str, user: dict = Depends(get_current_user_optional)):
+    """الحصول على تفاعلات المنشور"""
+    # جمع كل التفاعلات
+    reactions = await db.reactions.find({"post_id": post_id}, {"_id": 0}).to_list(None)
+    
+    # حساب عدد كل نوع
+    reaction_counts = {
+        "like": 0,
+        "love": 0,
+        "fire": 0,
+        "idea": 0,
+        "clap": 0
+    }
+    
+    user_reaction = None
+    for reaction in reactions:
+        reaction_counts[reaction["reaction_type"]] += 1
+        if user and reaction["user_id"] == user["id"]:
+            user_reaction = reaction["reaction_type"]
+    
+    return {
+        "reactions": reaction_counts,
+        "user_reaction": user_reaction,
+        "total": sum(reaction_counts.values())
+    }
+
+# دالة مساعدة للحصول على المستخدم الحالي (اختياري)
+async def get_current_user_optional(authorization: Optional[str] = Header(None)):
+    if not authorization:
+        return None
+    try:
+        token = authorization.replace("Bearer ", "")
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        return user
+    except:
+        return None
+
 @api_router.post("/posts", response_model=PostResponse)
 async def create_post(data: PostCreate, user: dict = Depends(require_approved)):
     post = Post(
