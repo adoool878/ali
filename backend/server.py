@@ -941,6 +941,12 @@ async def create_comment(post_id: str, data: CommentCreate, user: dict = Depends
     comment_dict["created_at"] = comment_dict["created_at"].isoformat()
     await db.comments.insert_one(comment_dict)
     
+    # زيادة عدد التعليقات في المنشور
+    await db.posts.update_one(
+        {"id": post_id},
+        {"$inc": {"comments_count": 1}}
+    )
+    
     author = await db.users.find_one({"id": comment.author_id}, {"_id": 0, "email": 1})
     
     return CommentResponse(
