@@ -216,16 +216,16 @@ const HomeFeed = () => {
     <div className="min-h-screen bg-gray-50" dir="rtl">
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <HomeIcon className="w-6 h-6 text-[#6b8afc]" />
-            <h1 className="text-xl font-bold text-gray-800">مجتمع عادل الأكاديمي</h1>
-          </div>
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
+            <HomeIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#6b8afc]" />
+            <h1 className="text-base sm:text-xl font-bold text-gray-800 truncate">مجتمع عادل الأكاديمي</h1>
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
             {(user?.role === 'admin' || user?.role === 'moderator') && (
-              <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="gap-2">
+              <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="gap-1 hidden sm:flex">
                 <Shield className="w-4 h-4" />
-                لوحة التحكم
+                <span className="hidden md:inline">لوحة التحكم</span>
               </Button>
             )}
             <Button onClick={() => navigate('/profile')} variant="outline" size="sm">
