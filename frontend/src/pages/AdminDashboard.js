@@ -124,6 +124,7 @@ const AdminDashboard = () => {
       await axiosInstance.patch('/settings', {
         auto_approve: settings.auto_approve_new_users,
         onboarding_message: settings.onboarding_message,
+        ai_system_prompt: settings.ai_system_prompt,
       });
       toast.success('تم تحديث الإعدادات');
     } catch (error) {
