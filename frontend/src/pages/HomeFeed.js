@@ -30,6 +30,7 @@ import {
   Search
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
 
 const CATEGORY_LABELS = {
