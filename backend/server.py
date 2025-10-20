@@ -993,19 +993,6 @@ async def get_post_reactions(post_id: str, user: dict = Depends(get_current_user
         "total": sum(reaction_counts.values())
     }
 
-# دالة مساعدة للحصول على المستخدم الحالي (اختياري)
-async def get_current_user_optional(authorization: Optional[str] = Header(None)):
-    if not authorization:
-        return None
-    try:
-        token = authorization.replace("Bearer ", "")
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get("sub")
-        user = await db.users.find_one({"id": user_id}, {"_id": 0})
-        return user
-    except:
-        return None
-
 @api_router.post("/posts", response_model=PostResponse)
 async def create_post(data: PostCreate, user: dict = Depends(require_approved)):
     post = Post(
