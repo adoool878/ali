@@ -234,6 +234,16 @@ const HomeFeed = () => {
             <h1 className="text-base sm:text-xl font-bold text-gray-800 truncate">مجتمع عادل الأكاديمي</h1>
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Add Post Button for Mobile */}
+            {user?.approval_status === 'approved' && (
+              <Button 
+                onClick={() => navigate('/create-post')} 
+                size="sm" 
+                className="lg:hidden bg-[#6b8afc] hover:bg-[#5a7aec] text-white p-2"
+              >
+                <PlusCircle className="w-4 h-4" />
+              </Button>
+            )}
             {(user?.role === 'admin' || user?.role === 'moderator') && (
               <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="gap-1 hidden sm:flex">
                 <Shield className="w-4 h-4" />
