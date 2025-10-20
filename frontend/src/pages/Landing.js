@@ -30,7 +30,7 @@ const Landing = () => {
         <div className="max-w-7xl mx-auto text-center">
           <h2 className="text-5xl md:text-6xl font-bold mb-6 animate-fade-in">
             <span className="bg-gradient-to-l from-[#6b8afc] to-[#e7aa04] bg-clip-text text-transparent">
-              مرحبًا بك في مجتمع عادل أكاديمي
+              مرحبًا بك في مجتمع عادل الأكاديمي
             </span>
           </h2>
           <p className="text-xl md:text-2xl text-gray-700 mb-12 max-w-3xl mx-auto font-medium">
