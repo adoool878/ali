@@ -101,3 +101,62 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "إضافة ميزة حذف المنشورات من قبل الأدمن والمستخدم (المستخدم يستطيع حذف منشوراته فقط، والأدمن يستطيع حذف أي منشور)"
+
+backend:
+  - task: "Delete Post Endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة endpoint DELETE /api/posts/{post_id} مع التفويضات المناسبة. الـ endpoint يحذف المنشور وجميع المرفقات والتعليقات والتفاعلات المرتبطة به. يتحقق من أن المستخدم هو صاحب المنشور أو أدمن قبل السماح بالحذف."
+
+frontend:
+  - task: "Delete Button in PostDetail"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/PostDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة زر حذف في صفحة تفاصيل المنشور. يظهر الزر فقط لصاحب المنشور أو الأدمن. يتضمن تأكيد قبل الحذف."
+
+  - task: "Posts Management in Admin Dashboard"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة tab جديد للمنشورات في لوحة التحكم. يعرض جدول بجميع المنشورات مع معلومات (العنوان، الكاتب، التاريخ، المشاهدات، التعليقات) وزر حذف لكل منشور."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Delete Post Endpoint"
+    - "Delete Button in PostDetail"
+    - "Posts Management in Admin Dashboard"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "تم تنفيذ ميزة حذف المنشورات بالكامل في Backend و Frontend. Backend يحذف المنشور مع جميع البيانات المرتبطة (مرفقات من filesystem و MongoDB، تعليقات، تفاعلات). Frontend يعرض زر الحذف في صفحة المنشور ولوحة تحكم الأدمن. جاهز للاختبار."
