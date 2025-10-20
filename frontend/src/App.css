@@ -51,23 +51,23 @@ body {
   animation: fadeIn 0.5s ease-out;
 }
 
-/* Gradient Text */
+/* Gradient Text - Adel Academy Colors */
 .gradient-text {
-  background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, #6b8afc 0%, #e7aa04 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Custom Button Styles */
+/* Custom Button Styles - Adel Academy Colors */
 .btn-primary {
-  background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+  background: linear-gradient(135deg, #6b8afc 0%, #5a7aec 100%);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 10px 20px rgba(107, 138, 252, 0.4);
 }
 
 /* Card Hover Effect */
