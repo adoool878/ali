@@ -855,10 +855,28 @@ async def get_post(post_id: str):
     
     post["created_at"] = datetime.fromisoformat(post["created_at"])
     post["updated_at"] = datetime.fromisoformat(post["updated_at"])
-    author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1})
-    post["author_email"] = author.get("email") if author else None
+    author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1, "name": 1, "avatar": 1})
+    if author:
+        post["author_email"] = author.get("email")
+        post["author_name"] = author.get("name")
+        post["author_avatar"] = author.get("avatar")
+    
+    # تأكد من وجود views_count و comments_count
+    post.setdefault("views_count", 0)
+    post.setdefault("comments_count", 0)
     
     return post
+
+@api_router.post("/posts/{post_id}/view")
+async def increment_post_view(post_id: str):
+    """زيادة عدد المشاهدات للمنشور"""
+    result = await db.posts.update_one(
+        {"id": post_id},
+        {"$inc": {"views_count": 1}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    return {"message": "تم تسجيل المشاهدة"}
 
 @api_router.post("/posts", response_model=PostResponse)
 async def create_post(data: PostCreate, user: dict = Depends(require_approved)):
