@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-اختبار شامل لميزة حذف المنشورات في Backend
-Testing comprehensive delete post feature in Backend
+اختبار شامل لجميع endpoints في Backend
+Comprehensive testing of all Backend endpoints
 """
 
 import requests
 import json
 import os
 import time
+import base64
 from pathlib import Path
 
 # قراءة URL من ملف البيئة
