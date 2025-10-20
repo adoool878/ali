@@ -186,9 +186,46 @@ def run_delete_post_tests():
     
     print("✅ تم تسجيل دخول جميع المستخدمين")
     
-    # تعديل دور المدير (إذا لم يكن أدمن بالفعل)
-    print("\n👑 تعديل دور المدير...")
-    # هذا يتطلب أدمن موجود مسبقاً، لذا سنتجاهله في الاختبار
+    # التحقق من حالة الموافقة للمستخدمين
+    print("\n🔍 التحقق من حالة الموافقة للمستخدمين...")
+    
+    user1_info = get_user_info(user1_token)
+    user2_info = get_user_info(user2_token)
+    admin_info = get_user_info(admin_token)
+    
+    if user1_info:
+        print(f"المستخدم الأول: {user1_info.get('approval_status', 'غير معروف')}")
+    if user2_info:
+        print(f"المستخدم الثاني: {user2_info.get('approval_status', 'غير معروف')}")
+    if admin_info:
+        print(f"المدير: {admin_info.get('approval_status', 'غير معروف')}")
+    
+    # إذا لم يكن المستخدمون معتمدين، سنحاول الاختبار مع المستخدمين الموجودين
+    if (user1_info and user1_info.get('approval_status') != 'approved') or \
+       (user2_info and user2_info.get('approval_status') != 'approved'):
+        print("⚠️ المستخدمون غير معتمدين، سنحاول استخدام مستخدمين موجودين...")
+        
+        # محاولة استخدام مستخدمين موجودين ومعتمدين
+        existing_users = [
+            ("test@example.com", "password123"),
+            ("user@example.com", "password123"),
+            ("admin@test.com", "admin123")
+        ]
+        
+        for email, password in existing_users:
+            token = login_user(email, password)
+            if token:
+                user_info = get_user_info(token)
+                if user_info and user_info.get('approval_status') == 'approved':
+                    if not user1_token or user1_info.get('approval_status') != 'approved':
+                        user1_token = token
+                        user1_info = user_info
+                        print(f"✅ استخدام مستخدم موجود: {email}")
+                    elif not user2_token or user2_info.get('approval_status') != 'approved':
+                        user2_token = token
+                        user2_info = user_info
+                        print(f"✅ استخدام مستخدم ثاني موجود: {email}")
+                    break
     
     # اختبار 1: إنشاء منشور من المستخدم الأول
     print("\n📄 اختبار 1: إنشاء منشور من المستخدم الأول...")
