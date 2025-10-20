@@ -82,7 +82,7 @@ const HomeFeed = () => {
       return;
     }
     fetchPosts();
-  }, [user, navigate, sortBy, selectedCategory]);
+  }, [user, navigate, sortBy, selectedCategory, selectedPostType]);
 
   const fetchPosts = async () => {
     try {
@@ -90,6 +90,9 @@ const HomeFeed = () => {
       const params = { sort_by: sortBy };
       if (selectedCategory && selectedCategory !== 'all') {
         params.category = selectedCategory;
+      }
+      if (selectedPostType && selectedPostType !== 'all') {
+        params.post_type = selectedPostType;
       }
       
       const { data } = await axiosInstance.get('/posts', { params });
