@@ -503,10 +503,30 @@ const HomeFeed = () => {
                       )}
                       <div 
                         className="prose prose-sm max-w-none text-gray-700 cursor-pointer line-clamp-3"
-                        onClick={() => navigate(`/post/${post.id}`)}
+                        onClick={(e) => {
+                          // لا تنتقل للمنشور إذا تم النقر على رابط
+                          if (e.target.tagName !== 'A') {
+                            navigate(`/post/${post.id}`);
+                          }
+                        }}
                         dir="rtl"
                       >
-                        <ReactMarkdown>{post.body_markdown}</ReactMarkdown>
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            a: ({ node, ...props }) => (
+                              <a
+                                {...props}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#6b8afc] hover:underline"
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                            ),
+                          }}
+                        >
+                          {post.body_markdown}
+                        </ReactMarkdown>
                       </div>
 
                       {/* Attachments Preview */}
