@@ -666,7 +666,7 @@ const AdminDashboard = () => {
                 <Button
                   onClick={handleUpdateSettings}
                   data-testid="save-settings-btn"
-                  className="w-full bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                  className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white shadow-lg"
                 >
                   حفظ الإعدادات
                 </Button>
