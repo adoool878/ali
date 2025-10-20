@@ -17,6 +17,7 @@ const Auth = () => {
 
   const [signupData, setSignupData] = useState({
     email: '',
+    name: '',
     password: '',
     profile_country: '',
     profile_specialty: '',
