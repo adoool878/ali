@@ -491,75 +491,101 @@ const PostDetail = () => {
         </Card>
 
         {/* Comments Section */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <MessageSquare className="w-5 h-5" />
-              <CardTitle>التعليقات ({comments.length})</CardTitle>
+        <Card className="shadow-lg">
+          <CardHeader className="border-b bg-gray-50">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="w-5 h-5 text-[#6b8afc]" />
+                <CardTitle className="text-lg">التعليقات ({comments.length})</CardTitle>
+              </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="p-6">
             {/* Add Comment */}
-            {user?.approval_status === 'approved' && (
-              <div className="border-b border-gray-200 pb-4 mb-4">
-                <Textarea
-                  data-testid="comment-input"
-                  placeholder="اكتب تعليقك..."
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  className="mb-3"
-                  rows={3}
-                />
-                <Button
-                  onClick={handleAddComment}
-                  data-testid="add-comment-btn"
-                  className="bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
-                >
-                  إضافة تعليق
-                </Button>
+            {user?.approval_status === 'approved' ? (
+              <div className="mb-6">
+                <div className="flex items-start gap-3">
+                  <Avatar className="w-10 h-10 mt-1">
+                    <AvatarImage src={user.avatar_url} />
+                    <AvatarFallback>
+                      <UserIcon className="w-5 h-5" />
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <Textarea
+                      data-testid="comment-input"
+                      placeholder="شارك برأيك أو تعليقك..."
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                      className="mb-3 resize-none border-gray-300 focus:border-[#6b8afc] focus:ring-[#6b8afc]"
+                      rows={3}
+                    />
+                    <div className="flex justify-end">
+                      <Button
+                        onClick={handleAddComment}
+                        data-testid="add-comment-btn"
+                        disabled={!newComment.trim()}
+                        className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
+                        size="sm"
+                      >
+                        نشر التعليق
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-center">
+                <p className="text-sm text-gray-700">يجب أن تكون مسجلاً ومعتمداً للتعليق</p>
               </div>
             )}
 
             {/* Comments List */}
             <div className="space-y-4">
               {comments.length === 0 ? (
-                <p className="text-center text-gray-500 py-8">لا توجد تعليقات بعد</p>
+                <div className="text-center py-12">
+                  <MessageSquare className="w-12 h-12 mx-auto text-gray-300 mb-3" />
+                  <p className="text-gray-500">كن أول من يعلق على هذا المنشور</p>
+                </div>
               ) : (
-                comments.map((comment) => (
-                  <div key={comment.id} className="bg-gray-50 rounded-lg p-4" data-testid={`comment-${comment.id}`}>
-                    <div className="flex items-start gap-3 mb-2">
-                      <Avatar className="w-8 h-8">
-                        <AvatarImage src={getAuthorAvatar(comment.author)} alt={comment.author_email || 'مستخدم'} />
-                        <AvatarFallback>
-                          <UserIcon className="w-4 h-4" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start">
-                          <span className="font-semibold text-gray-700">
-                            {getAuthorName(comment.author)}
-                          </span>
-                          <span className="text-sm text-gray-500">
-                            {formatDate(comment.created_at)}
-                          </span>
-                        </div>
-                        <div className="prose prose-sm max-w-none mt-2" dir="rtl">
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={{
-                              a: ({ node, ...props }) => (
-                                <a
-                                  {...props}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-[#6b8afc] hover:underline"
-                                />
-                              ),
-                            }}
-                          >
-                            {comment.body_markdown}
-                          </ReactMarkdown>
-                        </div>
+                comments.map((comment, index) => (
+                  <div 
+                    key={comment.id} 
+                    className={`flex items-start gap-3 p-4 ${index !== comments.length - 1 ? 'border-b border-gray-100' : ''}`}
+                    data-testid={`comment-${comment.id}`}
+                  >
+                    <Avatar className="w-10 h-10 flex-shrink-0">
+                      <AvatarImage src={getAuthorAvatar(comment.author)} alt={comment.author_email || 'مستخدم'} />
+                      <AvatarFallback className="bg-gray-200">
+                        <UserIcon className="w-5 h-5 text-gray-600" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-semibold text-gray-900 text-sm">
+                          {getAuthorName(comment.author)}
+                        </span>
+                        <span className="text-xs text-gray-500">•</span>
+                        <span className="text-xs text-gray-500">
+                          {formatDate(comment.created_at)}
+                        </span>
+                      </div>
+                      <div className="prose prose-sm max-w-none text-gray-700" dir="rtl">
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            a: ({ node, ...props }) => (
+                              <a
+                                {...props}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#6b8afc] hover:underline"
+                              />
+                            ),
+                          }}
+                        >
+                          {comment.body_markdown}
+                        </ReactMarkdown>
                       </div>
                     </div>
                   </div>
