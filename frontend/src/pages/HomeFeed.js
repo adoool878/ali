@@ -267,8 +267,8 @@ const HomeFeed = () => {
 
               {/* Post Type Filter */}
               <Card className="shadow-sm">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-gray-700">نوع المحتوى</CardTitle>
+                <CardHeader className="pb-2 px-3 sm:px-6">
+                  <CardTitle className="text-xs sm:text-sm font-semibold text-gray-700">نوع المحتوى</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
                   <nav className="space-y-1 p-2">
@@ -279,14 +279,14 @@ const HomeFeed = () => {
                           setSelectedPostType(option.value);
                           setSelectedCategory('all');
                         }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                        className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
                           selectedPostType === option.value
                             ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
                             : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
-                        <option.icon className="w-5 h-5" />
-                        <span className="text-sm">{option.label}</span>
+                        <option.icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                        <span className="text-xs sm:text-sm truncate">{option.label}</span>
                       </button>
                     ))}
                   </nav>
