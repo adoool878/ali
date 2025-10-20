@@ -261,10 +261,35 @@ const HomeFeed = () => {
       )}
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6">
+        <div className="lg:grid lg:grid-cols-12 gap-4 lg:gap-6">
+          {/* Mobile Sidebar Overlay */}
+          {isSidebarOpen && (
+            <div 
+              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+              onClick={() => setIsSidebarOpen(false)}
+            />
+          )}
+
           {/* Sidebar */}
-          <div className="lg:col-span-3 order-2 lg:order-1">
-            <div className="lg:sticky lg:top-20 space-y-4">
+          <div className={`
+            fixed lg:static inset-y-0 right-0 w-72 bg-white z-50 lg:z-0
+            transform transition-transform duration-300 ease-in-out
+            lg:transform-none lg:col-span-3
+            overflow-y-auto
+            ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
+          `}>
+            <div className="lg:sticky lg:top-20 space-y-4 p-4 lg:p-0">
+              {/* Close Button for Mobile */}
+              <div className="flex justify-between items-center mb-4 lg:hidden">
+                <h2 className="text-lg font-bold text-gray-800">القائمة</h2>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => setIsSidebarOpen(false)}
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
               {/* Quick Actions */}
               {user?.approval_status === 'approved' && (
                 <Button
