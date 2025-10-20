@@ -173,7 +173,7 @@ const HomeFeed = () => {
               <Button
                 onClick={() => navigate('/create-post')}
                 data-testid="create-post-btn"
-                className="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white gap-2"
+                className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white gap-2 shadow-lg"
               >
                 <PlusCircle className="w-5 h-5" />
                 منشور جديد
