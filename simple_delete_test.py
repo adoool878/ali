@@ -155,7 +155,7 @@ def test_delete_without_auth(post_id):
     response = test_api_call("DELETE", f"/posts/{post_id}")
     
     # The backend returns 403 for unauthenticated requests, not 401
-    if response and response.status_code in [401, 403]:
+    if response is not None and response.status_code in [401, 403]:
         print(f"✅ تم رفض الحذف بدون توثيق بشكل صحيح ({response.status_code})")
         return True
     else:
