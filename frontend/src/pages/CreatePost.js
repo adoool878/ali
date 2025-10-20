@@ -66,6 +66,18 @@ const CreatePost = () => {
         tags: tagsArray,
       });
 
+      // Upload attachments if any
+      if (attachments.length > 0) {
+        for (const file of attachments) {
+          const formDataUpload = new FormData();
+          formDataUpload.append('file', file);
+          
+          await axiosInstance.post(`/posts/${data.id}/attachments/upload`, formDataUpload, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+        }
+      }
+
       toast.success('تم إنشاء المنشور بنجاح');
       navigate(`/posts/${data.id}`);
     } catch (error) {
@@ -73,6 +85,49 @@ const CreatePost = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    const validFiles = [];
+    
+    for (const file of files) {
+      // Check file type and size
+      if (file.type.startsWith('image/')) {
+        if (file.size > 5 * 1024 * 1024) {
+          toast.error(`${file.name}: حجم الصورة يجب أن يكون أقل من 5MB`);
+          continue;
+        }
+      } else if (file.type === 'application/pdf') {
+        if (file.size > 20 * 1024 * 1024) {
+          toast.error(`${file.name}: حجم PDF يجب أن يكون أقل من 20MB`);
+          continue;
+        }
+      } else if (file.type.startsWith('video/')) {
+        if (file.size > 200 * 1024 * 1024) {
+          toast.error(`${file.name}: حجم الفيديو يجب أن يكون أقل من 200MB`);
+          continue;
+        }
+      } else {
+        toast.error(`${file.name}: نوع ملف غير مدعوم`);
+        continue;
+      }
+      
+      validFiles.push(file);
+    }
+    
+    setAttachments([...attachments, ...validFiles]);
+  };
+
+  const removeAttachment = (index) => {
+    setAttachments(attachments.filter((_, i) => i !== index));
+  };
+
+  const getFileIcon = (file) => {
+    if (file.type.startsWith('image/')) return <Image className="w-4 h-4" />;
+    if (file.type === 'application/pdf') return <FileText className="w-4 h-4" />;
+    if (file.type.startsWith('video/')) return <Video className="w-4 h-4" />;
+    return <FileText className="w-4 h-4" />;
   };
 
   return (
