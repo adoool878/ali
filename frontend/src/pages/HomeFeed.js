@@ -91,60 +91,80 @@ const HomeFeed = () => {
       return;
     }
 
+    // Check file size BEFORE creating post
+    if (quickPostFile) {
+      if (quickPostFile.type.startsWith('video/') && quickPostFile.size > 200 * 1024 * 1024) {
+        toast.error('حجم الفيديو كبير جداً (أقصى حد 200MB). يرجى ضغط الفيديو أولاً.');
+        return;
+      }
+      if (quickPostFile.type.startsWith('image/') && quickPostFile.size > 5 * 1024 * 1024) {
+        toast.error('حجم الصورة كبير جداً (أقصى حد 5MB)');
+        return;
+      }
+    }
+
     setIsPostingQuick(true);
+    
+    // Show upload toast
+    const uploadToastId = quickPostFile 
+      ? toast.loading(`جاري رفع ${quickPostFile.type.startsWith('video/') ? 'الفيديو' : 'الصورة'}... قد يستغرق هذا بضع ثوانٍ`)
+      : null;
+
     try {
       // Create post
       const { data: newPost } = await axiosInstance.post('/posts', {
-        title: null, // منشور سريع بدون عنوان
+        title: null,
         body_markdown: quickPostText || 'منشور سريع',
         category_id: null,
         tags: [],
         visibility: 'members'
       });
 
-      console.log('Post created:', newPost.id);
-
       // Upload file if exists
       if (quickPostFile) {
-        console.log('Uploading file:', quickPostFile.name, quickPostFile.type, quickPostFile.size);
-        
-        // Check file size
-        if (quickPostFile.type.startsWith('video/') && quickPostFile.size > 200 * 1024 * 1024) {
-          toast.error('حجم الفيديو كبير جداً (أقصى حد 200MB)');
-          return;
-        }
-        if (quickPostFile.type.startsWith('image/') && quickPostFile.size > 5 * 1024 * 1024) {
-          toast.error('حجم الصورة كبير جداً (أقصى حد 5MB)');
-          return;
-        }
-        
         const formData = new FormData();
         formData.append('file', quickPostFile);
         
-        const uploadResponse = await axiosInstance.post(
+        // Increase timeout for large files
+        const timeoutMs = quickPostFile.size > 50 * 1024 * 1024 ? 300000 : 60000; // 5 min for large, 1 min for small
+        
+        await axiosInstance.post(
           `/posts/${newPost.id}/attachments/upload`, 
           formData,
           {
             headers: {
               'Content-Type': 'multipart/form-data'
             },
+            timeout: timeoutMs,
             onUploadProgress: (progressEvent) => {
               const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-              console.log('Upload progress:', percentCompleted + '%');
+              if (uploadToastId) {
+                toast.loading(`جاري الرفع... ${percentCompleted}%`, { id: uploadToastId });
+              }
             }
           }
         );
         
-        console.log('Upload response:', uploadResponse.data);
+        if (uploadToastId) {
+          toast.success('تم رفع الملف بنجاح!', { id: uploadToastId });
+        }
       }
 
-      toast.success('تم نشر المنشور بنجاح!');
+      toast.success('تم نشر المنشور بنجاح! 🎉');
       setQuickPostText('');
       setQuickPostFile(null);
       fetchPosts(selectedCategory === 'all' ? '' : selectedCategory, sortBy);
     } catch (error) {
       console.error('Error in quick post:', error);
-      toast.error(error.response?.data?.detail || error.message || 'حدث خطأ في النشر');
+      if (uploadToastId) {
+        toast.error('فشل رفع الملف', { id: uploadToastId });
+      }
+      
+      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+        toast.error('انتهت مهلة الرفع. الملف كبير جداً أو الاتصال بطيء. حاول ضغط الفيديو أولاً.');
+      } else {
+        toast.error(error.response?.data?.detail || 'حدث خطأ في النشر. حاول مرة أخرى.');
+      }
     } finally {
       setIsPostingQuick(false);
     }
