@@ -425,18 +425,18 @@ const HomeFeed = () => {
                       disabled={isPostingQuick}
                     />
                     
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                       <Input
                         type="file"
                         accept="image/*,video/*"
                         onChange={(e) => setQuickPostFile(e.target.files[0])}
-                        className="text-sm max-w-xs"
+                        className="text-xs sm:text-sm flex-1"
                         disabled={isPostingQuick}
                       />
                       <Button
                         onClick={handleQuickPost}
                         disabled={isPostingQuick || (!quickPostText.trim() && !quickPostFile)}
-                        className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
+                        className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white w-full sm:w-auto"
                         size="sm"
                       >
                         {isPostingQuick ? 'جاري النشر...' : 'نشر'}
@@ -444,7 +444,7 @@ const HomeFeed = () => {
                     </div>
                     
                     {quickPostFile && (
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-gray-600 truncate">
                         📎 {quickPostFile.name} ({(quickPostFile.size / (1024 * 1024)).toFixed(2)} MB)
                       </p>
                     )}
