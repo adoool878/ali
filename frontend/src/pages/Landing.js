@@ -83,7 +83,7 @@ const Landing = () => {
         <div className="max-w-7xl mx-auto text-center text-gray-600">
           <p className="flex items-center justify-center gap-2">
             <GraduationCap className="w-5 h-5 text-[#6b8afc]" />
-            © 2025 مجتمع عادل أكاديمي. جميع الحقوق محفوظة.
+            © 2025 مجتمع عادل الأكاديمي. جميع الحقوق محفوظة.
           </p>
         </div>
       </footer>
