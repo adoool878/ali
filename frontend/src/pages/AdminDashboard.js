@@ -1028,8 +1028,8 @@ const AdminDashboard = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="member">عضو</SelectItem>
-                    <SelectItem value="moderator">مشرف</SelectItem>
-                    <SelectItem value="admin">أدمن</SelectItem>
+                    <SelectItem value="moderator">مراقب</SelectItem>
+                    <SelectItem value="admin">مشرف</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
