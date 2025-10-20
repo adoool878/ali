@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Textarea } from '../components/ui/textarea.jsx';
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
-import { ArrowLeft, MessageSquare, Download, Image as ImageIcon, FileText, Video, User as UserIcon, Trash2 } from 'lucide-react';
+import { ArrowLeft, MessageSquare, Download, Image as ImageIcon, FileText, Video, User as UserIcon, Trash2, Share2, Copy, ThumbsUp, Eye } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
