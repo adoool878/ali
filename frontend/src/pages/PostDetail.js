@@ -311,10 +311,10 @@ const PostDetail = () => {
                       <div className="flex-1">
                         <div className="flex justify-between items-start">
                           <span className="font-semibold text-gray-700">
-                            {comment.author_email || 'مستخدم'}
+                            {getAuthorName(comment.author)}
                           </span>
                           <span className="text-sm text-gray-500">
-                            {new Date(comment.created_at).toLocaleDateString('ar-SA')}
+                            {formatDate(comment.created_at)}
                           </span>
                         </div>
                         <div className="prose prose-sm max-w-none mt-2" dir="rtl">
