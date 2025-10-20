@@ -224,6 +224,60 @@ const CreatePost = () => {
                 </Select>
               </div>
 
+              {/* File Upload Section */}
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+                <Label htmlFor="attachments" className="block mb-3">
+                  المرفقات (صور، PDF، فيديو)
+                </Label>
+                <div className="flex items-center gap-3">
+                  <Input
+                    id="attachments"
+                    data-testid="file-upload-input"
+                    type="file"
+                    multiple
+                    accept="image/*,application/pdf,video/*"
+                    onChange={handleFileChange}
+                    className="flex-1"
+                  />
+                  <Upload className="w-5 h-5 text-gray-400" />
+                </div>
+                <p className="text-sm text-gray-500 mt-2">
+                  صور (≤ 5MB) • PDF (≤ 20MB) • فيديو (≤ 200MB)
+                </p>
+                
+                {/* Attachments Preview */}
+                {attachments.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    {attachments.map((file, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between bg-gray-50 p-3 rounded-lg"
+                        data-testid={`attachment-${index}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          {getFileIcon(file)}
+                          <div>
+                            <p className="text-sm font-medium">{file.name}</p>
+                            <p className="text-xs text-gray-500">
+                              {(file.size / 1024 / 1024).toFixed(2)} MB
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeAttachment(index)}
+                          data-testid={`remove-attachment-${index}`}
+                        >
+                          <X className="w-4 h-4 text-red-500" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="flex gap-3">
                 <Button
                   type="submit"
