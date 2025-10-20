@@ -7,8 +7,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Switch } from '../components/ui/switch';
 import { Label } from '../components/ui/label';
 import { Input } from '../components/ui/input';
-import { ArrowLeft, Users, Settings, RefreshCw } from 'lucide-react';
+import { Textarea } from '../components/ui/textarea.jsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '../components/ui/dialog';
+import { ArrowLeft, Users, Settings, RefreshCw, BookOpen, Plus, Edit, Trash2, Power } from 'lucide-react';
 import { toast } from 'sonner';
+
+const CATEGORY_LABELS = {
+  ecommerce: 'التجارة الإلكترونية',
+  e_marketing: 'التسويق الإلكتروني',
+  ai: 'الذكاء الاصطناعي',
+  affiliate: 'التسويق بالعمولة',
+  learning: 'التعلم والتطوير',
+  useful_links: 'روابط مفيدة',
+};
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
