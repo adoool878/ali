@@ -26,6 +26,7 @@ const CreatePost = () => {
   const [formData, setFormData] = useState({
     title: '',
     body_markdown: '',
+    post_type: 'post',
     category_id: '',
     tags: '',
     visibility: 'members',
