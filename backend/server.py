@@ -64,6 +64,7 @@ class User(UserBase):
 
 class UserSignup(BaseModel):
     email: EmailStr
+    name: str
     password: str
     profile_country: Optional[str] = None
     profile_specialty: Optional[str] = None
