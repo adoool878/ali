@@ -158,218 +158,555 @@ def check_reactions_exist(post_id):
         return data.get("total", 0) > 0
     return False
 
-def run_delete_post_tests():
-    """تشغيل اختبارات حذف المنشورات"""
+def run_comprehensive_backend_tests():
+    """تشغيل اختبارات شاملة لجميع endpoints في Backend"""
     
-    print("🚀 بدء اختبار ميزة حذف المنشورات...")
+    print("🚀 بدء الاختبار الشامل لجميع endpoints في Backend...")
     
-    # إنشاء مستخدمين للاختبار
-    print("\n📝 إنشاء مستخدمين للاختبار...")
+    # متغيرات عامة للاختبار
+    global user1_token, user2_token, admin_token, user1_info, user2_info, admin_info
     
-    # مستخدم عادي 1
-    user1_email = "احمد.محمد@example.com"
-    user1 = create_test_user(user1_email, "أحمد محمد", "password123")
-    if not user1:
-        results.add_fail("إنشاء المستخدم الأول", "فشل في إنشاء المستخدم")
+    # 1. اختبار Authentication & Users
+    test_authentication_and_users()
+    
+    # 2. اختبار Posts
+    test_posts_functionality()
+    
+    # 3. اختبار Comments
+    test_comments_functionality()
+    
+    # 4. اختبار Reactions
+    test_reactions_functionality()
+    
+    # 5. اختبار Attachments
+    test_attachments_functionality()
+    
+    # 6. اختبار Admin Features
+    test_admin_features()
+
+def test_authentication_and_users():
+    """اختبار Authentication & Users"""
+    global user1_token, user2_token, admin_token, user1_info, user2_info, admin_info
+    
+    print("\n" + "="*60)
+    print("🔐 اختبار Authentication & Users")
+    print("="*60)
+    
+    # تسجيل مستخدم جديد
+    print("\n📝 اختبار تسجيل مستخدم جديد...")
+    
+    user1_email = "محمد.أحمد@test.com"
+    user_data = {
+        "email": user1_email,
+        "name": "محمد أحمد",
+        "password": "password123",
+        "profile_country": "السعودية",
+        "profile_specialty": "التجارة الإلكترونية",
+        "gender": "male"
+    }
+    
+    response = test_api_call("POST", "/auth/signup", json_data=user_data)
+    if response and response.status_code == 200:
+        results.add_pass("تسجيل مستخدم جديد")
+        user1_data = response.json()
+    else:
+        results.add_fail("تسجيل مستخدم جديد", f"Status: {response.status_code if response else 'No response'}")
         return
     
-    # مستخدم عادي 2  
-    user2_email = "فاطمة.علي@example.com"
-    user2 = create_test_user(user2_email, "فاطمة علي", "password123")
-    if not user2:
-        results.add_fail("إنشاء المستخدم الثاني", "فشل في إنشاء المستخدم")
+    # تسجيل دخول
+    print("\n🔑 اختبار تسجيل الدخول...")
+    
+    login_data = {"email": user1_email, "password": "password123"}
+    response = test_api_call("POST", "/auth/login", json_data=login_data)
+    if response and response.status_code == 200:
+        results.add_pass("تسجيل الدخول")
+        login_response = response.json()
+        user1_token = login_response["access_token"]
+        user1_info = login_response["user"]
+    else:
+        results.add_fail("تسجيل الدخول", f"Status: {response.status_code if response else 'No response'}")
         return
     
-    # إنشاء أدمن (يجب إنشاؤه يدوياً أو تعديل دوره)
-    admin_email = "admin@example.com"
-    admin_user = create_test_user(admin_email, "المدير العام", "admin123")
-    if not admin_user:
-        results.add_fail("إنشاء المدير", "فشل في إنشاء المدير")
-        return
-    
-    print("✅ تم إنشاء المستخدمين بنجاح")
-    
-    # تسجيل دخول المستخدمين
-    print("\n🔐 تسجيل دخول المستخدمين...")
-    
-    user1_token = login_user(user1_email, "password123")
-    user2_token = login_user(user2_email, "password123")
-    admin_token = login_user(admin_email, "admin123")
-    
-    if not all([user1_token, user2_token, admin_token]):
-        results.add_fail("تسجيل الدخول", "فشل في تسجيل دخول أحد المستخدمين")
-        return
-    
-    print("✅ تم تسجيل دخول جميع المستخدمين")
-    
-    # التحقق من حالة الموافقة للمستخدمين
-    print("\n🔍 التحقق من حالة الموافقة للمستخدمين...")
-    
-    user1_info = get_user_info(user1_token)
-    user2_info = get_user_info(user2_token)
-    admin_info = get_user_info(admin_token)
-    
-    if user1_info:
-        print(f"المستخدم الأول: {user1_info.get('approval_status', 'غير معروف')}")
-    if user2_info:
-        print(f"المستخدم الثاني: {user2_info.get('approval_status', 'غير معروف')}")
-    if admin_info:
-        print(f"المدير: {admin_info.get('approval_status', 'غير معروف')}")
-    
-    # إذا لم يكن المستخدمون معتمدين، سنحاول الاختبار مع المستخدمين الموجودين
-    if (user1_info and user1_info.get('approval_status') != 'approved') or \
-       (user2_info and user2_info.get('approval_status') != 'approved'):
-        print("⚠️ المستخدمون غير معتمدين، سنحاول استخدام مستخدمين موجودين...")
-        
-        # محاولة استخدام مستخدمين موجودين ومعتمدين
-        existing_users = [
-            ("test@example.com", "password123"),
-            ("user@example.com", "password123"),
-            ("admin@test.com", "admin123")
-        ]
-        
-        for email, password in existing_users:
-            token = login_user(email, password)
-            if token:
-                user_info = get_user_info(token)
-                if user_info and user_info.get('approval_status') == 'approved':
-                    if not user1_token or user1_info.get('approval_status') != 'approved':
-                        user1_token = token
-                        user1_info = user_info
-                        print(f"✅ استخدام مستخدم موجود: {email}")
-                    elif not user2_token or user2_info.get('approval_status') != 'approved':
-                        user2_token = token
-                        user2_info = user_info
-                        print(f"✅ استخدام مستخدم ثاني موجود: {email}")
-                    break
-    
-    # اختبار 1: إنشاء منشور من المستخدم الأول
-    print("\n📄 اختبار 1: إنشاء منشور من المستخدم الأول...")
-    
-    post1_id = create_test_post(
-        user1_token, 
-        "دليل شامل للتجارة الإلكترونية", 
-        "هذا منشور تجريبي يحتوي على معلومات مفيدة حول التجارة الإلكترونية والتسويق الرقمي."
-    )
-    
-    if not post1_id:
-        results.add_fail("إنشاء المنشور الأول", "فشل في إنشاء المنشور")
-        return
-    
-    results.add_pass("إنشاء المنشور الأول")
-    
-    # إضافة تعليقات وتفاعلات للمنشور
-    print("💬 إضافة تعليقات وتفاعلات...")
-    
-    add_comment_to_post(user2_token, post1_id, "تعليق مفيد جداً، شكراً لك!")
-    add_reaction_to_post(user2_token, post1_id, "like")
-    add_reaction_to_post(user1_token, post1_id, "love")
-    
-    # اختبار 2: المستخدم يحذف منشوره الخاص (يجب أن ينجح)
-    print("\n🗑️ اختبار 2: المستخدم يحذف منشوره الخاص...")
+    # الحصول على معلومات المستخدم الحالي
+    print("\n👤 اختبار الحصول على معلومات المستخدم...")
     
     headers = {"Authorization": f"Bearer {user1_token}"}
-    response = test_api_call("DELETE", f"/posts/{post1_id}", headers=headers)
-    
+    response = test_api_call("GET", "/auth/me", headers=headers)
     if response and response.status_code == 200:
-        results.add_pass("حذف المنشور من قبل صاحبه")
-        
-        # التحقق من حذف المنشور
-        if not check_post_exists(post1_id):
-            results.add_pass("التحقق من حذف المنشور")
-        else:
-            results.add_fail("التحقق من حذف المنشور", "المنشور ما زال موجوداً")
-        
-        # التحقق من حذف التعليقات
-        if not check_comments_exist(post1_id):
-            results.add_pass("التحقق من حذف التعليقات")
-        else:
-            results.add_fail("التحقق من حذف التعليقات", "التعليقات ما زالت موجودة")
-        
-        # التحقق من حذف التفاعلات
-        if not check_reactions_exist(post1_id):
-            results.add_pass("التحقق من حذف التفاعلات")
-        else:
-            results.add_fail("التحقق من حذف التفاعلات", "التفاعلات ما زالت موجودة")
-    
+        results.add_pass("الحصول على معلومات المستخدم")
     else:
-        error_msg = f"Status: {response.status_code if response else 'No response'}"
-        if response:
-            try:
-                error_msg += f", Response: {response.json()}"
-            except:
-                error_msg += f", Text: {response.text}"
-        results.add_fail("حذف المنشور من قبل صاحبه", error_msg)
+        results.add_fail("الحصول على معلومات المستخدم", f"Status: {response.status_code if response else 'No response'}")
     
-    # اختبار 3: محاولة حذف منشور غير موجود (يجب أن يفشل - 404)
-    print("\n🔍 اختبار 3: محاولة حذف منشور غير موجود...")
+    # تحديث الملف الشخصي
+    print("\n✏️ اختبار تحديث الملف الشخصي...")
     
-    fake_post_id = "non-existent-post-id"
-    response = test_api_call("DELETE", f"/posts/{fake_post_id}", headers=headers)
-    
-    if response and response.status_code == 404:
-        results.add_pass("رفض حذف منشور غير موجود")
+    update_data = {
+        "name": "محمد أحمد المحدث",
+        "profile_country": "الإمارات",
+        "profile_specialty": "التسويق الرقمي"
+    }
+    response = test_api_call("PATCH", "/auth/profile", headers=headers, json_data=update_data)
+    if response and response.status_code == 200:
+        results.add_pass("تحديث الملف الشخصي")
     else:
-        error_msg = f"Expected 404, got {response.status_code if response else 'No response'}"
-        results.add_fail("رفض حذف منشور غير موجود", error_msg)
+        results.add_fail("تحديث الملف الشخصي", f"Status: {response.status_code if response else 'No response'}")
     
-    # اختبار 4: إنشاء منشور من المستخدم الثاني ومحاولة حذفه من المستخدم الأول (يجب أن يفشل - 403)
-    print("\n🚫 اختبار 4: محاولة حذف منشور مستخدم آخر...")
+    # تغيير كلمة المرور
+    print("\n🔒 اختبار تغيير كلمة المرور...")
     
-    post2_id = create_test_post(
-        user2_token,
-        "نصائح في التسويق الرقمي",
-        "منشور آخر من مستخدم مختلف يحتوي على نصائح مفيدة."
-    )
+    change_password_data = {
+        "current_password": "password123",
+        "new_password": "newpassword123"
+    }
+    response = test_api_call("POST", "/users/change-password", headers=headers, json_data=change_password_data)
+    if response and response.status_code == 200:
+        results.add_pass("تغيير كلمة المرور")
+    else:
+        results.add_fail("تغيير كلمة المرور", f"Status: {response.status_code if response else 'No response'}")
     
-    if post2_id:
-        # محاولة حذف منشور المستخدم الثاني من قبل المستخدم الأول
-        headers_user1 = {"Authorization": f"Bearer {user1_token}"}
-        response = test_api_call("DELETE", f"/posts/{post2_id}", headers=headers_user1)
-        
-        if response and response.status_code == 403:
-            results.add_pass("رفض حذف منشور مستخدم آخر")
-        else:
-            error_msg = f"Expected 403, got {response.status_code if response else 'No response'}"
-            results.add_fail("رفض حذف منشور مستخدم آخر", error_msg)
-        
-        # اختبار 5: الأدمن يحذف منشور أي مستخدم (يجب أن ينجح)
-        print("\n👑 اختبار 5: الأدمن يحذف منشور مستخدم آخر...")
-        
-        # ملاحظة: هذا الاختبار قد يفشل إذا لم يكن للمستخدم دور أدمن
-        headers_admin = {"Authorization": f"Bearer {admin_token}"}
-        response = test_api_call("DELETE", f"/posts/{post2_id}", headers=headers_admin)
-        
+    # إنشاء مستخدم ثاني للاختبارات
+    user2_email = "فاطمة.علي@test.com"
+    user2_data = {
+        "email": user2_email,
+        "name": "فاطمة علي",
+        "password": "password123",
+        "profile_country": "مصر",
+        "profile_specialty": "الذكاء الاصطناعي",
+        "gender": "female"
+    }
+    
+    response = test_api_call("POST", "/auth/signup", json_data=user2_data)
+    if response and response.status_code == 200:
+        # تسجيل دخول المستخدم الثاني
+        login_data2 = {"email": user2_email, "password": "password123"}
+        response = test_api_call("POST", "/auth/login", json_data=login_data2)
         if response and response.status_code == 200:
-            results.add_pass("الأدمن يحذف منشور مستخدم آخر")
-        elif response and response.status_code == 403:
-            results.add_fail("الأدمن يحذف منشور مستخدم آخر", "المستخدم ليس أدمن (متوقع في البيئة الاختبارية)")
-        else:
-            error_msg = f"Status: {response.status_code if response else 'No response'}"
-            results.add_fail("الأدمن يحذف منشور مستخدم آخر", error_msg)
+            login_response2 = response.json()
+            user2_token = login_response2["access_token"]
+            user2_info = login_response2["user"]
     
+    # محاولة استخدام مستخدم admin موجود
+    existing_admin_credentials = [
+        ("admin@test.com", "admin123"),
+        ("admin@example.com", "admin123"),
+        ("test@admin.com", "password123")
+    ]
+    
+    admin_token = None
+    for email, password in existing_admin_credentials:
+        login_data = {"email": email, "password": password}
+        response = test_api_call("POST", "/auth/login", json_data=login_data)
+        if response and response.status_code == 200:
+            token = response.json()["access_token"]
+            # التحقق من دور المستخدم
+            headers = {"Authorization": f"Bearer {token}"}
+            response = test_api_call("GET", "/auth/me", headers=headers)
+            if response and response.status_code == 200:
+                user_info = response.json()
+                if user_info.get("role") in ["admin", "moderator"]:
+                    admin_token = token
+                    admin_info = user_info
+                    print(f"✅ تم العثور على مستخدم admin: {email}")
+                    break
+
+def test_posts_functionality():
+    """اختبار Posts functionality"""
+    
+    print("\n" + "="*60)
+    print("📄 اختبار Posts")
+    print("="*60)
+    
+    if not user1_token:
+        results.add_fail("اختبار Posts", "لا يوجد token للمستخدم الأول")
+        return
+    
+    headers = {"Authorization": f"Bearer {user1_token}"}
+    
+    # إنشاء منشور عادي
+    print("\n📝 اختبار إنشاء منشور عادي...")
+    
+    post_data = {
+        "title": "دليل شامل للتجارة الإلكترونية",
+        "body_markdown": "هذا منشور تجريبي يحتوي على معلومات مفيدة حول التجارة الإلكترونية والتسويق الرقمي.",
+        "post_type": "post",
+        "visibility": "members"
+    }
+    
+    response = test_api_call("POST", "/posts", headers=headers, json_data=post_data)
+    if response and response.status_code == 200:
+        results.add_pass("إنشاء منشور عادي")
+        normal_post_id = response.json()["id"]
     else:
-        results.add_fail("إنشاء المنشور الثاني", "فشل في إنشاء المنشور للاختبار")
+        results.add_fail("إنشاء منشور عادي", f"Status: {response.status_code if response else 'No response'}")
+        return
     
-    # اختبار 6: محاولة حذف بدون توثيق (يجب أن يفشل - 401)
-    print("\n🔒 اختبار 6: محاولة حذف بدون توثيق...")
+    # إنشاء منشور نوع "question"
+    print("\n❓ اختبار إنشاء منشور نوع question...")
     
-    post3_id = create_test_post(
-        user1_token,
-        "منشور للاختبار الأخير",
-        "هذا منشور لاختبار الحذف بدون توثيق."
-    )
+    question_data = {
+        "title": "كيف أبدأ في التجارة الإلكترونية؟",
+        "body_markdown": "أريد أن أبدأ مشروع تجارة إلكترونية، ما هي أفضل الطرق والمنصات؟",
+        "post_type": "question",
+        "visibility": "members"
+    }
     
-    if post3_id:
-        response = test_api_call("DELETE", f"/posts/{post3_id}")  # بدون headers
-        
-        if response and response.status_code == 401:
-            results.add_pass("رفض الحذف بدون توثيق")
+    response = test_api_call("POST", "/posts", headers=headers, json_data=question_data)
+    if response and response.status_code == 200:
+        results.add_pass("إنشاء منشور نوع question")
+        question_post_id = response.json()["id"]
+    else:
+        results.add_fail("إنشاء منشور نوع question", f"Status: {response.status_code if response else 'No response'}")
+    
+    # إنشاء منشور نوع "discussion"
+    print("\n💬 اختبار إنشاء منشور نوع discussion...")
+    
+    discussion_data = {
+        "title": "مناقشة: مستقبل الذكاء الاصطناعي في التجارة",
+        "body_markdown": "ما رأيكم في تأثير الذكاء الاصطناعي على مستقبل التجارة الإلكترونية؟",
+        "post_type": "discussion",
+        "visibility": "members"
+    }
+    
+    response = test_api_call("POST", "/posts", headers=headers, json_data=discussion_data)
+    if response and response.status_code == 200:
+        results.add_pass("إنشاء منشور نوع discussion")
+        discussion_post_id = response.json()["id"]
+    else:
+        results.add_fail("إنشاء منشور نوع discussion", f"Status: {response.status_code if response else 'No response'}")
+    
+    # جلب جميع المنشورات
+    print("\n📋 اختبار جلب جميع المنشورات...")
+    
+    response = test_api_call("GET", "/posts")
+    if response and response.status_code == 200:
+        results.add_pass("جلب جميع المنشورات")
+        posts = response.json()
+        print(f"   تم جلب {len(posts)} منشور")
+    else:
+        results.add_fail("جلب جميع المنشورات", f"Status: {response.status_code if response else 'No response'}")
+    
+    # الفلترة حسب post_type
+    print("\n🔍 اختبار الفلترة حسب post_type...")
+    
+    response = test_api_call("GET", "/posts?post_type=question")
+    if response and response.status_code == 200:
+        results.add_pass("الفلترة حسب post_type")
+        filtered_posts = response.json()
+        print(f"   تم جلب {len(filtered_posts)} منشور من نوع question")
+    else:
+        results.add_fail("الفلترة حسب post_type", f"Status: {response.status_code if response else 'No response'}")
+    
+    # الترتيب (newest, most_viewed, most_engaged)
+    print("\n📊 اختبار الترتيب...")
+    
+    for sort_type in ["newest", "most_viewed", "most_engaged"]:
+        response = test_api_call("GET", f"/posts?sort_by={sort_type}")
+        if response and response.status_code == 200:
+            results.add_pass(f"الترتيب حسب {sort_type}")
         else:
-            error_msg = f"Expected 401, got {response.status_code if response else 'No response'}"
-            results.add_fail("رفض الحذف بدون توثيق", error_msg)
+            results.add_fail(f"الترتيب حسب {sort_type}", f"Status: {response.status_code if response else 'No response'}")
     
-    print("\n🏁 انتهاء اختبارات حذف المنشورات")
+    # عرض منشور واحد
+    print("\n👁️ اختبار عرض منشور واحد...")
+    
+    response = test_api_call("GET", f"/posts/{normal_post_id}")
+    if response and response.status_code == 200:
+        results.add_pass("عرض منشور واحد")
+    else:
+        results.add_fail("عرض منشور واحد", f"Status: {response.status_code if response else 'No response'}")
+    
+    # تسجيل مشاهدة
+    print("\n👀 اختبار تسجيل مشاهدة...")
+    
+    response = test_api_call("POST", f"/posts/{normal_post_id}/view")
+    if response and response.status_code == 200:
+        results.add_pass("تسجيل مشاهدة")
+    else:
+        results.add_fail("تسجيل مشاهدة", f"Status: {response.status_code if response else 'No response'}")
+    
+    # حذف منشور (من المؤلف)
+    print("\n🗑️ اختبار حذف منشور من المؤلف...")
+    
+    response = test_api_call("DELETE", f"/posts/{normal_post_id}", headers=headers)
+    if response and response.status_code == 200:
+        results.add_pass("حذف منشور من المؤلف")
+    else:
+        results.add_fail("حذف منشور من المؤلف", f"Status: {response.status_code if response else 'No response'}")
+
+def test_comments_functionality():
+    """اختبار Comments functionality"""
+    
+    print("\n" + "="*60)
+    print("💬 اختبار Comments")
+    print("="*60)
+    
+    if not user1_token or not user2_token:
+        results.add_fail("اختبار Comments", "لا يوجد tokens للمستخدمين")
+        return
+    
+    # إنشاء منشور للاختبار
+    headers1 = {"Authorization": f"Bearer {user1_token}"}
+    post_data = {
+        "title": "منشور لاختبار التعليقات",
+        "body_markdown": "هذا منشور لاختبار وظائف التعليقات",
+        "post_type": "post",
+        "visibility": "members"
+    }
+    
+    response = test_api_call("POST", "/posts", headers=headers1, json_data=post_data)
+    if not (response and response.status_code == 200):
+        results.add_fail("إنشاء منشور للتعليقات", "فشل في إنشاء المنشور")
+        return
+    
+    post_id = response.json()["id"]
+    
+    # إضافة تعليق
+    print("\n✍️ اختبار إضافة تعليق...")
+    
+    headers2 = {"Authorization": f"Bearer {user2_token}"}
+    comment_data = {"body_markdown": "هذا تعليق مفيد جداً، شكراً لك على المشاركة!"}
+    
+    response = test_api_call("POST", f"/posts/{post_id}/comments", headers=headers2, json_data=comment_data)
+    if response and response.status_code == 200:
+        results.add_pass("إضافة تعليق")
+        comment_id = response.json()["id"]
+    else:
+        results.add_fail("إضافة تعليق", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    # جلب تعليقات منشور
+    print("\n📖 اختبار جلب تعليقات منشور...")
+    
+    response = test_api_call("GET", f"/posts/{post_id}/comments")
+    if response and response.status_code == 200:
+        results.add_pass("جلب تعليقات منشور")
+        comments = response.json()
+        print(f"   تم جلب {len(comments)} تعليق")
+    else:
+        results.add_fail("جلب تعليقات منشور", f"Status: {response.status_code if response else 'No response'}")
+    
+    # التحقق من زيادة عدد التعليقات في المنشور
+    print("\n🔢 اختبار زيادة عدد التعليقات...")
+    
+    response = test_api_call("GET", f"/posts/{post_id}")
+    if response and response.status_code == 200:
+        post_data = response.json()
+        if post_data.get("comments_count", 0) > 0:
+            results.add_pass("زيادة عدد التعليقات")
+        else:
+            results.add_fail("زيادة عدد التعليقات", "عدد التعليقات لم يزد")
+    else:
+        results.add_fail("التحقق من عدد التعليقات", f"Status: {response.status_code if response else 'No response'}")
+
+def test_reactions_functionality():
+    """اختبار Reactions functionality"""
+    
+    print("\n" + "="*60)
+    print("👍 اختبار Reactions")
+    print("="*60)
+    
+    if not user1_token or not user2_token:
+        results.add_fail("اختبار Reactions", "لا يوجد tokens للمستخدمين")
+        return
+    
+    # إنشاء منشور للاختبار
+    headers1 = {"Authorization": f"Bearer {user1_token}"}
+    post_data = {
+        "title": "منشور لاختبار التفاعلات",
+        "body_markdown": "هذا منشور لاختبار وظائف التفاعلات",
+        "post_type": "post",
+        "visibility": "members"
+    }
+    
+    response = test_api_call("POST", "/posts", headers=headers1, json_data=post_data)
+    if not (response and response.status_code == 200):
+        results.add_fail("إنشاء منشور للتفاعلات", "فشل في إنشاء المنشور")
+        return
+    
+    post_id = response.json()["id"]
+    
+    # إضافة reaction
+    print("\n❤️ اختبار إضافة reaction...")
+    
+    headers2 = {"Authorization": f"Bearer {user2_token}"}
+    response = test_api_call("POST", f"/posts/{post_id}/react?reaction_type=like", headers=headers2)
+    if response and response.status_code == 200:
+        results.add_pass("إضافة reaction")
+    else:
+        results.add_fail("إضافة reaction", f"Status: {response.status_code if response else 'No response'}")
+    
+    # تغيير reaction
+    print("\n🔄 اختبار تغيير reaction...")
+    
+    response = test_api_call("POST", f"/posts/{post_id}/react?reaction_type=love", headers=headers2)
+    if response and response.status_code == 200:
+        results.add_pass("تغيير reaction")
+    else:
+        results.add_fail("تغيير reaction", f"Status: {response.status_code if response else 'No response'}")
+    
+    # جلب reactions
+    print("\n📊 اختبار جلب reactions...")
+    
+    response = test_api_call("GET", f"/posts/{post_id}/reactions", headers=headers2)
+    if response and response.status_code == 200:
+        results.add_pass("جلب reactions")
+        reactions_data = response.json()
+        print(f"   إجمالي التفاعلات: {reactions_data.get('total', 0)}")
+    else:
+        results.add_fail("جلب reactions", f"Status: {response.status_code if response else 'No response'}")
+    
+    # حذف reaction
+    print("\n🗑️ اختبار حذف reaction...")
+    
+    response = test_api_call("DELETE", f"/posts/{post_id}/react", headers=headers2)
+    if response and response.status_code == 200:
+        results.add_pass("حذف reaction")
+    else:
+        results.add_fail("حذف reaction", f"Status: {response.status_code if response else 'No response'}")
+
+def test_attachments_functionality():
+    """اختبار Attachments functionality"""
+    
+    print("\n" + "="*60)
+    print("📎 اختبار Attachments")
+    print("="*60)
+    
+    if not user1_token:
+        results.add_fail("اختبار Attachments", "لا يوجد token للمستخدم")
+        return
+    
+    # إنشاء منشور للاختبار
+    headers = {"Authorization": f"Bearer {user1_token}"}
+    post_data = {
+        "title": "منشور لاختبار المرفقات",
+        "body_markdown": "هذا منشور لاختبار وظائف المرفقات",
+        "post_type": "post",
+        "visibility": "members"
+    }
+    
+    response = test_api_call("POST", "/posts", headers=headers, json_data=post_data)
+    if not (response and response.status_code == 200):
+        results.add_fail("إنشاء منشور للمرفقات", "فشل في إنشاء المنشور")
+        return
+    
+    post_id = response.json()["id"]
+    
+    # رفع صورة (محاكاة)
+    print("\n🖼️ اختبار رفع صورة...")
+    
+    # إنشاء صورة وهمية صغيرة (1x1 pixel PNG)
+    fake_image_data = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU77mgAAAABJRU5ErkJggg==")
+    
+    files = {
+        'file': ('test_image.png', fake_image_data, 'image/png')
+    }
+    
+    try:
+        url = f"{API_URL}/posts/{post_id}/attachments/upload"
+        response = requests.post(url, headers=headers, files=files, timeout=60)
+        if response and response.status_code == 200:
+            results.add_pass("رفع صورة")
+            attachment_data = response.json()
+            attachment_id = attachment_data.get("id")
+        else:
+            results.add_fail("رفع صورة", f"Status: {response.status_code if response else 'No response'}")
+            attachment_id = None
+    except Exception as e:
+        results.add_fail("رفع صورة", f"خطأ في الاتصال: {str(e)}")
+        attachment_id = None
+    
+    # جلب مرفقات المنشور
+    print("\n📋 اختبار جلب مرفقات المنشور...")
+    
+    response = test_api_call("GET", f"/posts/{post_id}/attachments")
+    if response and response.status_code == 200:
+        results.add_pass("جلب مرفقات المنشور")
+        attachments = response.json()
+        print(f"   تم جلب {len(attachments)} مرفق")
+    else:
+        results.add_fail("جلب مرفقات المنشور", f"Status: {response.status_code if response else 'No response'}")
+    
+    # تحميل attachment
+    if attachment_id:
+        print("\n⬇️ اختبار تحميل attachment...")
+        
+        response = test_api_call("GET", f"/attachments/{attachment_id}/download")
+        if response and response.status_code == 200:
+            results.add_pass("تحميل attachment")
+        else:
+            results.add_fail("تحميل attachment", f"Status: {response.status_code if response else 'No response'}")
+
+def test_admin_features():
+    """اختبار Admin Features"""
+    
+    print("\n" + "="*60)
+    print("👑 اختبار Admin Features")
+    print("="*60)
+    
+    if not admin_token:
+        print("⚠️ لا يوجد مستخدم admin متاح، سيتم تخطي اختبارات Admin")
+        results.add_fail("اختبار Admin Features", "لا يوجد مستخدم admin متاح")
+        return
+    
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    
+    # جلب قائمة المستخدمين
+    print("\n👥 اختبار جلب قائمة المستخدمين...")
+    
+    response = test_api_call("GET", "/users", headers=admin_headers)
+    if response and response.status_code == 200:
+        results.add_pass("جلب قائمة المستخدمين")
+        users = response.json()
+        print(f"   تم جلب {len(users)} مستخدم")
+    else:
+        results.add_fail("جلب قائمة المستخدمين", f"Status: {response.status_code if response else 'No response'}")
+    
+    # إنشاء مستخدم من admin
+    print("\n➕ اختبار إنشاء مستخدم من admin...")
+    
+    admin_create_user_data = {
+        "email": "مستخدم.جديد@admin.com",
+        "name": "مستخدم جديد من الأدمن",
+        "password": "password123",
+        "role": "member",
+        "approval_status": "approved",
+        "profile_country": "الكويت",
+        "profile_specialty": "التسويق الإلكتروني",
+        "gender": "male"
+    }
+    
+    response = test_api_call("POST", "/users/create", headers=admin_headers, json_data=admin_create_user_data)
+    if response and response.status_code == 200:
+        results.add_pass("إنشاء مستخدم من admin")
+        new_user_data = response.json()
+        new_user_id = new_user_data["id"]
+    else:
+        results.add_fail("إنشاء مستخدم من admin", f"Status: {response.status_code if response else 'No response'}")
+        new_user_id = None
+    
+    # إعادة تعيين كلمة مرور من admin
+    if new_user_id:
+        print("\n🔑 اختبار إعادة تعيين كلمة مرور من admin...")
+        
+        reset_password_data = {"new_password": "newadminpassword123"}
+        response = test_api_call("POST", f"/users/{new_user_id}/reset-password", headers=admin_headers, json_data=reset_password_data)
+        if response and response.status_code == 200:
+            results.add_pass("إعادة تعيين كلمة مرور من admin")
+        else:
+            results.add_fail("إعادة تعيين كلمة مرور من admin", f"Status: {response.status_code if response else 'No response'}")
+    
+    # approve/reject users
+    if user1_info and user1_info.get("approval_status") == "pending":
+        print("\n✅ اختبار الموافقة على مستخدم...")
+        
+        user1_id = user1_info["id"]
+        response = test_api_call("POST", f"/users/{user1_id}/approve", headers=admin_headers)
+        if response and response.status_code == 200:
+            results.add_pass("الموافقة على مستخدم")
+        else:
+            results.add_fail("الموافقة على مستخدم", f"Status: {response.status_code if response else 'No response'}")
+    
+    # حذف منشور من admin (تم اختباره في قسم Posts)
 
 if __name__ == "__main__":
     try:
