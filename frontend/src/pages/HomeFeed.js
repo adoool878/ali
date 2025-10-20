@@ -77,6 +77,10 @@ const HomeFeed = () => {
     }
   };
 
+  const getAuthorName = (post) => {
+    return post.author?.name || post.author_email || 'مستخدم';
+  };
+
   const getAuthorAvatar = (post) => {
     if (post.author?.avatar) return post.author.avatar;
     if (post.author?.gender === 'male') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=male';
