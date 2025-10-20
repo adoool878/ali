@@ -291,6 +291,63 @@ const Profile = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Password Change Card */}
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-2xl text-[#6b8afc]">تغيير كلمة المرور</CardTitle>
+            <CardDescription>قم بتحديث كلمة المرور الخاصة بك</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="current-password">كلمة المرور الحالية</Label>
+                <Input
+                  id="current-password"
+                  type="password"
+                  value={passwordData.currentPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                  required
+                  data-testid="current-password-input"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="new-password">كلمة المرور الجديدة</Label>
+                <Input
+                  id="new-password"
+                  type="password"
+                  value={passwordData.newPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                  required
+                  minLength={6}
+                  data-testid="new-password-input"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">تأكيد كلمة المرور</Label>
+                <Input
+                  id="confirm-password"
+                  type="password"
+                  value={passwordData.confirmPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                  required
+                  minLength={6}
+                  data-testid="confirm-password-input"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                data-testid="change-password-btn"
+                className="w-full bg-[#e7aa04] hover:bg-[#d79a04] text-white shadow-lg"
+              >
+                تغيير كلمة المرور
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
