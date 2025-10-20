@@ -242,7 +242,7 @@ const HomeFeed = () => {
               {user?.approval_status === 'approved' && (
                 <Button
                   onClick={() => navigate('/create-post')}
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white gap-2 shadow-md"
+                  className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white gap-2 shadow-md"
                   size="lg"
                 >
                   <PlusCircle className="w-5 h-5" />
