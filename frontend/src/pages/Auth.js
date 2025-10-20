@@ -182,6 +182,13 @@ const Auth = () => {
                 >
                   {isLoading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
                 </Button>
+                
+                <div className="text-center mt-4 p-4 bg-[#e7aa04]/10 border border-[#e7aa04]/30 rounded-lg">
+                  <p className="text-sm text-gray-700 font-medium">نسيت كلمة المرور؟</p>
+                  <p className="text-xs text-gray-600 mt-2">
+                    يرجى التواصل مع إدارة <span className="font-bold text-[#6b8afc]">مجتمع عادل الأكاديمي</span> لإعادة تعيين كلمة المرور الخاصة بك.
+                  </p>
+                </div>
               </form>
             </TabsContent>
 
