@@ -90,6 +90,7 @@ function App() {
             <Route path="/posts/:id" element={user ? <PostDetail /> : <Navigate to="/auth" />} />
             <Route path="/create-post" element={user ? <CreatePost /> : <Navigate to="/auth" />} />
             <Route path="/ai" element={user ? <AIAssistant /> : <Navigate to="/auth" />} />
+            <Route path="/knowledge" element={user ? <KnowledgeBase /> : <Navigate to="/auth" />} />
             <Route path="/admin" element={user?.role === 'admin' || user?.role === 'moderator' ? <AdminDashboard /> : <Navigate to="/home" />} />
             <Route path="/profile" element={user ? <Profile /> : <Navigate to="/auth" />} />
           </Routes>
