@@ -264,7 +264,7 @@ const AdminDashboard = () => {
             <ArrowLeft className="w-4 h-4" />
             عودة
           </Button>
-          <h1 className="text-3xl font-bold text-[#6b8afc]">لوحة التحكم - مجتمع عادل أكاديمي</h1>
+          <h1 className="text-3xl font-bold text-[#6b8afc]">لوحة التحكم - مجتمع عادل الأكاديمي</h1>
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
