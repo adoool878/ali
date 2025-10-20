@@ -217,30 +217,50 @@ const Auth = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="signup-country">الدولة</Label>
-                  <Input
-                    id="signup-country"
-                    data-testid="signup-country-input"
-                    type="text"
-                    value={signupData.profile_country}
-                    onChange={(e) => setSignupData({ ...signupData, profile_country: e.target.value })}
-                    className="mt-1"
-                  />
+                  <Label htmlFor="signup-country">الدولة *</Label>
+                  <Select 
+                    value={signupData.profile_country} 
+                    onValueChange={(value) => setSignupData({ ...signupData, profile_country: value })}
+                    required
+                  >
+                    <SelectTrigger className="mt-1" data-testid="signup-country-select">
+                      <SelectValue placeholder="اختر الدولة" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px]">
+                      {COUNTRIES.map((country) => (
+                        <SelectItem key={country} value={country}>
+                          {country}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
-                  <Label htmlFor="signup-specialty">التخصص</Label>
-                  <Input
-                    id="signup-specialty"
-                    data-testid="signup-specialty-input"
-                    type="text"
-                    value={signupData.profile_specialty}
-                    onChange={(e) => setSignupData({ ...signupData, profile_specialty: e.target.value })}
-                    className="mt-1"
-                  />
+                  <Label htmlFor="signup-specialty">التخصص *</Label>
+                  <Select 
+                    value={signupData.profile_specialty} 
+                    onValueChange={(value) => setSignupData({ ...signupData, profile_specialty: value })}
+                    required
+                  >
+                    <SelectTrigger className="mt-1" data-testid="signup-specialty-select">
+                      <SelectValue placeholder="اختر التخصص" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px]">
+                      {SPECIALTIES.map((specialty) => (
+                        <SelectItem key={specialty} value={specialty}>
+                          {specialty}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
-                  <Label htmlFor="signup-gender">الجنس</Label>
-                  <Select value={signupData.gender} onValueChange={(value) => setSignupData({ ...signupData, gender: value })}>
+                  <Label htmlFor="signup-gender">الجنس *</Label>
+                  <Select 
+                    value={signupData.gender} 
+                    onValueChange={(value) => setSignupData({ ...signupData, gender: value })}
+                    required
+                  >
                     <SelectTrigger className="mt-1" data-testid="signup-gender-select">
                       <SelectValue placeholder="اختر الجنس" />
                     </SelectTrigger>
