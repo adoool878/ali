@@ -165,6 +165,8 @@ class PostResponse(BaseModel):
     visibility: str
     views_count: int = 0
     comments_count: int = 0
+    reactions: Optional[dict] = None  # {"like": 5, "love": 3, ...}
+    user_reaction: Optional[str] = None  # تفاعل المستخدم الحالي
     created_at: datetime
     updated_at: datetime
 
