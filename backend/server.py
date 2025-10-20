@@ -155,12 +155,16 @@ class PostResponse(BaseModel):
     id: str
     author_id: str
     author_email: Optional[str] = None
-    title: str
+    author_name: Optional[str] = None
+    author_avatar: Optional[str] = None
+    title: Optional[str] = None  # اختياري للمنشورات السريعة
     body_markdown: str
     category_id: Optional[str]
     tags: List[str]
     is_published: bool
     visibility: str
+    views_count: int = 0
+    comments_count: int = 0
     created_at: datetime
     updated_at: datetime
 
