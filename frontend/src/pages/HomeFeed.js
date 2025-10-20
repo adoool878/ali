@@ -364,7 +364,7 @@ const HomeFeed = () => {
                       <Button
                         onClick={handleQuickPost}
                         disabled={isPostingQuick || (!quickPostText.trim() && !quickPostFile)}
-                        className="bg-teal-600 hover:bg-teal-700 text-white"
+                        className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
                         size="sm"
                       >
                         {isPostingQuick ? 'جاري النشر...' : 'نشر'}
