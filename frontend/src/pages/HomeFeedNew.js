@@ -1,0 +1,511 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth, axiosInstance } from '../App';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
+import { Badge } from '../components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { 
+  Home as HomeIcon, 
+  PlusCircle, 
+  Brain, 
+  User, 
+  LogOut, 
+  Shield, 
+  AlertCircle, 
+  BookOpen,
+  MessageSquare,
+  TrendingUp,
+  Sparkles,
+  Users,
+  FileText,
+  GraduationCap,
+  HelpCircle,
+  Globe,
+  ThumbsUp,
+  MessageCircle,
+  Eye,
+  Search
+} from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import { toast } from 'sonner';
+
+const CATEGORY_LABELS = {
+  ecommerce: 'التجارة الإلكترونية',
+  e_marketing: 'التسويق الإلكتروني',
+  ai: 'الذكاء الاصطناعي',
+  affiliate: 'التسويق بالعمولة',
+  learning: 'التعلم والتطوير',
+  useful_links: 'روابط مفيدة',
+};
+
+const SIDEBAR_MENU = [
+  { id: 'home', label: 'الرئيسية', icon: HomeIcon, path: '/home' },
+  { id: 'ai', label: 'مساعد ذكي', icon: Brain, path: '/ai' },
+  { id: 'knowledge', label: 'قاعدة المعرفة', icon: BookOpen, path: '/knowledge' },
+  { id: 'discussions', label: 'مناقشات عامة', icon: Users, category: 'all' },
+  { id: 'ecommerce', label: 'التجارة الإلكترونية', icon: TrendingUp, category: 'ecommerce' },
+  { id: 'marketing', label: 'التسويق الإلكتروني', icon: Sparkles, category: 'e_marketing' },
+  { id: 'ai_cat', label: 'الذكاء الاصطناعي', icon: Brain, category: 'ai' },
+  { id: 'affiliate', label: 'التسويق بالعمولة', icon: FileText, category: 'affiliate' },
+  { id: 'learning', label: 'التعلم والتطوير', icon: GraduationCap, category: 'learning' },
+  { id: 'links', label: 'روابط مفيدة', icon: Globe, category: 'useful_links' },
+];
+
+const HomeFeed = () => {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState('newest');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Quick Post states
+  const [quickPostText, setQuickPostText] = useState('');
+  const [quickPostFile, setQuickPostFile] = useState(null);
+  const [isPostingQuick, setIsPostingQuick] = useState(false);
+
+  useEffect(() => {
+    if (user?.approval_status === 'pending') {
+      navigate('/pending');
+      return;
+    }
+    fetchPosts();
+  }, [user, navigate, sortBy, selectedCategory]);
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const params = { sort_by: sortBy };
+      if (selectedCategory && selectedCategory !== 'all') {
+        params.category = selectedCategory;
+      }
+      
+      const { data } = await axiosInstance.get('/posts', { params });
+      
+      // Fetch attachments and reactions for each post
+      const postsWithData = await Promise.all(
+        data.map(async (post) => {
+          try {
+            const [attachmentsRes, reactionsRes] = await Promise.all([
+              axiosInstance.get(`/posts/${post.id}/attachments`),
+              axiosInstance.get(`/posts/${post.id}/reactions`)
+            ]);
+            return { 
+              ...post, 
+              attachments: attachmentsRes.data,
+              reactions: reactionsRes.data.reactions,
+              user_reaction: reactionsRes.data.user_reaction
+            };
+          } catch {
+            return { ...post, attachments: [], reactions: {}, user_reaction: null };
+          }
+        })
+      );
+      
+      setPosts(postsWithData);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+    }
+  };
+
+  const handleQuickPost = async () => {
+    if (!quickPostText.trim() && !quickPostFile) {
+      toast.error('يرجى كتابة نص أو إرفاق ملف');
+      return;
+    }
+
+    setIsPostingQuick(true);
+    try {
+      // Create post
+      const postData = {
+        title: null,
+        body_markdown: quickPostText.trim() || 'منشور سريع',
+        category_id: null,
+        tags: [],
+        visibility: 'members'
+      };
+
+      const { data: newPost } = await axiosInstance.post('/posts', postData);
+
+      // Upload file if exists
+      if (quickPostFile) {
+        const formData = new FormData();
+        formData.append('file', quickPostFile);
+        
+        await axiosInstance.post(`/posts/${newPost.id}/attachments/upload`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      }
+
+      toast.success('تم نشر المنشور بنجاح!');
+      setQuickPostText('');
+      setQuickPostFile(null);
+      fetchPosts();
+    } catch (error) {
+      toast.error('حدث خطأ في النشر');
+    } finally {
+      setIsPostingQuick(false);
+    }
+  };
+
+  const handleReaction = async (postId, reactionType, currentReaction) => {
+    try {
+      if (currentReaction === reactionType) {
+        await axiosInstance.delete(`/posts/${postId}/react`);
+      } else {
+        await axiosInstance.post(`/posts/${postId}/react?reaction_type=${reactionType}`);
+      }
+      fetchPosts();
+    } catch (error) {
+      toast.error('حدث خطأ في التفاعل');
+    }
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'الآن';
+    if (diffMins < 60) return `منذ ${diffMins} دقيقة`;
+    if (diffHours < 24) return `منذ ${diffHours} ساعة`;
+    if (diffDays < 7) return `منذ ${diffDays} يوم`;
+    return date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+  };
+
+  const getAuthorAvatar = (author) => {
+    return author?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(author?.name || 'User')}&background=6b8afc&color=fff&bold=true`;
+  };
+
+  const getTotalReactions = (reactions) => {
+    if (!reactions) return 0;
+    return Object.values(reactions).reduce((sum, count) => sum + count, 0);
+  };
+
+  const filteredPosts = posts.filter(post => 
+    searchQuery === '' || 
+    post.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    post.body_markdown?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50" dir="rtl">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <HomeIcon className="w-6 h-6 text-teal-600" />
+            <h1 className="text-xl font-bold text-gray-800">مجتمع عادل الأكاديمي</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            {(user?.role === 'admin' || user?.role === 'moderator') && (
+              <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="gap-2">
+                <Shield className="w-4 h-4" />
+                لوحة التحكم
+              </Button>
+            )}
+            <Button onClick={() => navigate('/profile')} variant="outline" size="sm">
+              <User className="w-4 h-4" />
+            </Button>
+            <Button onClick={logout} variant="ghost" size="sm">
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Suspended Alert */}
+      {user?.approval_status === 'suspended' && (
+        <div className="bg-red-50 border-b border-red-200 px-4 py-3">
+          <div className="max-w-7xl mx-auto flex items-center gap-3 text-red-800">
+            <AlertCircle className="w-5 h-5" />
+            <span>حسابك معلّق مؤقتًا. يمكنك القراءة فقط.</span>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        <div className="grid md:grid-cols-12 gap-6">
+          {/* Sidebar */}
+          <div className="md:col-span-3">
+            <div className="sticky top-20 space-y-4">
+              {/* Quick Actions */}
+              {user?.approval_status === 'approved' && (
+                <Button
+                  onClick={() => navigate('/create-post')}
+                  className="w-full bg-teal-600 hover:bg-teal-700 text-white gap-2 shadow-md"
+                  size="lg"
+                >
+                  <PlusCircle className="w-5 h-5" />
+                  أضف منشور جديد
+                </Button>
+              )}
+
+              {/* Navigation Menu */}
+              <Card className="shadow-sm">
+                <CardContent className="p-0">
+                  <nav className="space-y-1 p-2">
+                    {SIDEBAR_MENU.map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          if (item.path) {
+                            navigate(item.path);
+                          } else if (item.category) {
+                            setSelectedCategory(item.category);
+                          }
+                        }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                          (item.category && selectedCategory === item.category) || 
+                          (item.id === 'home' && !item.category)
+                            ? 'bg-teal-50 text-teal-700 font-semibold'
+                            : 'text-gray-700 hover:bg-gray-50'
+                        }`}
+                      >
+                        <item.icon className="w-5 h-5" />
+                        <span className="text-sm">{item.label}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </CardContent>
+              </Card>
+
+              {/* User Info */}
+              {user && (
+                <Card className="shadow-sm">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="w-12 h-12">
+                        <AvatarImage src={user.avatar_url} />
+                        <AvatarFallback>
+                          <User className="w-6 h-6" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-800 truncate">{user.name}</p>
+                        <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="md:col-span-9 space-y-4">
+            {/* Search and Sort */}
+            <Card className="shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex flex-col md:flex-row gap-4">
+                  {/* Search */}
+                  <div className="flex-1 relative">
+                    <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      placeholder="ابحث في المنشورات..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pr-10"
+                    />
+                  </div>
+
+                  {/* Sort Tabs */}
+                  <Tabs value={sortBy} onValueChange={setSortBy} className="w-full md:w-auto">
+                    <TabsList className="grid grid-cols-3 w-full md:w-auto">
+                      <TabsTrigger value="newest" className="gap-2">
+                        <Sparkles className="w-4 h-4" />
+                        الأحدث
+                      </TabsTrigger>
+                      <TabsTrigger value="most_engaged" className="gap-2">
+                        <TrendingUp className="w-4 h-4" />
+                        الأكثر تفاعلاً
+                      </TabsTrigger>
+                      <TabsTrigger value="most_viewed" className="gap-2">
+                        <Eye className="w-4 h-4" />
+                        الأكثر مشاهدة
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Quick Post */}
+            {user?.approval_status === 'approved' && (
+              <Card className="shadow-sm">
+                <CardContent className="p-4">
+                  <div className="space-y-3">
+                    <textarea
+                      value={quickPostText}
+                      onChange={(e) => setQuickPostText(e.target.value)}
+                      placeholder="شارك فكرة أو سؤال مع المجتمع..."
+                      className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      rows={3}
+                      disabled={isPostingQuick}
+                    />
+                    
+                    <div className="flex items-center justify-between">
+                      <Input
+                        type="file"
+                        accept="image/*,video/*"
+                        onChange={(e) => setQuickPostFile(e.target.files[0])}
+                        className="text-sm max-w-xs"
+                        disabled={isPostingQuick}
+                      />
+                      <Button
+                        onClick={handleQuickPost}
+                        disabled={isPostingQuick || (!quickPostText.trim() && !quickPostFile)}
+                        className="bg-teal-600 hover:bg-teal-700 text-white"
+                        size="sm"
+                      >
+                        {isPostingQuick ? 'جاري النشر...' : 'نشر'}
+                      </Button>
+                    </div>
+                    
+                    {quickPostFile && (
+                      <p className="text-xs text-gray-600">
+                        📎 {quickPostFile.name} ({(quickPostFile.size / (1024 * 1024)).toFixed(2)} MB)
+                      </p>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Posts List */}
+            {loading ? (
+              <div className="flex justify-center py-12">
+                <div className="spinner"></div>
+              </div>
+            ) : filteredPosts.length === 0 ? (
+              <Card className="shadow-sm">
+                <CardContent className="py-12 text-center text-gray-500">
+                  لا توجد منشورات حالياً
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {filteredPosts.map((post) => (
+                  <Card key={post.id} className="shadow-sm hover:shadow-md transition-shadow">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start gap-3">
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={getAuthorAvatar({ name: post.author_name, avatar_url: post.author_avatar })} />
+                          <AvatarFallback>
+                            <User className="w-5 h-5" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-gray-800">{post.author_name || post.author_email}</p>
+                            {post.category_id && (
+                              <Badge variant="secondary" className="text-xs">
+                                {CATEGORY_LABELS[post.category_id] || post.category_id}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500">{formatDate(post.created_at)}</p>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {post.title && (
+                        <h3 className="text-lg font-bold text-gray-900 cursor-pointer hover:text-teal-600"
+                            onClick={() => navigate(`/post/${post.id}`)}>
+                          {post.title}
+                        </h3>
+                      )}
+                      <div 
+                        className="prose prose-sm max-w-none text-gray-700 cursor-pointer line-clamp-3"
+                        onClick={() => navigate(`/post/${post.id}`)}
+                        dir="rtl"
+                      >
+                        <ReactMarkdown>{post.body_markdown}</ReactMarkdown>
+                      </div>
+
+                      {/* Attachments Preview */}
+                      {post.attachments && post.attachments.length > 0 && (
+                        <div className="grid grid-cols-2 gap-2">
+                          {post.attachments.slice(0, 2).map((attachment) => (
+                            <div key={attachment.id}>
+                              {attachment.kind === 'image' && (
+                                <img
+                                  src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
+                                  alt={attachment.title}
+                                  className="w-full h-40 object-cover rounded-lg cursor-pointer"
+                                  onClick={() => navigate(`/post/${post.id}`)}
+                                />
+                              )}
+                              {attachment.kind === 'video' && (
+                                <div className="relative w-full h-40 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer"
+                                     onClick={() => navigate(`/post/${post.id}`)}>
+                                  <FileText className="w-8 h-8 text-gray-400" />
+                                  <span className="absolute bottom-2 right-2 text-xs bg-black/70 text-white px-2 py-1 rounded">
+                                    فيديو
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Post Stats and Actions */}
+                      <div className="flex items-center justify-between pt-3 border-t border-gray-200">
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <button
+                            onClick={() => handleReaction(post.id, 'like', post.user_reaction)}
+                            className={`flex items-center gap-1 hover:text-teal-600 transition-colors ${
+                              post.user_reaction === 'like' ? 'text-teal-600 font-semibold' : ''
+                            }`}
+                            disabled={user?.approval_status !== 'approved'}
+                          >
+                            <ThumbsUp className={`w-4 h-4 ${post.user_reaction === 'like' ? 'fill-current' : ''}`} />
+                            <span>{getTotalReactions(post.reactions) || 0}</span>
+                          </button>
+                          
+                          <button
+                            onClick={() => navigate(`/post/${post.id}`)}
+                            className="flex items-center gap-1 hover:text-teal-600 transition-colors"
+                          >
+                            <MessageCircle className="w-4 h-4" />
+                            <span>{post.comments_count || 0}</span>
+                          </button>
+                          
+                          <div className="flex items-center gap-1">
+                            <Eye className="w-4 h-4" />
+                            <span>{post.views_count || 0}</span>
+                          </div>
+                        </div>
+
+                        <Button
+                          onClick={() => navigate(`/post/${post.id}`)}
+                          variant="ghost"
+                          size="sm"
+                          className="text-teal-600 hover:text-teal-700"
+                        >
+                          اقرأ المزيد
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HomeFeed;
