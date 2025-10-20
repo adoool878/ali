@@ -654,6 +654,122 @@ async def change_user_role(user_id: str, role: str, admin: dict = Depends(requir
     })
     return {"message": "تم تحديث الدور"}
 
+# ========== Password Management ==========
+
+@api_router.post("/users/change-password")
+async def change_password(data: ChangePasswordRequest, user: dict = Depends(get_current_user)):
+    """
+    تغيير كلمة المرور للمستخدم الحالي
+    """
+    # Verify current password
+    if not verify_password(data.current_password, user["password_hash"]):
+        raise HTTPException(status_code=400, detail="كلمة المرور الحالية غير صحيحة")
+    
+    # Update password
+    new_hash = hash_password(data.new_password)
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"password_hash": new_hash}}
+    )
+    
+    # Log the action
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": user["id"],
+        "action": "change_password",
+        "target_type": "user",
+        "target_id": user["id"],
+        "meta": {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {"message": "تم تغيير كلمة المرور بنجاح"}
+
+@api_router.post("/users/{user_id}/reset-password")
+async def admin_reset_password(user_id: str, data: ResetPasswordRequest, admin: dict = Depends(require_admin)):
+    """
+    إعادة تعيين كلمة المرور من قبل الأدمن
+    """
+    # Check if user exists
+    target_user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    # Update password
+    new_hash = hash_password(data.new_password)
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"password_hash": new_hash}}
+    )
+    
+    # Log the action
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "reset_user_password",
+        "target_type": "user",
+        "target_id": user_id,
+        "meta": {"target_email": target_user["email"]},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {"message": "تم إعادة تعيين كلمة المرور بنجاح"}
+
+@api_router.post("/users/create", response_model=UserResponse)
+async def admin_create_user(data: AdminCreateUser, admin: dict = Depends(require_admin)):
+    """
+    إنشاء مستخدم جديد من قبل الأدمن
+    """
+    # Check if email already exists
+    existing = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="البريد الإلكتروني مستخدم بالفعل")
+    
+    # Create new user
+    user = User(
+        id=str(uuid.uuid4()),
+        email=data.email,
+        name=data.name,
+        password_hash=hash_password(data.password),
+        role=data.role,
+        approval_status=data.approval_status,
+        profile_country=data.profile_country,
+        profile_specialty=data.profile_specialty,
+        gender=data.gender
+    )
+    
+    user_dict = user.model_dump()
+    user_dict["created_at"] = user_dict["created_at"].isoformat()
+    await db.users.insert_one(user_dict)
+    
+    # Log the action
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "create_user",
+        "target_type": "user",
+        "target_id": user.id,
+        "meta": {
+            "email": data.email,
+            "role": data.role,
+            "approval_status": data.approval_status
+        },
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    return UserResponse(
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        role=user.role,
+        approval_status=user.approval_status,
+        profile_country=user.profile_country,
+        profile_specialty=user.profile_specialty,
+        gender=user.gender,
+        avatar=user.avatar,
+        created_at=user.created_at
+    )
+
 @api_router.get("/categories")
 async def get_categories():
     categories = await db.categories.find({}, {"_id": 0}).to_list(100)
