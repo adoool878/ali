@@ -556,8 +556,10 @@ async def update_settings(auto_approve: Optional[bool] = None, onboarding_messag
         update_data["auto_approve_new_users"] = auto_approve
     if onboarding_message is not None:
         update_data["onboarding_message"] = onboarding_message
+    # Store ai_system_prompt even if it's an empty string or None
+    # Empty string means use default, None means not provided in request
     if ai_system_prompt is not None:
-        update_data["ai_system_prompt"] = ai_system_prompt
+        update_data["ai_system_prompt"] = ai_system_prompt if ai_system_prompt.strip() else None
     
     await db.app_settings.update_one({"id": 1}, {"$set": update_data}, upsert=True)
     return {"message": "تم تحديث الإعدادات"}
