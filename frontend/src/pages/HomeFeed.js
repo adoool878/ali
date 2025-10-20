@@ -125,11 +125,11 @@ const HomeFeed = () => {
   };
 
   const getAuthorAvatar = (post) => {
-    return post.author_avatar || post.author?.avatar;
-  };
-
-  const getAuthorAvatar = (post) => {
+    // أولوية للـ avatar من الـ response
+    if (post.author_avatar) return post.author_avatar;
     if (post.author?.avatar) return post.author.avatar;
+    
+    // Default avatars based on gender
     if (post.author?.gender === 'male') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=male';
     if (post.author?.gender === 'female') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=female';
     return 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
