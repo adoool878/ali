@@ -227,6 +227,18 @@ const PostDetail = () => {
                   {formatDate(post.created_at)}
                 </CardDescription>
               </div>
+              {canDeletePost() && (
+                <Button
+                  onClick={handleDeletePost}
+                  variant="destructive"
+                  size="sm"
+                  className="gap-2"
+                  data-testid="delete-post-button"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  حذف
+                </Button>
+              )}
             </div>
           </CardHeader>
           <CardContent>
