@@ -442,14 +442,14 @@ const AdminDashboard = () => {
                         <div>
                           <Label htmlFor="kb-category">الفئة</Label>
                           <Select
-                            value={kbForm.category_id}
-                            onValueChange={(value) => setKbForm({ ...kbForm, category_id: value })}
+                            value={kbForm.category_id || "none"}
+                            onValueChange={(value) => setKbForm({ ...kbForm, category_id: value === "none" ? "" : value })}
                           >
                             <SelectTrigger className="mt-2" data-testid="kb-category-select">
                               <SelectValue placeholder="اختر فئة" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="">بدون فئة</SelectItem>
+                              <SelectItem value="none">بدون فئة</SelectItem>
                               {categories.map((cat) => (
                                 <SelectItem key={cat.id} value={cat.id}>
                                   {CATEGORY_LABELS[cat.name] || cat.name}
