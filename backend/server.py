@@ -352,6 +352,32 @@ async def index_post_to_rag(post_id: str):
             "text": chunk_text,
             "category_id": post.get("category_id"),
             "tags": post.get("tags", []),
+            "priority": 0,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.document_chunks.insert_one(chunk_doc)
+
+async def index_knowledge_base_to_rag(kb_id: str):
+    kb = await db.knowledge_base.find_one({"id": kb_id}, {"_id": 0})
+    if not kb or not kb.get("is_active"):
+        return
+    
+    text = f"{kb.get('title', '')}\n\n{kb.get('content', '')}"
+    chunks = [text[i:i+1000] for i in range(0, len(text), 1000)]
+    
+    # Delete old chunks for this knowledge base article
+    await db.document_chunks.delete_many({"source_type": "knowledge_base", "source_id": kb_id})
+    
+    for idx, chunk_text in enumerate(chunks):
+        chunk_doc = {
+            "id": str(uuid.uuid4()),
+            "source_type": "knowledge_base",
+            "source_id": kb_id,
+            "chunk_index": idx,
+            "text": chunk_text,
+            "category_id": kb.get("category_id"),
+            "tags": kb.get("tags", []),
+            "priority": kb.get("priority", 10),
             "created_at": datetime.now(timezone.utc).isoformat()
         }
         await db.document_chunks.insert_one(chunk_doc)
