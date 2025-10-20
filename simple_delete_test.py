@@ -137,7 +137,7 @@ def test_delete_nonexistent_post(token):
     print(f"🔍 اختبار حذف منشور غير موجود: {fake_post_id}")
     response = test_api_call("DELETE", f"/posts/{fake_post_id}", headers=headers)
     
-    if response and response.status_code == 404:
+    if response is not None and response.status_code == 404:
         print("✅ تم رفض حذف منشور غير موجود بشكل صحيح (404)")
         return True
     else:
