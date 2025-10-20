@@ -252,7 +252,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" data-testid="admin-dashboard">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50" data-testid="admin-dashboard">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-6">
           <Button
@@ -264,7 +264,7 @@ const AdminDashboard = () => {
             <ArrowLeft className="w-4 h-4" />
             عودة
           </Button>
-          <h1 className="text-3xl font-bold gradient-text">لوحة التحكم</h1>
+          <h1 className="text-3xl font-bold text-[#6b8afc]">لوحة التحكم - مجتمع عادل أكاديمي</h1>
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
