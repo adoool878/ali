@@ -130,7 +130,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50" data-testid="profile-page">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50" data-testid="profile-page">
       <div className="max-w-2xl mx-auto px-4 py-8">
         <Button
           onClick={() => navigate(-1)}
