@@ -134,6 +134,7 @@ class Post(BaseModel):
     author_id: str
     title: Optional[str] = None  # اختياري للمنشورات السريعة
     body_markdown: str
+    post_type: Literal["post", "question", "discussion"] = "post"  # نوع المنشور
     category_id: Optional[str] = None
     tags: List[str] = Field(default_factory=list)
     is_published: bool = True
