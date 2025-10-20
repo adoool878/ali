@@ -80,7 +80,7 @@ const CreatePost = () => {
       }
 
       toast.success('تم إنشاء المنشور بنجاح');
-      navigate(`/posts/${data.id}`);
+      navigate(`/post/${data.id}`);
     } catch (error) {
       toast.error('حدث خطأ في إنشاء المنشور');
     } finally {
