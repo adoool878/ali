@@ -129,7 +129,20 @@ const Auth = () => {
             <TabsContent value="signup">
               <form onSubmit={handleSignup} className="space-y-4">
                 <div>
-                  <Label htmlFor="signup-email">البريد الإلكتروني</Label>
+                  <Label htmlFor="signup-name">الاسم الكامل *</Label>
+                  <Input
+                    id="signup-name"
+                    data-testid="signup-name-input"
+                    type="text"
+                    required
+                    value={signupData.name}
+                    onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
+                    className="mt-1"
+                    placeholder="أحمد محمد"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="signup-email">البريد الإلكتروني *</Label>
                   <Input
                     id="signup-email"
                     data-testid="signup-email-input"
