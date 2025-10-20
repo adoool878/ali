@@ -459,40 +459,37 @@ const PostDetail = () => {
         </Card>
 
         {/* Reactions Section */}
-        <Card className="shadow-lg mb-8">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex gap-3">
-                {[
-                  { type: 'like', icon: '👍', label: 'إعجاب' },
-                  { type: 'love', icon: '❤️', label: 'حب' },
-                  { type: 'fire', icon: '🔥', label: 'رائع' },
-                  { type: 'idea', icon: '💡', label: 'مفيد' },
-                  { type: 'clap', icon: '👏', label: 'تصفيق' }
-                ].map(({ type, icon, label }) => (
-                  <button
-                    key={type}
-                    onClick={() => user?.approval_status === 'approved' ? handleReaction(type) : toast.error('يجب تسجيل الدخول')}
-                    className={`flex flex-col items-center gap-1 px-4 py-3 rounded-lg transition-all duration-200 ${
-                      userReaction === type
-                        ? 'bg-[#6b8afc] text-white scale-110 shadow-lg'
-                        : 'bg-gray-100 hover:bg-gray-200 hover:scale-105'
-                    }`}
-                    disabled={user?.approval_status !== 'approved'}
-                  >
-                    <span className="text-2xl">{icon}</span>
-                    <span className="text-xs font-medium">{reactions[type]}</span>
-                    <span className="text-xs opacity-70">{label}</span>
-                  </button>
-                ))}
-              </div>
-              
-              <div className="text-sm text-gray-600">
-                <span className="font-semibold">
-                  {Object.values(reactions).reduce((a, b) => a + b, 0)}
-                </span>
-                {' '}تفاعل
-              </div>
+        <Card className="shadow-sm mb-6">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-center gap-2">
+              {[
+                { type: 'like', icon: '👍' },
+                { type: 'love', icon: '❤️' },
+                { type: 'fire', icon: '🔥' },
+                { type: 'idea', icon: '💡' },
+                { type: 'clap', icon: '👏' }
+              ].map(({ type, icon }) => (
+                <button
+                  key={type}
+                  onClick={() => user?.approval_status === 'approved' ? handleReaction(type) : toast.error('يجب تسجيل الدخول')}
+                  title={type}
+                  className={`group relative flex items-center gap-1.5 px-3 py-2 rounded-full transition-all duration-200 ${
+                    userReaction === type
+                      ? 'bg-[#6b8afc] text-white shadow-md'
+                      : 'bg-gray-50 hover:bg-gray-100 border border-gray-200'
+                  }`}
+                  disabled={user?.approval_status !== 'approved'}
+                >
+                  <span className={`text-xl transition-transform ${userReaction === type ? 'scale-110' : 'group-hover:scale-110'}`}>
+                    {icon}
+                  </span>
+                  {reactions[type] > 0 && (
+                    <span className={`text-sm font-semibold ${userReaction === type ? 'text-white' : 'text-gray-700'}`}>
+                      {reactions[type]}
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
           </CardContent>
         </Card>
