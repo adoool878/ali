@@ -237,6 +237,18 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleChangeRole = async (userId, newRole) => {
+    try {
+      await axiosInstance.post(`/users/${userId}/change-role`, null, {
+        params: { role: newRole }
+      });
+      toast.success('تم تحديث الدور');
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" data-testid="admin-dashboard">
       <div className="max-w-7xl mx-auto px-4 py-8">
