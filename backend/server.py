@@ -360,6 +360,19 @@ async def require_admin(user: dict = Depends(get_current_user)) -> dict:
         raise HTTPException(status_code=403, detail="صلاحيات غير كافية")
     return user
 
+async def get_current_user_optional(authorization: Optional[str] = Header(None)):
+    """دالة مساعدة للحصول على المستخدم الحالي (اختياري)"""
+    if not authorization:
+        return None
+    try:
+        token = authorization.replace("Bearer ", "")
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("sub")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        return user
+    except:
+        return None
+
 # ========== Workflow Helpers ==========
 
 async def auto_approve_workflow(user_id: str):
