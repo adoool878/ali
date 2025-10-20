@@ -451,6 +451,8 @@ async def login(data: UserLogin):
             approval_status=user["approval_status"],
             profile_country=user.get("profile_country"),
             profile_specialty=user.get("profile_specialty"),
+            gender=user.get("gender"),
+            avatar=user.get("avatar"),
             created_at=datetime.fromisoformat(user["created_at"])
         )
     )
