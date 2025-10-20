@@ -303,8 +303,11 @@ const HomeFeed = () => {
               {/* Quick Actions */}
               {user?.approval_status === 'approved' && (
                 <Button
-                  onClick={() => navigate('/create-post')}
-                  className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white gap-2 shadow-md text-sm sm:text-base"
+                  onClick={() => {
+                    navigate('/create-post');
+                    setIsSidebarOpen(false);
+                  }}
+                  className="w-full bg-[#6b8afc] hover:bg-[#5a7aec] text-white gap-2 shadow-md text-sm sm:text-base hidden lg:flex"
                   size="default"
                 >
                   <PlusCircle className="w-4 h-4 sm:w-5 sm:h-5" />
