@@ -86,7 +86,7 @@ def create_test_post(token, title, body):
     
     response = test_api_call("POST", "/posts", headers=headers, json_data=post_data)
     
-    if response and response.status_code == 200:
+    if response is not None and response.status_code == 200:
         post_id = response.json()["id"]
         print(f"✅ تم إنشاء المنشور: {post_id}")
         return post_id
@@ -106,7 +106,7 @@ def test_delete_post(token, post_id):
     print(f"🗑️ محاولة حذف المنشور: {post_id}")
     response = test_api_call("DELETE", f"/posts/{post_id}", headers=headers)
     
-    if response and response.status_code == 200:
+    if response is not None and response.status_code == 200:
         print("✅ تم حذف المنشور بنجاح")
         return True
     else:
@@ -186,7 +186,7 @@ def main():
         
         # الحصول على منشور موجود
         response = test_api_call("GET", "/posts?sort_by=newest")
-        if response and response.status_code == 200:
+        if response is not None and response.status_code == 200:
             posts = response.json()
             if posts:
                 existing_post_id = posts[0]["id"]
