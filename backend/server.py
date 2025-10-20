@@ -75,6 +75,23 @@ class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+class ResetPasswordRequest(BaseModel):
+    new_password: str
+
+class AdminCreateUser(BaseModel):
+    email: EmailStr
+    name: str
+    password: str
+    role: Literal["member", "moderator", "admin"] = "member"
+    approval_status: Literal["pending", "approved", "rejected", "suspended"] = "approved"
+    profile_country: str
+    profile_specialty: str
+    gender: Literal["male", "female"]
+
 class UserResponse(BaseModel):
     id: str
     email: str
