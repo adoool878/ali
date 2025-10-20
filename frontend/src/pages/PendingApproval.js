@@ -36,7 +36,7 @@ const PendingApproval = () => {
         <CardContent className="space-y-6">
           <div className="bg-[#e7aa04]/10 border border-[#e7aa04]/30 rounded-lg p-6 text-center">
             <p className="text-gray-700 mb-4">
-              تم إرسال طلبك للمسؤولين في مجتمع عادل أكاديمي. سنبلغك عند القرار.
+              تم إرسال طلبك للمسؤولين في مجتمع عادل الأكاديمي. سنبلغك عند القرار.
             </p>
             <p className="text-sm text-gray-500">
               في العادة تستغرق عملية المراجعة بضع دقائق.
