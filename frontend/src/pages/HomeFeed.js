@@ -272,7 +272,14 @@ const HomeFeed = () => {
                       disabled={isPostingQuick}
                     />
                     {quickPostFile && (
-                      <p className="text-xs text-gray-600">📎 {quickPostFile.name}</p>
+                      <div className="text-xs space-y-1">
+                        <p className="text-gray-700 font-medium">📎 {quickPostFile.name}</p>
+                        <p className="text-gray-500">
+                          الحجم: {(quickPostFile.size / (1024 * 1024)).toFixed(2)} MB
+                          {quickPostFile.type.startsWith('video/') && ' (أقصى حد: 200 MB)'}
+                          {quickPostFile.type.startsWith('image/') && ' (أقصى حد: 5 MB)'}
+                        </p>
+                      </div>
                     )}
                   </div>
 
