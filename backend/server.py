@@ -805,7 +805,12 @@ async def get_categories():
     return categories
 
 @api_router.get("/posts", response_model=List[PostResponse])
-async def get_posts(category: Optional[str] = None, tag: Optional[str] = None, visibility: Optional[str] = None):
+async def get_posts(
+    category: Optional[str] = None, 
+    tag: Optional[str] = None, 
+    visibility: Optional[str] = None,
+    sort_by: Optional[str] = "newest"  # newest, most_viewed, most_engaged
+):
     query = {"is_published": True}
     if category:
         query["category_id"] = category
@@ -814,13 +819,31 @@ async def get_posts(category: Optional[str] = None, tag: Optional[str] = None, v
     if visibility:
         query["visibility"] = visibility
     
-    posts = await db.posts.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    # تحديد نوع الترتيب
+    if sort_by == "most_viewed":
+        sort_field = "views_count"
+        sort_order = -1
+    elif sort_by == "most_engaged":
+        sort_field = "comments_count"
+        sort_order = -1
+    else:  # newest (default)
+        sort_field = "created_at"
+        sort_order = -1
+    
+    posts = await db.posts.find(query, {"_id": 0}).sort(sort_field, sort_order).to_list(100)
     
     for post in posts:
         post["created_at"] = datetime.fromisoformat(post["created_at"])
         post["updated_at"] = datetime.fromisoformat(post["updated_at"])
-        author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1})
-        post["author_email"] = author.get("email") if author else None
+        author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1, "name": 1, "avatar": 1})
+        if author:
+            post["author_email"] = author.get("email")
+            post["author_name"] = author.get("name")
+            post["author_avatar"] = author.get("avatar")
+        
+        # تأكد من وجود views_count و comments_count
+        post.setdefault("views_count", 0)
+        post.setdefault("comments_count", 0)
     
     return posts
 
