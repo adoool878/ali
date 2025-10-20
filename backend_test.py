@@ -308,6 +308,23 @@ def test_authentication_and_users():
                     admin_info = user_info
                     print(f"✅ تم العثور على مستخدم admin: {email}")
                     break
+    
+    # الموافقة على المستخدمين الجدد إذا كان لدينا admin
+    if admin_token and user1_info and user1_info.get("approval_status") == "pending":
+        print("\n✅ الموافقة على المستخدم الأول...")
+        admin_headers = {"Authorization": f"Bearer {admin_token}"}
+        response = test_api_call("POST", f"/users/{user1_info['id']}/approve", headers=admin_headers)
+        if response and response.status_code == 200:
+            user1_info["approval_status"] = "approved"
+            print("✅ تمت الموافقة على المستخدم الأول")
+    
+    if admin_token and user2_info and user2_info.get("approval_status") == "pending":
+        print("\n✅ الموافقة على المستخدم الثاني...")
+        admin_headers = {"Authorization": f"Bearer {admin_token}"}
+        response = test_api_call("POST", f"/users/{user2_info['id']}/approve", headers=admin_headers)
+        if response and response.status_code == 200:
+            user2_info["approval_status"] = "approved"
+            print("✅ تمت الموافقة على المستخدم الثاني")
 
 def test_posts_functionality():
     """اختبار Posts functionality"""
