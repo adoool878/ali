@@ -221,6 +221,15 @@ const HomeFeed = () => {
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
+            {/* Menu Button for Mobile */}
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="lg:hidden p-2"
+              onClick={() => setIsSidebarOpen(true)}
+            >
+              <Menu className="w-5 h-5 text-gray-700" />
+            </Button>
             <HomeIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#6b8afc]" />
             <h1 className="text-base sm:text-xl font-bold text-gray-800 truncate">مجتمع عادل الأكاديمي</h1>
           </div>
