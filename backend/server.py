@@ -1151,7 +1151,18 @@ async def download_attachment(attachment_id: str):
     if not attachment:
         raise HTTPException(status_code=404, detail="المرفق غير موجود")
     
-    file_data = base64.b64decode(attachment["file_data"])
+    # Get filename from file_data field
+    stored_filename = attachment["file_data"]
+    file_path = Path("/app/backend/uploads") / stored_filename
+    
+    # Check if file exists
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="الملف غير موجود على الخادم")
+    
+    # Read file from disk
+    with open(file_path, "rb") as f:
+        file_data = f.read()
+    
     from fastapi.responses import Response
     return Response(content=file_data, media_type=attachment.get("mime_type", "application/octet-stream"))
 
