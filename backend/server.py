@@ -1043,7 +1043,7 @@ async def create_post(data: PostCreate, user: dict = Depends(require_approved)):
 @api_router.delete("/posts/{post_id}")
 async def delete_post(post_id: str, user: dict = Depends(get_current_user)):
     """
-    حذف منشور - يمكن للمستخدم حذف منشوراته فقط، والأدمن يمكنه حذف أي منشور
+    حذف منشور - يمكن للمستخدم حذف منشوراته فقط، والمشرف يمكنه حذف أي منشور
     """
     # التحقق من وجود المنشور
     post = await db.posts.find_one({"id": post_id}, {"_id": 0})
