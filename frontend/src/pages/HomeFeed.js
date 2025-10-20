@@ -137,6 +137,7 @@ const HomeFeed = () => {
       const postData = {
         title: null,
         body_markdown: quickPostText.trim() || 'منشور سريع',
+        post_type: quickPostType,
         category_id: null,
         tags: [],
         visibility: 'members'
@@ -157,6 +158,7 @@ const HomeFeed = () => {
       toast.success('تم نشر المنشور بنجاح!');
       setQuickPostText('');
       setQuickPostFile(null);
+      setQuickPostType('post');
       fetchPosts();
     } catch (error) {
       toast.error('حدث خطأ في النشر');
