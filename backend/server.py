@@ -309,7 +309,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         if not user:
             raise HTTPException(status_code=401, detail="مستخدم غير موجود")
         return user
-    except:
+    except Exception:
         raise HTTPException(status_code=401, detail="رمز غير صالح")
 
 async def require_approved(user: dict = Depends(get_current_user)) -> dict:
