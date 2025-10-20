@@ -22,6 +22,7 @@ const PostDetail = () => {
   useEffect(() => {
     fetchPost();
     fetchComments();
+    fetchAttachments();
   }, [id]);
 
   const fetchPost = async () => {
@@ -39,6 +40,15 @@ const PostDetail = () => {
     try {
       const { data } = await axiosInstance.get(`/posts/${id}/comments`);
       setComments(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchAttachments = async () => {
+    try {
+      const { data } = await axiosInstance.get(`/posts/${id}/attachments`);
+      setAttachments(data);
     } catch (error) {
       console.error(error);
     }
