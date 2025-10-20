@@ -177,6 +177,35 @@ const PostDetail = () => {
     return user.id === post.author_id || user.role === 'admin';
   };
 
+  const handleShare = (platform) => {
+    const postUrl = window.location.href;
+    const title = post?.title || 'منشور من مجتمع عادل الأكاديمي';
+    
+    let shareUrl = '';
+    
+    switch(platform) {
+      case 'whatsapp':
+        shareUrl = `https://wa.me/?text=${encodeURIComponent(title + ' ' + postUrl)}`;
+        break;
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(postUrl)}`;
+        break;
+      case 'linkedin':
+        shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`;
+        break;
+      case 'copy':
+        navigator.clipboard.writeText(postUrl);
+        toast.success('تم نسخ الرابط!');
+        return;
+      default:
+        return;
+    }
+    
+    if (shareUrl) {
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-sky-50">
