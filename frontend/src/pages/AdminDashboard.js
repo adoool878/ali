@@ -92,6 +92,7 @@ const AdminDashboard = () => {
       return;
     }
     fetchUsers();
+    fetchPosts();
     fetchSettings();
     fetchKnowledgeBase();
     fetchCategories();
