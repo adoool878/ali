@@ -158,6 +158,23 @@ const Profile = () => {
 
             <form onSubmit={handleUpdate} className="space-y-4 pt-4 border-t">
               <div className="space-y-2">
+                <Label htmlFor="gender">الجنس</Label>
+                <Select
+                  value={profile.gender || "none"}
+                  onValueChange={(value) => setProfile({ ...profile, gender: value === "none" ? "" : value })}
+                >
+                  <SelectTrigger data-testid="gender-select">
+                    <SelectValue placeholder="اختر الجنس" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">غير محدد</SelectItem>
+                    <SelectItem value="male">ذكر</SelectItem>
+                    <SelectItem value="female">أنثى</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="country">الدولة</Label>
                 <Input
                   id="country"
