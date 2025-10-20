@@ -248,16 +248,26 @@ const PostDetail = () => {
               ) : (
                 comments.map((comment) => (
                   <div key={comment.id} className="bg-gray-50 rounded-lg p-4" data-testid={`comment-${comment.id}`}>
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="font-semibold text-gray-700">
-                        {comment.author_email || 'مستخدم'}
-                      </span>
-                      <span className="text-sm text-gray-500">
-                        {new Date(comment.created_at).toLocaleDateString('ar-SA')}
-                      </span>
-                    </div>
-                    <div className="prose prose-sm max-w-none" dir="rtl">
-                      <ReactMarkdown>{comment.body_markdown}</ReactMarkdown>
+                    <div className="flex items-start gap-3 mb-2">
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={getAuthorAvatar(comment.author)} alt={comment.author_email || 'مستخدم'} />
+                        <AvatarFallback>
+                          <UserIcon className="w-4 h-4" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <div className="flex justify-between items-start">
+                          <span className="font-semibold text-gray-700">
+                            {comment.author_email || 'مستخدم'}
+                          </span>
+                          <span className="text-sm text-gray-500">
+                            {new Date(comment.created_at).toLocaleDateString('ar-SA')}
+                          </span>
+                        </div>
+                        <div className="prose prose-sm max-w-none mt-2" dir="rtl">
+                          <ReactMarkdown>{comment.body_markdown}</ReactMarkdown>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))
