@@ -26,6 +26,12 @@ const HomeFeed = () => {
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState('newest'); // newest, most_viewed, most_engaged
+  
+  // Quick Post states
+  const [quickPostText, setQuickPostText] = useState('');
+  const [quickPostFile, setQuickPostFile] = useState(null);
+  const [isPostingQuick, setIsPostingQuick] = useState(false);
 
   useEffect(() => {
     if (user?.approval_status === 'pending') {
