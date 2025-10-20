@@ -1079,41 +1079,62 @@ async def upload_attachment(
     file: UploadFile = File(...),
     user: dict = Depends(require_approved)
 ):
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    
+    # Create uploads directory if not exists
+    uploads_dir = Path("/app/backend/uploads")
+    uploads_dir.mkdir(exist_ok=True)
+    
+    # Read file
     content = await file.read()
     file_size = len(content)
     
-    if file.content_type and file.content_type.startswith("image/"):
+    # Determine file kind and validate size
+    mime = file.content_type or "application/octet-stream"
+    if mime.startswith("image/"):
         if file_size > 5 * 1024 * 1024:
             raise HTTPException(status_code=400, detail="حجم الصورة يجب أن يكون أقل من 5MB")
         kind = "image"
-    elif file.content_type == "application/pdf":
+    elif mime == "application/pdf":
         if file_size > 20 * 1024 * 1024:
             raise HTTPException(status_code=400, detail="حجم PDF يجب أن يكون أقل من 20MB")
         kind = "pdf"
-    elif file.content_type and file.content_type.startswith("video/"):
+    elif mime.startswith("video/"):
         if file_size > 200 * 1024 * 1024:
             raise HTTPException(status_code=400, detail="حجم الفيديو يجب أن يكون أقل من 200MB")
         kind = "video"
     else:
-        raise HTTPException(status_code=400, detail="نوع ملف غير مدعوم")
+        kind = "link"
     
-    file_data_b64 = base64.b64encode(content).decode("utf-8")
+    # Generate unique filename
+    attachment_id = str(uuid.uuid4())
+    file_extension = Path(file.filename).suffix if file.filename else ""
+    stored_filename = f"{attachment_id}{file_extension}"
+    file_path = uploads_dir / stored_filename
     
+    # Save file to disk (MUCH FASTER!)
+    with open(file_path, "wb") as f:
+        f.write(content)
+    
+    # Store metadata in MongoDB (without file_data)
     attachment = Attachment(
-        id=str(uuid.uuid4()),
+        id=attachment_id,
         post_id=post_id,
         kind=kind,
-        file_data=file_data_b64,
-        file_size=file_size,
-        mime_type=file.content_type,
-        title=file.filename
+        title=file.filename or "untitled",
+        url=f"/api/attachments/{attachment_id}/download",
+        mime_type=mime,
+        file_data=stored_filename,  # Store filename instead of base64
+        file_size=file_size
     )
     
     attach_dict = attachment.model_dump()
     attach_dict["created_at"] = attach_dict["created_at"].isoformat()
     await db.attachments.insert_one(attach_dict)
     
-    return {"id": attachment.id, "message": "تم رفع الملف بنجاح"}
+    return {"id": attachment.id, "url": attachment.url, "message": "تم رفع الملف بنجاح"}
 
 @api_router.get("/posts/{post_id}/attachments", response_model=List[AttachmentResponse])
 async def get_attachments(post_id: str):
