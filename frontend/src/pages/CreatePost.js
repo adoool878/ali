@@ -190,7 +190,7 @@ const CreatePost = () => {
                   <SelectContent>
                     {categories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
-                        {cat.name}
+                        {CATEGORY_LABELS[cat.name] || cat.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
