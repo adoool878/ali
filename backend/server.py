@@ -355,7 +355,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 async def require_approved(user: dict = Depends(get_current_user)) -> dict:
     if user["approval_status"] != "approved":
-        raise HTTPException(status_code=403, detail="حسابك بحاجة إلى موافقة الأدمن")
+        raise HTTPException(status_code=403, detail="حسابك بحاجة إلى موافقة المشرف")
     return user
 
 async def require_admin(user: dict = Depends(get_current_user)) -> dict:
