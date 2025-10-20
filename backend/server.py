@@ -401,6 +401,7 @@ async def signup(data: UserSignup):
     user = User(
         id=str(uuid.uuid4()),
         email=data.email,
+        name=data.name,
         password_hash=hash_password(data.password),
         profile_country=data.profile_country,
         profile_specialty=data.profile_specialty,
