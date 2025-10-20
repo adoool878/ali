@@ -161,6 +161,7 @@ class PostResponse(BaseModel):
     author_avatar: Optional[str] = None
     title: Optional[str] = None  # اختياري للمنشورات السريعة
     body_markdown: str
+    post_type: str = "post"  # نوع المنشور
     category_id: Optional[str]
     tags: List[str]
     is_published: bool
