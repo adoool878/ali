@@ -47,6 +47,25 @@ const AdminDashboard = () => {
     priority: 10,
   });
 
+  // Create User states
+  const [isCreateUserDialogOpen, setIsCreateUserDialogOpen] = useState(false);
+  const [newUserForm, setNewUserForm] = useState({
+    email: '',
+    name: '',
+    password: '',
+    role: 'member',
+    approval_status: 'approved',
+    profile_country: '',
+    profile_specialty: '',
+    gender: 'male'
+  });
+
+  // Reset Password states
+  const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
+  const [resetPasswordUserId, setResetPasswordUserId] = useState(null);
+  const [resetPasswordUserEmail, setResetPasswordUserEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+
   useEffect(() => {
     if (user?.role !== 'admin' && user?.role !== 'moderator') {
       toast.error('لا تملك صلاحية الوصول');
