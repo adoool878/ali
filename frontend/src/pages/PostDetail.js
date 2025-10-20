@@ -27,6 +27,7 @@ const PostDetail = () => {
     fetchPost();
     fetchComments();
     fetchAttachments();
+    fetchReactions();
     
     // تسجيل المشاهدة
     registerView();
@@ -37,6 +38,34 @@ const PostDetail = () => {
       await axiosInstance.post(`/posts/${id}/view`);
     } catch (error) {
       // Silent fail - not critical
+    }
+  };
+
+  const fetchReactions = async () => {
+    try {
+      const { data } = await axiosInstance.get(`/posts/${id}/reactions`);
+      setReactions(data.reactions);
+      setUserReaction(data.user_reaction);
+    } catch (error) {
+      console.error('Error fetching reactions:', error);
+    }
+  };
+
+  const handleReaction = async (type) => {
+    try {
+      if (userReaction === type) {
+        // إلغاء التفاعل
+        await axiosInstance.delete(`/posts/${id}/react`);
+        setUserReaction(null);
+      } else {
+        // إضافة أو تغيير التفاعل
+        await axiosInstance.post(`/posts/${id}/react?reaction_type=${type}`);
+        setUserReaction(type);
+      }
+      // إعادة جلب التفاعلات
+      fetchReactions();
+    } catch (error) {
+      toast.error('حدث خطأ في التفاعل');
     }
   };
 
