@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Home as HomeIcon, PlusCircle, Brain, User, LogOut, Shield, AlertCircle } from 'lucide-react';
+import { Home as HomeIcon, PlusCircle, Brain, User, LogOut, Shield, AlertCircle, BookOpen } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
 
