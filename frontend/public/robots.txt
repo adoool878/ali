@@ -1,0 +1,16 @@
+# robots.txt for مجتمع عادل الأكاديمي
+
+User-agent: *
+Allow: /
+Allow: /home
+Allow: /knowledge-base
+Allow: /posts/*
+
+# Disallow admin and private pages
+Disallow: /admin
+Disallow: /profile
+Disallow: /create-post
+Disallow: /pending
+
+# Sitemap location (سيتم تحديثه بعد النشر)
+Sitemap: https://arabic-knowledge-net.preview.emergentagent.com/sitemap.xml
