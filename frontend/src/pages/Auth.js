@@ -79,7 +79,7 @@ const Auth = () => {
           <div className="flex justify-center mb-4">
             <Sparkles className="w-12 h-12 text-[#6b8afc]" />
           </div>
-          <CardTitle className="text-3xl text-[#6b8afc] font-bold">مجتمع عادل أكاديمي</CardTitle>
+          <CardTitle className="text-3xl text-[#6b8afc] font-bold">مجتمع عادل الأكاديمي</CardTitle>
           <CardDescription>انضم إلى مجتمعنا التعليمي التفاعلي</CardDescription>
         </CardHeader>
         <CardContent>
