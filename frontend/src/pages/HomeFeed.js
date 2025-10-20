@@ -28,7 +28,9 @@ import {
   MessageCircle,
   Eye,
   Search,
-  Video
+  Video,
+  Menu,
+  X
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
