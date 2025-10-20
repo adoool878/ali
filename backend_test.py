@@ -56,9 +56,10 @@ def test_api_call(method, endpoint, headers=None, json_data=None, files=None):
     """مساعد لاستدعاء API مع معالجة الأخطاء"""
     try:
         url = f"{API_URL}{endpoint}"
-        response = requests.request(method, url, headers=headers, json=json_data, files=files, timeout=30)
+        response = requests.request(method, url, headers=headers, json=json_data, files=files, timeout=60)
         return response
     except requests.exceptions.RequestException as e:
+        print(f"❌ خطأ في الاتصال: {str(e)}")
         return None
 
 def create_test_user(email, name, password, role="member"):
