@@ -77,6 +77,14 @@ def create_test_user(email, name, password, role="member"):
         return response.json()
     return None
 
+def get_user_info(token):
+    """الحصول على معلومات المستخدم الحالي"""
+    headers = {"Authorization": f"Bearer {token}"}
+    response = test_api_call("GET", "/auth/me", headers=headers)
+    if response and response.status_code == 200:
+        return response.json()
+    return None
+
 def login_user(email, password):
     """تسجيل دخول المستخدم"""
     login_data = {"email": email, "password": password}
