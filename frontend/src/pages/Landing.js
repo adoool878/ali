@@ -13,7 +13,7 @@ const Landing = () => {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-3">
             <GraduationCap className="w-10 h-10 text-[#6b8afc]" />
-            <h1 className="text-3xl font-bold text-[#6b8afc]">مجتمع عادل أكاديمي</h1>
+            <h1 className="text-3xl font-bold text-[#6b8afc]">مجتمع عادل الأكاديمي</h1>
           </div>
           <Button 
             onClick={() => navigate('/auth')}
