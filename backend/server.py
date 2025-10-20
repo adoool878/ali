@@ -44,6 +44,7 @@ class AppSettings(BaseModel):
     id: int = Field(default=1)
     auto_approve_new_users: bool = Field(default=False)
     onboarding_message: Optional[str] = Field(default="مرحبًا بك في المجتمع!")
+    ai_system_prompt: Optional[str] = Field(default=None)
 
 class UserBase(BaseModel):
     email: EmailStr
