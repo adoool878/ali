@@ -146,6 +146,97 @@ const AdminDashboard = () => {
     ? users.filter((u) => u.email.toLowerCase().includes(searchEmail.toLowerCase()))
     : users;
 
+  // Knowledge Base Functions
+  const fetchKnowledgeBase = async () => {
+    try {
+      const { data } = await axiosInstance.get('/knowledge-base');
+      setKnowledgeBase(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const { data } = await axiosInstance.get('/categories');
+      setCategories(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleCreateKb = () => {
+    setEditingKb(null);
+    setKbForm({
+      title: '',
+      content: '',
+      category_id: '',
+      tags: '',
+      priority: 10,
+    });
+    setIsKbDialogOpen(true);
+  };
+
+  const handleEditKb = (kb) => {
+    setEditingKb(kb);
+    setKbForm({
+      title: kb.title,
+      content: kb.content,
+      category_id: kb.category_id || '',
+      tags: kb.tags.join(', '),
+      priority: kb.priority,
+    });
+    setIsKbDialogOpen(true);
+  };
+
+  const handleSaveKb = async () => {
+    try {
+      const tagsArray = kbForm.tags.split(',').map((t) => t.trim()).filter((t) => t);
+      const payload = {
+        title: kbForm.title,
+        content: kbForm.content,
+        category_id: kbForm.category_id || null,
+        tags: tagsArray,
+        priority: parseInt(kbForm.priority),
+      };
+
+      if (editingKb) {
+        await axiosInstance.put(`/knowledge-base/${editingKb.id}`, payload);
+        toast.success('تم تحديث المقال');
+      } else {
+        await axiosInstance.post('/knowledge-base', payload);
+        toast.success('تم إنشاء المقال');
+      }
+
+      fetchKnowledgeBase();
+      setIsKbDialogOpen(false);
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
+  const handleDeleteKb = async (kbId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا المقال؟')) return;
+    
+    try {
+      await axiosInstance.delete(`/knowledge-base/${kbId}`);
+      toast.success('تم حذف المقال');
+      fetchKnowledgeBase();
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
+  const handleToggleKb = async (kbId) => {
+    try {
+      const { data } = await axiosInstance.post(`/knowledge-base/${kbId}/toggle`);
+      toast.success(data.is_active ? 'تم تفعيل المقال' : 'تم إلغاء تفعيل المقال');
+      fetchKnowledgeBase();
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" data-testid="admin-dashboard">
       <div className="max-w-7xl mx-auto px-4 py-8">
