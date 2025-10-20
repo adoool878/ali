@@ -732,7 +732,7 @@ async def change_password(data: ChangePasswordRequest, user: dict = Depends(get_
 @api_router.post("/users/{user_id}/reset-password")
 async def admin_reset_password(user_id: str, data: ResetPasswordRequest, admin: dict = Depends(require_admin)):
     """
-    إعادة تعيين كلمة المرور من قبل الأدمن
+    إعادة تعيين كلمة المرور من قبل المشرف
     """
     # Check if user exists
     target_user = await db.users.find_one({"id": user_id}, {"_id": 0})
