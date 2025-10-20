@@ -215,15 +215,46 @@ class AIFeedbackRequest(BaseModel):
     rating: Literal["up", "down"]
     notes: Optional[str] = None
 
+class KnowledgeBase(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    content: str
+    category_id: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    is_active: bool = True
+    priority: int = 10  # Higher priority articles appear first in AI responses
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class KnowledgeBaseCreate(BaseModel):
+    title: str
+    content: str
+    category_id: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    priority: int = 10
+
+class KnowledgeBaseResponse(BaseModel):
+    id: str
+    title: str
+    content: str
+    category_id: Optional[str]
+    tags: List[str]
+    is_active: bool
+    priority: int
+    created_at: datetime
+    updated_at: datetime
+
 class DocumentChunk(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    source_type: Literal["post", "attachment"]
+    source_type: Literal["post", "attachment", "knowledge_base"]
     source_id: str
     chunk_index: int
     text: str
     category_id: Optional[str] = None
     tags: List[str] = Field(default_factory=list)
+    priority: int = 0  # Knowledge base has higher priority
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ModerationFlag(BaseModel):
