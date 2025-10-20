@@ -77,6 +77,7 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     id: str
     email: str
+    name: Optional[str]
     role: str
     approval_status: str
     profile_country: Optional[str]
