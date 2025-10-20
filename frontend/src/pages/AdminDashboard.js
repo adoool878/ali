@@ -62,7 +62,7 @@ const AdminDashboard = () => {
   const fetchUsers = async (status = '') => {
     try {
       const { data } = await axiosInstance.get('/users', {
-        params: status ? { status } : {},
+        params: status ? { approval_status: status } : {},
       });
       setUsers(data);
     } catch (error) {
