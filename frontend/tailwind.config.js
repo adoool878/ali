@@ -52,13 +52,13 @@ module.exports = {
                                 '3': 'hsl(var(--chart-3))',
                                 '4': 'hsl(var(--chart-4))',
                                 '5': 'hsl(var(--chart-5))'
-                        }
                         },
                         adel: {
                                 blue: '#6b8afc',
                                 gold: '#e7aa04',
                                 green: '#00351b',
                                 red: '#ff451f'
+                        }
                 },
                 keyframes: {
                         'accordion-down': {
