@@ -265,7 +265,7 @@ def test_authentication_and_users():
         results.add_fail("تغيير كلمة المرور", f"Status: {response.status_code if response else 'No response'}")
     
     # إنشاء مستخدم ثاني للاختبارات
-    user2_email = "فاطمة.علي@test.com"
+    user2_email = "fatima.ali@test.com"
     user2_data = {
         "email": user2_email,
         "name": "فاطمة علي",
