@@ -419,7 +419,7 @@ const HomeFeed = () => {
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {post.title && (
-                        <h3 className="text-lg font-bold text-gray-900 cursor-pointer hover:text-teal-600"
+                        <h3 className="text-lg font-bold text-gray-900 cursor-pointer hover:text-[#6b8afc]"
                             onClick={() => navigate(`/post/${post.id}`)}>
                           {post.title}
                         </h3>
