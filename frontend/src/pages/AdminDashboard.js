@@ -44,6 +44,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [users, setUsers] = useState([]);
+  const [posts, setPosts] = useState([]);
   const [settings, setSettings] = useState({
     auto_approve_new_users: false,
     onboarding_message: '',
