@@ -546,7 +546,7 @@ async def update_profile(
 async def get_settings(user: dict = Depends(require_admin)):
     settings = await db.app_settings.find_one({"id": 1}, {"_id": 0})
     if not settings:
-        settings = {"id": 1, "auto_approve_new_users": False, "onboarding_message": "مرحبًا بك!"}
+        settings = {"id": 1, "auto_approve_new_users": False, "onboarding_message": "مرحبًا بك!", "ai_system_prompt": None}
     return settings
 
 @api_router.patch("/settings")
