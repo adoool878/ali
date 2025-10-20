@@ -9,6 +9,15 @@ import { Home as HomeIcon, PlusCircle, Brain, User, LogOut, Shield, AlertCircle 
 import ReactMarkdown from 'react-markdown';
 import { toast } from 'sonner';
 
+const CATEGORY_LABELS = {
+  ecommerce: 'التجارة الإلكترونية',
+  e_marketing: 'التسويق الإلكتروني',
+  ai: 'الذكاء الاصطناعي',
+  affiliate: 'التسويق بالعمولة',
+  learning: 'التعلم والتطوير',
+  useful_links: 'روابط مفيدة',
+};
+
 const HomeFeed = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
