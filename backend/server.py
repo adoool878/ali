@@ -533,12 +533,14 @@ async def get_settings(user: dict = Depends(require_admin)):
     return settings
 
 @api_router.patch("/settings")
-async def update_settings(auto_approve: Optional[bool] = None, onboarding_message: Optional[str] = None, user: dict = Depends(require_admin)):
+async def update_settings(auto_approve: Optional[bool] = None, onboarding_message: Optional[str] = None, ai_system_prompt: Optional[str] = None, user: dict = Depends(require_admin)):
     update_data = {}
     if auto_approve is not None:
         update_data["auto_approve_new_users"] = auto_approve
     if onboarding_message is not None:
         update_data["onboarding_message"] = onboarding_message
+    if ai_system_prompt is not None:
+        update_data["ai_system_prompt"] = ai_system_prompt
     
     await db.app_settings.update_one({"id": 1}, {"$set": update_data}, upsert=True)
     return {"message": "تم تحديث الإعدادات"}
