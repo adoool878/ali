@@ -152,6 +152,23 @@ const CreatePost = () => {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
+                <Label htmlFor="post-type">نوع المنشور *</Label>
+                <Select
+                  value={formData.post_type}
+                  onValueChange={(value) => setFormData({ ...formData, post_type: value })}
+                >
+                  <SelectTrigger className="mt-2" data-testid="post-type-select">
+                    <SelectValue placeholder="اختر نوع المنشور" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="post">📝 منشور عادي</SelectItem>
+                    <SelectItem value="question">❓ استفسار / سؤال</SelectItem>
+                    <SelectItem value="discussion">💬 مناقشة</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
                 <Label htmlFor="title">العنوان *</Label>
                 <Input
                   id="title"
@@ -161,7 +178,13 @@ const CreatePost = () => {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className="mt-2"
-                  placeholder="عنوان المنشور"
+                  placeholder={
+                    formData.post_type === 'question' 
+                      ? 'ما هو سؤالك؟'
+                      : formData.post_type === 'discussion'
+                      ? 'عنوان المناقشة'
+                      : 'عنوان المنشور'
+                  }
                 />
               </div>
 
