@@ -108,6 +108,29 @@ const AdminDashboard = () => {
     }
   };
 
+  const fetchPosts = async () => {
+    try {
+      const { data } = await axiosInstance.get('/posts');
+      setPosts(data);
+    } catch (error) {
+      toast.error('حدث خطأ في تحميل المنشورات');
+    }
+  };
+
+  const handleDeletePost = async (postId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا المنشور؟ لا يمكن التراجع عن هذا الإجراء.')) {
+      return;
+    }
+
+    try {
+      await axiosInstance.delete(`/posts/${postId}`);
+      toast.success('تم حذف المنشور بنجاح');
+      fetchPosts();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في حذف المنشور');
+    }
+  };
+
   const fetchSettings = async () => {
     try {
       const { data } = await axiosInstance.get('/settings');
