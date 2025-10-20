@@ -239,6 +239,18 @@ const HomeFeed = () => {
                     <div className="prose prose-sm max-w-none line-clamp-3">
                       <ReactMarkdown>{post.body_markdown.substring(0, 200) + '...'}</ReactMarkdown>
                     </div>
+                    
+                    {/* Show first image attachment as preview */}
+                    {post.attachments && post.attachments.length > 0 && post.attachments.some(a => a.kind === 'image') && (
+                      <div className="mt-4 rounded-lg overflow-hidden border border-gray-200">
+                        <img
+                          src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${post.attachments.find(a => a.kind === 'image').id}/download`}
+                          alt="معاينة"
+                          className="w-full h-48 object-cover"
+                        />
+                      </div>
+                    )}
+                    
                     {post.tags.length > 0 && (
                       <div className="flex gap-2 mt-4 flex-wrap">
                         {post.tags.map((tag, idx) => (
