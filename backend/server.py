@@ -421,6 +421,7 @@ async def signup(data: UserSignup):
     return UserResponse(
         id=user.id,
         email=user.email,
+        name=user.name,
         role=user.role,
         approval_status=user.approval_status,
         profile_country=user.profile_country,
