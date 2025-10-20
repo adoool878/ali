@@ -195,7 +195,7 @@ def test_authentication_and_users():
     # تسجيل مستخدم جديد
     print("\n📝 اختبار تسجيل مستخدم جديد...")
     
-    user1_email = "محمد.أحمد@test.com"
+    user1_email = "mohamed.ahmed@test.com"
     user_data = {
         "email": user1_email,
         "name": "محمد أحمد",
