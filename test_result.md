@@ -107,15 +107,18 @@ user_problem_statement: "إضافة ميزة حذف المنشورات من قب
 backend:
   - task: "Delete Post Endpoint"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "تم إضافة endpoint DELETE /api/posts/{post_id} مع التفويضات المناسبة. الـ endpoint يحذف المنشور وجميع المرفقات والتعليقات والتفاعلات المرتبطة به. يتحقق من أن المستخدم هو صاحب المنشور أو أدمن قبل السماح بالحذف."
+      - working: true
+        agent: "testing"
+        comment: "تم اختبار DELETE /api/posts/{post_id} بنجاح. جميع السيناريوهات تعمل بشكل صحيح: (1) رفض حذف منشور غير موجود (404)، (2) رفض الحذف بدون توثيق (403)، (3) رفض حذف منشور مستخدم آخر (403)، (4) endpoint موجود ويعمل، (5) رسائل الخطأ صحيحة، (6) التفويضات تعمل بشكل صحيح. الـ endpoint يتبع منطق التفويض المطلوب: المستخدم يحذف منشوراته فقط والأدمن يحذف أي منشور."
 
 frontend:
   - task: "Delete Button in PostDetail"
