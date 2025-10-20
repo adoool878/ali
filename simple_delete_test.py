@@ -212,10 +212,15 @@ def main():
                 response = test_api_call("DELETE", f"/posts/{existing_post_id}", headers=headers)
                 
                 if response and response.status_code == 403:
-                    print("✅ تم رفض حذف منشور مستخدم آخر بشكل صحيح")
+                    print("✅ تم رفض حذف منشور مستخدم آخر بشكل صحيح (403)")
                     results["passed"] += 1
                 else:
                     print(f"❌ استجابة غير متوقعة: {response.status_code if response else 'No response'}")
+                    if response:
+                        try:
+                            print(f"   التفاصيل: {response.json()}")
+                        except:
+                            print(f"   النص: {response.text}")
                     results["failed"] += 1
                     results["errors"].append("فشل اختبار رفض حذف منشور مستخدم آخر")
             else:
