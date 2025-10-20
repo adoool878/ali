@@ -386,6 +386,196 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
+          {/* Knowledge Base Tab */}
+          <TabsContent value="knowledge" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>قاعدة المعرفة</CardTitle>
+                    <CardDescription>دَرِّب الذكاء الاصطناعي على الرد بمحتوى مخصص</CardDescription>
+                  </div>
+                  <Dialog open={isKbDialogOpen} onOpenChange={setIsKbDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        onClick={handleCreateKb}
+                        data-testid="create-kb-btn"
+                        className="gap-2 bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                      >
+                        <Plus className="w-4 h-4" />
+                        مقال جديد
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>{editingKb ? 'تعديل المقال' : 'مقال جديد'}</DialogTitle>
+                        <DialogDescription>
+                          أضف محتوى معرفي لتدريب المساعد الذكي على الرد بشكل دقيق
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div>
+                          <Label htmlFor="kb-title">العنوان *</Label>
+                          <Input
+                            id="kb-title"
+                            data-testid="kb-title-input"
+                            value={kbForm.title}
+                            onChange={(e) => setKbForm({ ...kbForm, title: e.target.value })}
+                            placeholder="مثال: كيف تبدأ في التجارة الإلكترونية"
+                            className="mt-2"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="kb-content">المحتوى (Markdown) *</Label>
+                          <Textarea
+                            id="kb-content"
+                            data-testid="kb-content-input"
+                            value={kbForm.content}
+                            onChange={(e) => setKbForm({ ...kbForm, content: e.target.value })}
+                            placeholder="اكتب المحتوى بصيغة Markdown..."
+                            rows={10}
+                            className="mt-2"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="kb-category">الفئة</Label>
+                          <Select
+                            value={kbForm.category_id}
+                            onValueChange={(value) => setKbForm({ ...kbForm, category_id: value })}
+                          >
+                            <SelectTrigger className="mt-2" data-testid="kb-category-select">
+                              <SelectValue placeholder="اختر فئة" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="">بدون فئة</SelectItem>
+                              {categories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.id}>
+                                  {CATEGORY_LABELS[cat.name] || cat.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="kb-tags">الوسوم</Label>
+                          <Input
+                            id="kb-tags"
+                            data-testid="kb-tags-input"
+                            value={kbForm.tags}
+                            onChange={(e) => setKbForm({ ...kbForm, tags: e.target.value })}
+                            placeholder="وسم1, وسم2, وسم3"
+                            className="mt-2"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="kb-priority">الأولوية (أعلى = يظهر أولاً)</Label>
+                          <Input
+                            id="kb-priority"
+                            data-testid="kb-priority-input"
+                            type="number"
+                            value={kbForm.priority}
+                            onChange={(e) => setKbForm({ ...kbForm, priority: e.target.value })}
+                            min="0"
+                            max="100"
+                            className="mt-2"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            القيمة الافتراضية: 10 (المنشورات = 0)
+                          </p>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsKbDialogOpen(false)}>
+                          إلغاء
+                        </Button>
+                        <Button
+                          onClick={handleSaveKb}
+                          data-testid="save-kb-btn"
+                          className="bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                        >
+                          حفظ
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {knowledgeBase.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <BookOpen className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                    <p>لا توجد مقالات في قاعدة المعرفة</p>
+                    <p className="text-sm mt-2">ابدأ بإضافة محتوى لتدريب المساعد الذكي</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {knowledgeBase.map((kb) => (
+                      <Card key={kb.id} className={!kb.is_active ? 'opacity-50' : ''} data-testid={`kb-${kb.id}`}>
+                        <CardContent className="py-4">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-lg font-semibold">{kb.title}</h3>
+                                <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                                  أولوية: {kb.priority}
+                                </span>
+                                {!kb.is_active && (
+                                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                                    غير مفعّل
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600 line-clamp-2">{kb.content.substring(0, 150)}...</p>
+                              {kb.tags.length > 0 && (
+                                <div className="flex gap-2 mt-3">
+                                  {kb.tags.map((tag, idx) => (
+                                    <span key={idx} className="text-xs bg-gray-100 px-2 py-1 rounded">
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex gap-2 mr-4">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleToggleKb(kb.id)}
+                                data-testid={`toggle-kb-${kb.id}`}
+                              >
+                                <Power className={`w-4 h-4 ${kb.is_active ? 'text-green-600' : 'text-gray-400'}`} />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditKb(kb)}
+                                data-testid={`edit-kb-${kb.id}`}
+                              >
+                                <Edit className="w-4 h-4 text-blue-600" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteKb(kb.id)}
+                                data-testid={`delete-kb-${kb.id}`}
+                              >
+                                <Trash2 className="w-4 h-4 text-red-600" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Settings */}
           <TabsContent value="settings" className="space-y-4">
             <Card>
