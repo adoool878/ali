@@ -682,7 +682,7 @@ def test_admin_features():
     print("\n➕ اختبار إنشاء مستخدم من admin...")
     
     admin_create_user_data = {
-        "email": "مستخدم.جديد@admin.com",
+        "email": "newuser.admin@test.com",
         "name": "مستخدم جديد من الأدمن",
         "password": "password123",
         "role": "member",
