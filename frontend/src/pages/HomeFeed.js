@@ -233,8 +233,12 @@ const HomeFeed = () => {
                       <div className="flex-1">
                         <CardTitle className="text-xl">{post.title}</CardTitle>
                         <CardDescription>
-                          بواسطة {post.author_email || 'مستخدم'} •{' '}
-                          {new Date(post.created_at).toLocaleDateString('ar-SA')}
+                          بواسطة {getAuthorName(post)} •{' '}
+                          {new Date(post.created_at).toLocaleDateString('ar-EG', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })}
                         </CardDescription>
                       </div>
                     </div>
