@@ -41,11 +41,17 @@ const CATEGORY_LABELS = {
   useful_links: 'روابط مفيدة',
 };
 
+const POST_TYPE_OPTIONS = [
+  { value: 'all', label: 'الكل', icon: HomeIcon },
+  { value: 'post', label: 'منشورات', icon: FileText },
+  { value: 'question', label: 'استفسارات', icon: HelpCircle },
+  { value: 'discussion', label: 'مناقشات', icon: MessageSquare },
+];
+
 const SIDEBAR_MENU = [
   { id: 'home', label: 'الرئيسية', icon: HomeIcon, path: '/home' },
   { id: 'ai', label: 'مساعد ذكي', icon: Brain, path: '/ai' },
   { id: 'knowledge', label: 'قاعدة المعرفة', icon: BookOpen, path: '/knowledge' },
-  { id: 'discussions', label: 'مناقشات عامة', icon: Users, category: 'all' },
   { id: 'ecommerce', label: 'التجارة الإلكترونية', icon: TrendingUp, category: 'ecommerce' },
   { id: 'marketing', label: 'التسويق الإلكتروني', icon: Sparkles, category: 'e_marketing' },
   { id: 'ai_cat', label: 'الذكاء الاصطناعي', icon: Brain, category: 'ai' },
