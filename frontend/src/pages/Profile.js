@@ -159,7 +159,7 @@ const Profile = () => {
                 </Avatar>
                 <Button
                   size="sm"
-                  className="absolute bottom-0 left-0 rounded-full w-10 h-10 p-0 bg-emerald-600 hover:bg-emerald-700"
+                  className="absolute bottom-0 left-0 rounded-full w-10 h-10 p-0 bg-[#6b8afc] hover:bg-[#5a7aec]"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                   data-testid="change-avatar-btn"
