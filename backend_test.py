@@ -708,9 +708,17 @@ def test_admin_features():
     
     # حذف منشور من admin (تم اختباره في قسم Posts)
 
+# متغيرات عامة
+user1_token = None
+user2_token = None
+admin_token = None
+user1_info = None
+user2_info = None
+admin_info = None
+
 if __name__ == "__main__":
     try:
-        run_delete_post_tests()
+        run_comprehensive_backend_tests()
         results.summary()
         
         # تحديد حالة النجاح
