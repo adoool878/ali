@@ -526,7 +526,7 @@ const AdminDashboard = () => {
                         <Button
                           onClick={handleSaveKb}
                           data-testid="save-kb-btn"
-                          className="bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                          className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
                         >
                           حفظ
                         </Button>
