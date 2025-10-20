@@ -45,6 +45,10 @@ const HomeFeed = () => {
     fetchPosts();
   }, [user, navigate]);
 
+  useEffect(() => {
+    fetchPosts(selectedCategory === 'all' ? '' : selectedCategory, sortBy);
+  }, [sortBy]);
+
   const fetchCategories = async () => {
     try {
       const { data } = await axiosInstance.get('/categories');
