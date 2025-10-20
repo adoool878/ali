@@ -568,8 +568,8 @@ const HomeFeed = () => {
                       )}
 
                       {/* Post Stats and Actions */}
-                      <div className="flex items-center justify-between pt-3 border-t border-gray-200">
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pt-2 sm:pt-3 border-t border-gray-200 gap-2">
+                        <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm text-gray-600">
                           <button
                             onClick={() => handleReaction(post.id, 'like', post.user_reaction)}
                             className={`flex items-center gap-1 hover:text-[#6b8afc] transition-colors ${
@@ -577,7 +577,7 @@ const HomeFeed = () => {
                             }`}
                             disabled={user?.approval_status !== 'approved'}
                           >
-                            <ThumbsUp className={`w-4 h-4 ${post.user_reaction === 'like' ? 'fill-current' : ''}`} />
+                            <ThumbsUp className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${post.user_reaction === 'like' ? 'fill-current' : ''}`} />
                             <span>{getTotalReactions(post.reactions) || 0}</span>
                           </button>
                           
@@ -585,12 +585,12 @@ const HomeFeed = () => {
                             onClick={() => navigate(`/post/${post.id}`)}
                             className="flex items-center gap-1 hover:text-[#6b8afc] transition-colors"
                           >
-                            <MessageCircle className="w-4 h-4" />
+                            <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             <span>{post.comments_count || 0}</span>
                           </button>
                           
                           <div className="flex items-center gap-1">
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             <span>{post.views_count || 0}</span>
                           </div>
                         </div>
@@ -599,7 +599,7 @@ const HomeFeed = () => {
                           onClick={() => navigate(`/post/${post.id}`)}
                           variant="ghost"
                           size="sm"
-                          className="text-[#6b8afc] hover:text-[#5a7aec]"
+                          className="text-[#6b8afc] hover:text-[#5a7aec] text-xs sm:text-sm px-2 h-8"
                         >
                           اقرأ المزيد
                         </Button>
