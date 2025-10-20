@@ -100,7 +100,7 @@ const HomeFeed = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <HomeIcon className="w-6 h-6 text-[#6b8afc]" />
-            <h1 className="text-2xl font-bold text-[#6b8afc]">مجتمع عادل أكاديمي</h1>
+            <h1 className="text-2xl font-bold text-[#6b8afc]">مجتمع عادل الأكاديمي</h1>
           </div>
           <div className="flex items-center gap-3">
             {(user?.role === 'admin' || user?.role === 'moderator') && (
