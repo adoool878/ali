@@ -306,6 +306,45 @@ const PostDetail = () => {
           </CardContent>
         </Card>
 
+        {/* Reactions Section */}
+        <Card className="shadow-lg mb-8">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex gap-3">
+                {[
+                  { type: 'like', icon: '👍', label: 'إعجاب' },
+                  { type: 'love', icon: '❤️', label: 'حب' },
+                  { type: 'fire', icon: '🔥', label: 'رائع' },
+                  { type: 'idea', icon: '💡', label: 'مفيد' },
+                  { type: 'clap', icon: '👏', label: 'تصفيق' }
+                ].map(({ type, icon, label }) => (
+                  <button
+                    key={type}
+                    onClick={() => user?.approval_status === 'approved' ? handleReaction(type) : toast.error('يجب تسجيل الدخول')}
+                    className={`flex flex-col items-center gap-1 px-4 py-3 rounded-lg transition-all duration-200 ${
+                      userReaction === type
+                        ? 'bg-[#6b8afc] text-white scale-110 shadow-lg'
+                        : 'bg-gray-100 hover:bg-gray-200 hover:scale-105'
+                    }`}
+                    disabled={user?.approval_status !== 'approved'}
+                  >
+                    <span className="text-2xl">{icon}</span>
+                    <span className="text-xs font-medium">{reactions[type]}</span>
+                    <span className="text-xs opacity-70">{label}</span>
+                  </button>
+                ))}
+              </div>
+              
+              <div className="text-sm text-gray-600">
+                <span className="font-semibold">
+                  {Object.values(reactions).reduce((a, b) => a + b, 0)}
+                </span>
+                {' '}تفاعل
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Comments Section */}
         <Card>
           <CardHeader>
