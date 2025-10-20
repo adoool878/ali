@@ -839,9 +839,21 @@ async def ai_ask(data: AIAskRequest, user: dict = Depends(require_approved)):
     if data.tags:
         query["tags"] = {"$in": data.tags}
     
-    # Sort by priority (higher first) - Knowledge Base articles have higher priority
-    chunks = await db.document_chunks.find(query, {"_id": 0}).sort("priority", -1).limit(5).to_list(5)
-    context = "\n\n".join([c["text"] for c in chunks])
+    # First, get knowledge base chunks (higher priority)
+    kb_query = {**query, "source_type": "knowledge_base"}
+    kb_chunks = await db.document_chunks.find(kb_query, {"_id": 0}).sort("priority", -1).limit(10).to_list(10)
+    
+    # Then get post chunks
+    post_query = {**query, "source_type": "post"}
+    post_chunks = await db.document_chunks.find(post_query, {"_id": 0}).sort("created_at", -1).limit(3).to_list(3)
+    
+    # Combine with KB chunks first
+    all_chunks = kb_chunks + post_chunks
+    
+    if not all_chunks:
+        context = "لا توجد معلومات متاحة في قاعدة المعرفة حالياً."
+    else:
+        context = "\n\n---\n\n".join([f"المصدر ({chunk['source_type']}): {chunk['text']}" for chunk in all_chunks])
     
     system_prompt = f"""أنت مساعد مجتمع عربي متخصص. مهمتك الأساسية هي الإجابة بناءً على قاعدة المعرفة المتوفرة.
 
