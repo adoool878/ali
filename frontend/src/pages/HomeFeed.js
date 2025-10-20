@@ -464,8 +464,8 @@ const HomeFeed = () => {
                         <div className="flex items-center gap-4 text-sm text-gray-600">
                           <button
                             onClick={() => handleReaction(post.id, 'like', post.user_reaction)}
-                            className={`flex items-center gap-1 hover:text-teal-600 transition-colors ${
-                              post.user_reaction === 'like' ? 'text-teal-600 font-semibold' : ''
+                            className={`flex items-center gap-1 hover:text-[#6b8afc] transition-colors ${
+                              post.user_reaction === 'like' ? 'text-[#6b8afc] font-semibold' : ''
                             }`}
                             disabled={user?.approval_status !== 'approved'}
                           >
@@ -475,7 +475,7 @@ const HomeFeed = () => {
                           
                           <button
                             onClick={() => navigate(`/post/${post.id}`)}
-                            className="flex items-center gap-1 hover:text-teal-600 transition-colors"
+                            className="flex items-center gap-1 hover:text-[#6b8afc] transition-colors"
                           >
                             <MessageCircle className="w-4 h-4" />
                             <span>{post.comments_count || 0}</span>
