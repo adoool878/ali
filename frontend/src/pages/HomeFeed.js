@@ -348,7 +348,7 @@ const HomeFeed = () => {
                       value={quickPostText}
                       onChange={(e) => setQuickPostText(e.target.value)}
                       placeholder="شارك فكرة أو سؤال مع المجتمع..."
-                      className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[#6b8afc]"
                       rows={3}
                       disabled={isPostingQuick}
                     />
