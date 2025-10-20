@@ -387,6 +387,23 @@ const HomeFeed = () => {
                       </div>
                     )}
                     
+                    {/* Show first video attachment as preview */}
+                    {post.attachments && post.attachments.length > 0 && post.attachments.some(a => a.kind === 'video') && (
+                      <div className="mt-4 rounded-lg overflow-hidden border border-gray-200">
+                        <video
+                          controls
+                          className="w-full max-h-64 object-contain bg-black"
+                          preload="metadata"
+                        >
+                          <source
+                            src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${post.attachments.find(a => a.kind === 'video').id}/download`}
+                            type={post.attachments.find(a => a.kind === 'video').mime_type || 'video/mp4'}
+                          />
+                          المتصفح لا يدعم عرض الفيديو
+                        </video>
+                      </div>
+                    )}
+                    
                     {post.tags.length > 0 && (
                       <div className="flex gap-2 mt-4 flex-wrap">
                         {post.tags.map((tag, idx) => (
