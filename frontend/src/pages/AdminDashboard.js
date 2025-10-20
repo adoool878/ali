@@ -224,9 +224,12 @@ const AdminDashboard = () => {
         onboarding_message: settings.onboarding_message,
         ai_system_prompt: settings.ai_system_prompt,
       });
-      toast.success('تم تحديث الإعدادات');
+      toast.success('تم تحديث الإعدادات بنجاح');
+      // Reload settings to confirm save
+      await fetchSettings();
     } catch (error) {
-      toast.error('حدث خطأ');
+      toast.error('حدث خطأ في حفظ الإعدادات');
+      console.error('Settings update error:', error);
     }
   };
 
