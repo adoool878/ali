@@ -491,7 +491,7 @@ const HomeFeed = () => {
                           onClick={() => navigate(`/post/${post.id}`)}
                           variant="ghost"
                           size="sm"
-                          className="text-teal-600 hover:text-teal-700"
+                          className="text-[#6b8afc] hover:text-[#5a7aec]"
                         >
                           اقرأ المزيد
                         </Button>
