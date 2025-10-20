@@ -645,6 +645,24 @@ const AdminDashboard = () => {
                   />
                 </div>
 
+                <div className="space-y-2">
+                  <Label htmlFor="ai-system-prompt">تعليمات المساعد الذكي (System Prompt)</Label>
+                  <Textarea
+                    id="ai-system-prompt"
+                    data-testid="ai-system-prompt-input"
+                    value={settings.ai_system_prompt || ''}
+                    onChange={(e) =>
+                      setSettings({ ...settings, ai_system_prompt: e.target.value })
+                    }
+                    placeholder="اكتب التعليمات المخصصة للمساعد الذكي هنا... (اتركه فارغاً لاستخدام التعليمات الافتراضية)"
+                    rows={6}
+                    className="resize-none"
+                  />
+                  <p className="text-sm text-gray-500">
+                    هذه التعليمات ستحدد كيفية تصرف المساعد الذكي وأسلوب إجاباته. سيتم إضافة قاعدة المعرفة تلقائياً.
+                  </p>
+                </div>
+
                 <Button
                   onClick={handleUpdateSettings}
                   data-testid="save-settings-btn"
