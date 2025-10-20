@@ -53,7 +53,7 @@ const HomeFeed = () => {
 
   const handleCategoryChange = (value) => {
     setSelectedCategory(value);
-    fetchPosts(value);
+    fetchPosts(value === "all" ? "" : value);
   };
 
   return (
