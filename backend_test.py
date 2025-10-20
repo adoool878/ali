@@ -75,6 +75,14 @@ def create_test_user(email, name, password, role="member"):
     response = test_api_call("POST", "/auth/signup", json_data=user_data)
     if response and response.status_code == 200:
         return response.json()
+    elif response:
+        print(f"❌ فشل إنشاء المستخدم {email}: Status {response.status_code}")
+        try:
+            print(f"   الاستجابة: {response.json()}")
+        except:
+            print(f"   النص: {response.text}")
+    else:
+        print(f"❌ لا توجد استجابة من الخادم لإنشاء المستخدم {email}")
     return None
 
 def get_user_info(token):
