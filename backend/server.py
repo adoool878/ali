@@ -858,7 +858,19 @@ async def ai_ask(data: AIAskRequest, user: dict = Depends(require_approved)):
     else:
         context = "\n\n---\n\n".join([f"المصدر ({chunk['source_type']}): {chunk['text']}" for chunk in all_chunks])
     
-    system_prompt = f"""أنت مساعد مجتمع عربي متخصص. مهمتك الأساسية هي الإجابة بناءً على قاعدة المعرفة المتوفرة.
+    # Get custom system prompt from settings
+    settings = await db.app_settings.find_one({"id": 1}, {"_id": 0})
+    custom_prompt = settings.get("ai_system_prompt") if settings else None
+    
+    if custom_prompt:
+        # Use custom system prompt with context appended
+        system_prompt = f"""{custom_prompt}
+
+## قاعدة المعرفة والمصادر:
+{context}"""
+    else:
+        # Use default system prompt
+        system_prompt = f"""أنت مساعد مجتمع عربي متخصص. مهمتك الأساسية هي الإجابة بناءً على قاعدة المعرفة المتوفرة.
 
 ## التعليمات الصارمة:
 1. اعتمد بشكل كامل على المعلومات من قاعدة المعرفة أولاً
