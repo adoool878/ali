@@ -162,6 +162,8 @@ test_plan:
 
 agent_communication:
   - agent: "main"
-    message: "تم تنفيذ ميزة حذف المنشورات بالكامل في Backend و Frontend. Backend يحذف المنشور مع جميع البيانات المرتبطة (مرفقات من filesystem و MongoDB، تعليقات، تفاعلات). Frontend يعرض زر الحذف في صفحة المنشور ولوحة تحكم الأدمن. جاهز للاختبار."
+    message: "تم تنفيذ ميزة حذف المنشورات بالكامل في Backend و Frontend. Backend يحذف المنشور مع جميع البيانات المرتبطة (مرفقات من filesystem و MongoDB، تعليقات، تفاعلات). Frontend يعرض زر الحذف في صفحة المنشور ولوحة تحكم الأدمن. Backend tested ✅"
+  - agent: "main"
+    message: "تم إعادة تصميم HomeFeed بالكامل ليكون مشابهاً لمجتمع سلة. التحسينات تشمل: قائمة جانبية منظمة، عرض منشورات احترافي بدون تكرار، تصميم نظيف وألوان teal/gray، tabs للفلترة، search bar، عرض reactions وstatistics بشكل أفضل."
   - agent: "testing"
     message: "تم اختبار Backend بنجاح. DELETE /api/posts/{post_id} يعمل بشكل مثالي مع جميع السيناريوهات المطلوبة. التفويضات صحيحة، رسائل الخطأ واضحة، والـ endpoint يتبع المعايير الأمنية. Backend جاهز للإنتاج. يُنصح بإجراء اختبار Frontend للتأكد من التكامل الكامل."
