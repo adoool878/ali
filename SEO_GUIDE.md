@@ -73,7 +73,7 @@ Sitemap: https://YOUR-ACTUAL-DOMAIN.com/sitemap.xml
 #### **ج) ملف `sitemap.xml`:**
 غير جميع الروابط من:
 ```
-https://arabic-knowledge-net.preview.emergentagent.com/
+https://rtl-social-hub.preview.emergentagent.com/
 ```
 إلى:
 ```

@@ -1,115 +1,122 @@
 <analysis>
-The AI engineer successfully built an Arabic (RTL) interactive community application from scratch, iteratively addressing user requirements. The initial phase involved setting up the FastAPI backend with MongoDB, defining key entities (User, Post, AIConversation), and establishing basic API endpoints. Concurrently, the React frontend was developed with crucial pages like Auth, HomeFeed, AdminDashboard, and AIAssistant, focusing on RTL UI/UX.
-
-Throughout the trajectory, the engineer demonstrated strong problem-solving, fixing UI component issues (e.g., , ) and addressing rendering problems. Feature enhancements were continuous, including:
-1. Displaying attachments (images/videos) directly in posts.
-2. Localizing category names to Arabic.
-3. Implementing a public and admin-managed Knowledge Base for RAG.
-4. Adding user avatars and gender selection.
-5. Displaying full user names instead of emails.
-6. Enabling user role management (member, moderator, admin) from the admin panel.
-7. Allowing administrators to customize the AI assistant's system prompt.
-
-Each new feature involved modifications to both backend models/APIs and frontend components/pages, followed by testing using screenshots to confirm visual and functional correctness. The engineer consistently followed the problem statement and user feedback to refine the application.
+The AI engineer iteratively developed an Arabic (RTL) community application, moving from initial setup to implementing several complex features. Key accomplishments include creating a FastAPI backend with MongoDB and a React frontend. The development trajectory focused on enhancing user experience, administrative controls, and AI integration. Challenges encountered involved UI component rendering, incorrect state management for settings, and inefficient file upload mechanisms, all of which were systematically addressed. The engineer successfully integrated new features like user avatars, configurable AI prompts, quick posts, sorting, and post reactions. The most recent significant shift was optimizing video uploads from MongoDB base64 storage to a faster filesystem-based approach, directly addressing user feedback on performance.
 </analysis>
 
 <product_requirements>
-The primary objective was to build an Arabic (RTL) interactive community application featuring post creation, commenting, attachments, and a RAG-based AI assistant. The application must not require a paid subscription.
-**Core Features:**
-*   **User Management:** Roles (, , , ) and  (, , , ). New users default to  and require admin approval, unless  (global setting) is true.
-*   **Entities:** ,  (with email, password, role, approval_status, profile_country, profile_specialty, name, gender, avatar_url),  (preset: ecommerce, e_marketing, ai, affiliate, learning, useful_links), ,  (with author, title, body, category, attachments, visibility), ,  (image, pdf, video, link), , , , , ,  (for RAG).
-*   **Permissions:** Granular access based on role/status (e.g.,  users can only see a pending screen,  members have full access,  users are read-only).
-*   **Pages:** Landing, Auth (signup/login), Pending Approval, Home Feed (filtered by category/tags), Post Detail (Markdown, attachments, comments), Create/Edit Post (RTL editor, attachments), AI Assistant (chat, citations, feedback), Profile (edit country/specialty/name/gender/avatar), Admin (User Approvals, Settings, Moderation, RAG re-index, Knowledge Base Management).
-*   **Automation:** On Signup (set status, notify, audit), On Admin Approve/Reject/Suspend (update status, notify, audit), On New/Updated Post/Attachment (extract text, chunk, embed for RAG), On AI Feedback (store rating).
-*   **RAG AI Assistant:** Sources from published posts/attachments, retrieves relevant chunks, uses Arabic system prompt, and offers ,  endpoints. Admin can customize AI system prompt.
-*   **Upload/UI Constraints:** Image ≤5MB, PDF ≤20MB, MP4 ≤200MB. UI messages for various states.
-**Implemented Enhancements:**
-*   Display of uploaded images/videos directly in posts and on HomeFeed.
-*   Localization of category names to Arabic.
-*   Public Knowledge Base page for users.
-*   User profile image (avatar) with gender-based defaults and ability to change.
-*   Display user's full name instead of email in posts and comments.
-*   Admin ability to modify user roles (member, moderator, admin).
-*   Configurable AI System Prompt from Admin Settings.
+The goal is an Arabic (RTL) interactive community application with post creation, commenting, attachments, and a RAG-based AI assistant.
+**Core Features:** User roles (visitor, member, moderator, admin) with approval workflow. Entities: ,  (with name, gender, avatar_url, country, specialty), , ,  (with attachments, visibility, optional title, views, comments, reactions), , , , . Permissions based on role. Pages: Landing, Auth, Home Feed, Post Detail, Create/Edit Post, AI Assistant, Profile, Admin Dashboard, Knowledge Base. Automation for user status and RAG indexing. RAG AI Assistant uses OpenAI GPT-4o, with admin-configurable system prompt. File size limits for uploads.
+**Implemented Enhancements (as of trajectory end):**
+*   Customizable app name (مجتمع عادل الأكاديمي) and color scheme (from ).
+*   Mandatory gender, country, specialty fields in signup/profile.
+*   Admin user creation, user password reset (admin and self-service via profile), and a forgot password message redirecting to admin.
+*   SEO setup (meta tags, robots.txt, sitemap.xml).
+*   AI System Prompt saving/loading fix and usage.
+*   Quick posts (text + media, optional title).
+*   Post sorting (Latest, Most Engaged, Most Viewed).
+*   Post reactions (likes, hearts, etc.).
+*   Improved video upload (transitioning from MongoDB base64 to filesystem storage for performance).
 </product_requirements>
 
 <key_technical_concepts>
-- **Backend Framework:** FastAPI.
-- **Database:** MongoDB (including Atlas Vector Search for RAG).
-- **Frontend Framework:** React.js.
-- **UI Library/Styling:** Shadcn UI components, Tailwind CSS, RTL support.
-- **Authentication:** JWT (JSON Web Tokens).
-- **AI/RAG:** OpenAI GPT-4o for LLM and embeddings, emergentintegrations library.
-- **Deployment:** Kubernetes container environment, Supervisor.
+-   **Backend:** FastAPI for API services.
+-   **Database:** MongoDB for data storage, including Atlas Vector Search for RAG.
+-   **Frontend:** React.js for interactive UI.
+-   **UI/Styling:** Shadcn UI, Tailwind CSS, RTL support.
+-   **Authentication:** JWT (JSON Web Tokens).
+-   **AI/RAG:** OpenAI GPT-4o for LLM and embeddings, emergentintegrations library.
+-   **Deployment:** Kubernetes container environment, Supervisor.
+-   **File Storage:** Transitioning from MongoDB base64 to filesystem for attachments.
 </key_technical_concepts>
 
 <code_architecture>
-
 **Directory Structure:**
+
 
 
 **Key Files and Changes:**
 
-*   **/app/backend/server.py**:
-    *   **Importance:** This is the core FastAPI backend application, handling all API routes, database interactions with MongoDB, and business logic.
+*   ****:
+    *   **Importance:** Core FastAPI backend, handles all API, database, and business logic.
     *   **Changes:**
-        *   Initial setup of , , , , , , , , , , , ,  models and their respective CRUD operations.
-        *   Implemented authentication (login, signup, password hashing, JWT).
-        *   Added RAG logic for the AI assistant, including embedding generation and retrieval.
-        *   Integrated user approval workflows.
-        *   Updated to include user , ,  fields and associated APIs.
-        *   Added Knowledge Base management APIs (create, read, update, delete).
-        *   Implemented API for changing user roles.
-        *   Updated  to store and retrieve  for AI customization.
-        *   Adjusted query for  to include .
-        *   Modified  to return file URL directly.
-        *   Updated  to include author avatar and .
-*   **/app/backend/.env**:
-    *   **Importance:** Stores environment variables like .
-    *   **Changes:** Initially updated with  and later with .
-*   **/app/frontend/src/App.js**:
-    *   **Importance:** Defines the main application structure, routing, and provides global contexts.
-    *   **Changes:** Added routes for new pages like . Fixed a concurrent rendering issue (Chat Message 69).
-*   **/app/frontend/src/pages/Auth.js**:
-    *   **Importance:** Handles user registration and login.
-    *   **Changes:** Modified to include  selection and  input during signup.
-*   **/app/frontend/src/pages/HomeFeed.js**:
-    *   **Importance:** Displays the main feed of posts.
-    *   **Changes:** Updated to display user avatars,  instead of email, Arabic category names, and preview images/videos from attachments directly in the post card. Added a button to navigate to the public Knowledge Base.
-*   **/app/frontend/src/pages/PostDetail.js**:
-    *   **Importance:** Shows a single post's content, attachments, and comments.
-    *   **Changes:** Updated to display the author's avatar, , Arabic category, and render images/videos directly within the post content. Implemented Gregorian date display instead of Hijri.
-*   **/app/frontend/src/pages/CreatePost.js**:
-    *   **Importance:** Allows users to create new posts and upload attachments.
-    *   **Changes:** Enhanced to handle multiple attachment uploads and associate them with a post.
-*   **/app/frontend/src/pages/AIAssistant.js**:
-    *   **Importance:** The user interface for interacting with the RAG AI assistant.
-    *   **Changes:** Enhanced to better utilize the RAG system and potentially show source types (though the explicit code was truncated, the intent was to improve RAG interaction).
-*   **/app/frontend/src/pages/Profile.js**:
-    *   **Importance:** Allows users to manage their profile information.
-    *   **Changes:** Added functionality to upload/change avatar, select gender, and update .
-*   **/app/frontend/src/pages/AdminDashboard.js**:
-    *   **Importance:** Provides administrative controls for user management, settings, moderation, and RAG.
-    *   **Changes:** Implemented tabs for , , , . Added functionality for user approval/rejection/suspension. Enhanced user table to show  and allowed modification of user roles via a dropdown. Added  management interface. Updated  tab to include , , and  fields. Fixed issues with  components.
-*   **/app/frontend/src/pages/KnowledgeBase.js**:
-    *   **Importance:** A new page for general users to browse knowledge base articles.
-    *   **Changes:** Created to display knowledge articles fetched from the backend.
-*   **/app/frontend/src/components/ui/textarea.jsx**:
-    *   **Importance:** Shadcn UI Textarea component.
-    *   **Changes:** No direct code changes, but an import path issue was identified and implicitly resolved by fixing page imports.
-*   **/app/frontend/src/components/ui/select.jsx**:
-    *   **Importance:** Shadcn UI Select component.
-    *   **Changes:** No direct code changes, but usage in  and  was debugged and fixed by providing correct default values.
+        *   Updated  model: , ,  made mandatory.
+        *   Added , ,  models.
+        *   New endpoints for admin user creation, user password change, admin password reset.
+        *    model/endpoints updated to correctly handle  (saving/retrieving).
+        *    model updated:  optional, added , .
+        *    updated to include , , and .
+        *    endpoint updated to support  parameter.
+        *   New endpoint  to increment .
+        *    updated to increment .
+        *   Added  model and endpoints ().
+        *   Refactored  placement.
+        *   Modified  to save files to  (filesystem) and  to serve from there, moving away from MongoDB base64 storage.
+*   ****:
+    *   **Importance:** Tailwind CSS configuration for custom colors.
+    *   **Changes:** Updated with custom color palette from .
+*   ****:
+    *   **Importance:** Main application structure and routes.
+    *   **Changes:** Updated application title and loading screen colors.
+*   ****:
+    *   **Importance:** Global CSS for custom styles.
+    *   **Changes:** Implicitly updated by  changes.
+*   ****:
+    *   **Importance:** User authentication (login/signup).
+    *   **Changes:** Updated signup form to include mandatory , ,  with predefined lists. Added Forgot Password message directing to admin. Updated styling with new color scheme.
+*   ****:
+    *   **Importance:** Displays main feed of posts.
+    *   **Changes:** Updated with new color scheme. Added Quick Post UI (text, file upload, post button, without mandatory title). Integrated Tabs for sorting posts by , , . Added display for video attachments. Incorporated reactions UI (Like, Love, etc.) and logic. Improved error handling for quick posts and added file size/type warnings.
+*   ****:
+    *   **Importance:** Displays single post content.
+    *   **Changes:** Updated with new color scheme. Added logic to register a view when the page loads. Incorporated reactions UI and logic before comments section.
+*   ****:
+    *   **Importance:** User profile management.
+    *   **Changes:** Updated to use same  and  lists as Auth page for consistency. Added a section for users to change their own password. Updated styling.
+*   ****:
+    *   **Importance:** Admin controls.
+    *   **Changes:** Updated with new color scheme. Added functionality to create new users directly from the dashboard. Added Reset Password buttons for individual users in the user table. Fixed state initialization for  and ensured it fetches after saving.
+*   ****:
+    *   **Importance:** Application landing page.
+    *   **Changes:** Updated application name and color scheme.
+*   ****:
+    *   **Importance:** Page for users awaiting admin approval.
+    *   **Changes:** Updated application name and color scheme.
+*   ****:
+    *   **Importance:** Main HTML file.
+    *   **Changes:** Added SEO meta tags (description, keywords, author).
+*   ****:
+    *   **Importance:** Directs search engine crawlers.
+    *   **Changes:** Newly created basic .
+*   ****:
+    *   **Importance:** Lists important URLs for search engines.
+    *   **Changes:** Newly created basic .
+*   ****:
+    *   **Importance:** Documentation for SEO setup.
+    *   **Changes:** Newly created.
+*   ****:
+    *   **Importance:** Documentation for video upload best practices, including compression.
+    *   **Changes:** Newly created.
 </code_architecture>
 
 <pending_tasks>
-There are no explicitly pending tasks from the user's requests at the end of the provided trajectory. All requested features have been implemented and confirmed.
+-   The implementation of filesystem-based video uploads has been started but is not fully verified or completed, specifically the frontend integration and comprehensive testing of the new attachment handling.
+-   The user's request to delete posts (by admin and user for their own posts) has been planned, and the backend endpoint for deletion is about to be implemented.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary request, the AI engineer successfully implemented the user's request to allow administrators to customize the AI assistant's system prompt. This involved updating the  model in the backend to store a  field, modifying the corresponding API endpoints in  to allow reading and updating this setting. On the frontend, the  page was updated to include a new input field within the Settings tab where the  can be entered and saved. The AI engineer then tested this feature by entering a custom prompt, saving it, and verifying that the AI assistant's responses were influenced by the new prompt, as shown in the screenshots (Chat Message 348). This completes the AI customization feature, building on previous RAG enhancements. The application now fully supports configurable AI behavior for administrators.
+Immediately before this summary request, the AI engineer was addressing a critical performance issue reported by the user regarding video uploads. The user observed that videos تعلق بدون نشر (get stuck without publishing) and specifically mentioned a large file size (80.39 MB), questioning why it takes so long. The AI engineer diagnosed the root cause as the previous implementation saving videos as  directly into MongoDB, which is inefficient and slow for large files.
+
+The current work involves implementing a more robust and performant file upload system. The AI engineer's plan is to shift from MongoDB base64 storage to saving files directly on the filesystem (in ) and serving them from there.
+The backend () has been modified to support this new approach:
+- The  endpoint has been updated to write uploaded files to the  directory.
+- The  endpoint has been modified to read and serve files from the filesystem.
+- The necessary import for  from  was ensured.
+The backend changes were completed, and the backend server was restarted.
+The immediate next step in the trajectory was to begin implementing the user's request for post deletion, indicating the file upload issue's backend part was considered done, but the full integration and testing with the frontend for the *new* file storage system are still implicitly ongoing as the issue was about performance.
+
+The user's last explicit request was: امكانية حذف المنشورات من لوحة التحكم المستخدم والادمن (Ability to delete posts from admin dashboard and by user). The AI engineer has just acknowledged this and started planning for it, specifically beginning with the backend .
 </current_work>
 
 <optional_next_step>
-There is no explicit next step or pending task from the user.
+Implement the backend endpoint for deleting posts, incorporating appropriate authorization for users and administrators.
 </optional_next_step>
+
