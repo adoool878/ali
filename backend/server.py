@@ -466,8 +466,53 @@ async def get_me(user: dict = Depends(get_current_user)):
         approval_status=user["approval_status"],
         profile_country=user.get("profile_country"),
         profile_specialty=user.get("profile_specialty"),
+        gender=user.get("gender"),
+        avatar=user.get("avatar"),
         created_at=datetime.fromisoformat(user["created_at"])
     )
+
+@api_router.post("/auth/upload-avatar")
+async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    # Validate file type
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="يجب أن يكون الملف صورة")
+    
+    # Validate file size (max 2MB)
+    content = await file.read()
+    if len(content) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="حجم الصورة يجب أن يكون أقل من 2MB")
+    
+    # Convert to base64
+    avatar_b64 = base64.b64encode(content).decode("utf-8")
+    avatar_data = f"data:{file.content_type};base64,{avatar_b64}"
+    
+    # Update user
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"avatar": avatar_data}}
+    )
+    
+    return {"message": "تم تحديث الصورة الشخصية", "avatar": avatar_data}
+
+@api_router.patch("/auth/profile")
+async def update_profile(
+    profile_country: Optional[str] = None,
+    profile_specialty: Optional[str] = None,
+    gender: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    update_data = {}
+    if profile_country is not None:
+        update_data["profile_country"] = profile_country
+    if profile_specialty is not None:
+        update_data["profile_specialty"] = profile_specialty
+    if gender is not None:
+        update_data["gender"] = gender
+    
+    if update_data:
+        await db.users.update_one({"id": user["id"]}, {"$set": update_data})
+    
+    return {"message": "تم تحديث الملف الشخصي"}
 
 @api_router.get("/settings")
 async def get_settings(user: dict = Depends(require_admin)):
