@@ -88,6 +88,16 @@ const HomeFeed = () => {
               </Button>
             )}
             <Button
+              onClick={() => navigate('/knowledge')}
+              data-testid="knowledge-base-btn"
+              variant="outline"
+              size="sm"
+              className="gap-2"
+            >
+              <BookOpen className="w-4 h-4" />
+              قاعدة المعرفة
+            </Button>
+            <Button
               onClick={() => navigate('/ai')}
               data-testid="ai-assistant-btn"
               variant="outline"
