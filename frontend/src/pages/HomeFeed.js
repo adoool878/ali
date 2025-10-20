@@ -475,8 +475,14 @@ const HomeFeed = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <p className="font-semibold text-gray-800">{post.author_name || post.author_email}</p>
+                            {post.post_type && post.post_type !== 'post' && (
+                              <Badge variant="outline" className="text-xs gap-1">
+                                {post.post_type === 'question' && <><HelpCircle className="w-3 h-3" /> استفسار</>}
+                                {post.post_type === 'discussion' && <><MessageSquare className="w-3 h-3" /> مناقشة</>}
+                              </Badge>
+                            )}
                             {post.category_id && (
                               <Badge variant="secondary" className="text-xs">
                                 {CATEGORY_LABELS[post.category_id] || post.category_id}
