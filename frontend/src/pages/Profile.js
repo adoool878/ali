@@ -73,6 +73,11 @@ const Profile = () => {
   });
   const [avatarPreview, setAvatarPreview] = useState(user?.avatar || null);
   const [uploading, setUploading] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
 
   const handleUpdate = async (e) => {
     e.preventDefault();
