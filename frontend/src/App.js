@@ -72,8 +72,12 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-sky-50">
-        <div className="text-2xl font-semibold text-gray-700">جاري التحميل...</div>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-yellow-50">
+        <div className="text-center">
+          <div className="spinner mx-auto mb-4"></div>
+          <div className="text-2xl font-semibold text-[#6b8afc]">مجتمع عادل أكاديمي</div>
+          <div className="text-gray-600 mt-2">جاري التحميل...</div>
+        </div>
       </div>
     );
   }
