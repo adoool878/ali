@@ -553,10 +553,10 @@ async def get_user_by_id(user_id: str):
     return user
 
 @api_router.get("/users")
-async def list_users(status: Optional[str] = None, user: dict = Depends(require_admin)):
+async def list_users(approval_status: Optional[str] = None, user: dict = Depends(require_admin)):
     query = {}
-    if status:
-        query["approval_status"] = status
+    if approval_status:
+        query["approval_status"] = approval_status
     users = await db.users.find(query, {"_id": 0, "password_hash": 0}).to_list(1000)
     return users
 
