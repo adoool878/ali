@@ -349,35 +349,35 @@ const HomeFeed = () => {
           </div>
 
           {/* Main Content */}
-          <div className="md:col-span-9 space-y-4">
+          <div className="lg:col-span-9 order-1 lg:order-2 space-y-3 sm:space-y-4">
             {/* Search and Sort */}
             <Card className="shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex flex-col md:flex-row gap-4">
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                   {/* Search */}
                   <div className="flex-1 relative">
-                    <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                     <Input
                       placeholder="ابحث في المنشورات..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pr-10"
+                      className="pr-9 sm:pr-10 text-sm"
                     />
                   </div>
 
                   {/* Sort Tabs */}
-                  <Tabs value={sortBy} onValueChange={setSortBy} className="w-full md:w-auto">
-                    <TabsList className="grid grid-cols-3 w-full md:w-auto">
-                      <TabsTrigger value="newest" className="gap-2">
-                        <Sparkles className="w-4 h-4" />
-                        الأحدث
+                  <Tabs value={sortBy} onValueChange={setSortBy} className="w-full sm:w-auto">
+                    <TabsList className="grid grid-cols-3 w-full sm:w-auto h-9">
+                      <TabsTrigger value="newest" className="gap-1 text-xs sm:text-sm px-2 sm:px-3">
+                        <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden sm:inline">الأحدث</span>
                       </TabsTrigger>
-                      <TabsTrigger value="most_engaged" className="gap-2">
-                        <TrendingUp className="w-4 h-4" />
-                        الأكثر تفاعلاً
+                      <TabsTrigger value="most_engaged" className="gap-1 text-xs sm:text-sm px-2 sm:px-3">
+                        <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden sm:inline">الأكثر تفاعلاً</span>
                       </TabsTrigger>
-                      <TabsTrigger value="most_viewed" className="gap-2">
-                        <Eye className="w-4 h-4" />
+                      <TabsTrigger value="most_viewed" className="gap-1 text-xs sm:text-sm px-2 sm:px-3">
+                        <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
                         الأكثر مشاهدة
                       </TabsTrigger>
                     </TabsList>
