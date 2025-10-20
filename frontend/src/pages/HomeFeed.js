@@ -264,7 +264,7 @@ const HomeFeed = () => {
                         {post.tags.map((tag, idx) => (
                           <span
                             key={idx}
-                            className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full"
+                            className="text-xs bg-[#6b8afc]/10 text-[#6b8afc] px-3 py-1 rounded-full font-medium"
                           >
                             #{tag}
                           </span>
