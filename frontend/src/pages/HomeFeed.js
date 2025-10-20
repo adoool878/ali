@@ -293,6 +293,38 @@ const HomeFeed = () => {
 
           {/* Posts Feed */}
           <div className="md:col-span-3 space-y-4">
+            {/* Sort Tabs */}
+            <Card className="shadow-lg">
+              <CardContent className="p-4">
+                <div className="flex gap-2 flex-wrap">
+                  <Button
+                    onClick={() => setSortBy('newest')}
+                    variant={sortBy === 'newest' ? 'default' : 'outline'}
+                    className={sortBy === 'newest' ? 'bg-[#6b8afc] hover:bg-[#5a7aec]' : ''}
+                    size="sm"
+                  >
+                    🆕 الأحدث
+                  </Button>
+                  <Button
+                    onClick={() => setSortBy('most_engaged')}
+                    variant={sortBy === 'most_engaged' ? 'default' : 'outline'}
+                    className={sortBy === 'most_engaged' ? 'bg-[#6b8afc] hover:bg-[#5a7aec]' : ''}
+                    size="sm"
+                  >
+                    💬 الأكثر تفاعلاً
+                  </Button>
+                  <Button
+                    onClick={() => setSortBy('most_viewed')}
+                    variant={sortBy === 'most_viewed' ? 'default' : 'outline'}
+                    className={sortBy === 'most_viewed' ? 'bg-[#6b8afc] hover:bg-[#5a7aec]' : ''}
+                    size="sm"
+                  >
+                    👁️ الأكثر مشاهدة
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             {loading ? (
               <div className="flex justify-center py-12">
                 <div className="spinner"></div>
