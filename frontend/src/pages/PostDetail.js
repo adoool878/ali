@@ -139,11 +139,21 @@ const PostDetail = () => {
         {/* Post Card */}
         <Card className="shadow-xl mb-8">
           <CardHeader>
-            <CardTitle className="text-3xl">{post.title}</CardTitle>
-            <CardDescription className="text-base">
-              بواسطة {post.author_email || 'مستخدم'} •{' '}
-              {new Date(post.created_at).toLocaleDateString('ar-SA')}
-            </CardDescription>
+            <div className="flex items-center gap-3 mb-4">
+              <Avatar className="w-12 h-12">
+                <AvatarImage src={getAuthorAvatar(postAuthor)} alt={post.author_email || 'مستخدم'} />
+                <AvatarFallback>
+                  <UserIcon className="w-6 h-6" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <CardTitle className="text-3xl">{post.title}</CardTitle>
+                <CardDescription className="text-base">
+                  بواسطة {post.author_email || 'مستخدم'} •{' '}
+                  {new Date(post.created_at).toLocaleDateString('ar-SA')}
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="prose prose-lg max-w-none" dir="rtl">
