@@ -88,10 +88,10 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Loading Spinner */
+/* Loading Spinner - Adel Academy Colors */
 .spinner {
   border: 3px solid #f3f3f3;
-  border-top: 3px solid #10b981;
+  border-top: 3px solid #6b8afc;
   border-radius: 50%;
   width: 40px;
   height: 40px;
