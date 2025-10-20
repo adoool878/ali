@@ -216,11 +216,21 @@ const HomeFeed = () => {
                   data-testid={`post-card-${post.id}`}
                 >
                   <CardHeader>
-                    <CardTitle className="text-xl">{post.title}</CardTitle>
-                    <CardDescription>
-                      بواسطة {post.author_email || 'مستخدم'} •{' '}
-                      {new Date(post.created_at).toLocaleDateString('ar-SA')}
-                    </CardDescription>
+                    <div className="flex items-center gap-3 mb-3">
+                      <Avatar className="w-10 h-10">
+                        <AvatarImage src={getAuthorAvatar(post)} alt={post.author_email || 'مستخدم'} />
+                        <AvatarFallback>
+                          <User className="w-5 h-5" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <CardTitle className="text-xl">{post.title}</CardTitle>
+                        <CardDescription>
+                          بواسطة {post.author_email || 'مستخدم'} •{' '}
+                          {new Date(post.created_at).toLocaleDateString('ar-SA')}
+                        </CardDescription>
+                      </div>
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <div className="prose prose-sm max-w-none line-clamp-3">
