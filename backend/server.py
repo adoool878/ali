@@ -613,6 +613,27 @@ async def unsuspend_user(user_id: str, admin: dict = Depends(require_admin)):
     })
     return {"message": "تم إلغاء تعليق المستخدم"}
 
+@api_router.post("/users/{user_id}/change-role")
+async def change_user_role(user_id: str, role: str, admin: dict = Depends(require_admin)):
+    if role not in ["member", "moderator", "admin"]:
+        raise HTTPException(status_code=400, detail="دور غير صالح")
+    
+    # Prevent admin from changing their own role
+    if user_id == admin["id"]:
+        raise HTTPException(status_code=400, detail="لا يمكنك تغيير دورك الخاص")
+    
+    await db.users.update_one({"id": user_id}, {"$set": {"role": role}})
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "actor_id": admin["id"],
+        "action": "change_user_role",
+        "target_type": "user",
+        "target_id": user_id,
+        "meta": {"new_role": role},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    return {"message": "تم تحديث الدور"}
+
 @api_router.get("/categories")
 async def get_categories():
     categories = await db.categories.find({}, {"_id": 0}).to_list(100)
