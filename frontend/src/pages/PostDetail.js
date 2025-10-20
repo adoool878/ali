@@ -166,30 +166,71 @@ const PostDetail = () => {
                 <h3 className="text-lg font-semibold mb-4">المرفقات</h3>
                 <div className="grid md:grid-cols-2 gap-4">
                   {attachments.map((attachment) => (
-                    <div
-                      key={attachment.id}
-                      className="border rounded-lg p-4 flex items-center justify-between"
-                      data-testid={`attachment-${attachment.id}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        {attachment.kind === 'image' && <ImageIcon className="w-5 h-5 text-blue-500" />}
-                        {attachment.kind === 'pdf' && <FileText className="w-5 h-5 text-red-500" />}
-                        {attachment.kind === 'video' && <Video className="w-5 h-5 text-purple-500" />}
-                        <div>
-                          <p className="text-sm font-medium">{attachment.title || 'ملف'}</p>
-                          <p className="text-xs text-gray-500">
-                            {attachment.file_size ? `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB` : ''}
-                          </p>
+                    <div key={attachment.id} data-testid={`attachment-${attachment.id}`}>
+                      {/* Image Attachment */}
+                      {attachment.kind === 'image' && (
+                        <div className="rounded-lg overflow-hidden border border-gray-200">
+                          <img
+                            src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
+                            alt={attachment.title || 'صورة'}
+                            className="w-full h-auto object-cover cursor-pointer hover:opacity-90 transition"
+                            onClick={() => window.open(`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`, '_blank')}
+                          />
+                          <div className="p-3 bg-gray-50">
+                            <p className="text-sm font-medium">{attachment.title || 'صورة'}</p>
+                            <p className="text-xs text-gray-500">
+                              {attachment.file_size ? `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB` : ''}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => window.open(`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`, '_blank')}
-                        data-testid={`download-${attachment.id}`}
-                      >
-                        <Download className="w-4 h-4" />
-                      </Button>
+                      )}
+
+                      {/* Video Attachment */}
+                      {attachment.kind === 'video' && (
+                        <div className="rounded-lg overflow-hidden border border-gray-200">
+                          <video
+                            controls
+                            className="w-full h-auto"
+                            preload="metadata"
+                          >
+                            <source
+                              src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
+                              type={attachment.mime_type || 'video/mp4'}
+                            />
+                            متصفحك لا يدعم عرض الفيديو
+                          </video>
+                          <div className="p-3 bg-gray-50">
+                            <p className="text-sm font-medium">{attachment.title || 'فيديو'}</p>
+                            <p className="text-xs text-gray-500">
+                              {attachment.file_size ? `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB` : ''}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* PDF Attachment */}
+                      {attachment.kind === 'pdf' && (
+                        <div className="border rounded-lg p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                          <div className="flex items-center gap-3">
+                            <FileText className="w-8 h-8 text-red-500" />
+                            <div>
+                              <p className="text-sm font-medium">{attachment.title || 'ملف PDF'}</p>
+                              <p className="text-xs text-gray-500">
+                                {attachment.file_size ? `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB` : ''}
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.open(`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`, '_blank')}
+                            data-testid={`download-${attachment.id}`}
+                          >
+                            <Download className="w-4 h-4 ml-2" />
+                            تحميل
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
