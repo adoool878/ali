@@ -908,7 +908,11 @@ async def ai_ask(data: AIAskRequest, user: dict = Depends(require_approved)):
             {"$set": {"last_activity_at": datetime.now(timezone.utc).isoformat()}}
         )
         
-        citations = [{"post_id": c["source_id"], "text": c["text"][:100]} for c in chunks]
+        citations = [{
+            "source_type": c["source_type"],
+            "post_id": c["source_id"], 
+            "text": c["text"][:100]
+        } for c in all_chunks]
         
         return AIAskResponse(
             conversation_id=conversation_id,
