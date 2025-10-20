@@ -47,7 +47,7 @@ const AdminDashboard = () => {
   const [settings, setSettings] = useState({
     auto_approve_new_users: false,
     onboarding_message: '',
-    ai_system_prompt: '',
+    ai_system_prompt: null,
   });
   const [searchEmail, setSearchEmail] = useState('');
   const [loading, setLoading] = useState(false);
