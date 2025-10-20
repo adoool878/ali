@@ -79,6 +79,8 @@ class UserResponse(BaseModel):
     approval_status: str
     profile_country: Optional[str]
     profile_specialty: Optional[str]
+    gender: Optional[str]
+    avatar: Optional[str]
     created_at: datetime
 
 class TokenResponse(BaseModel):
