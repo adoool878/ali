@@ -159,6 +159,17 @@ const Profile = () => {
 
             <form onSubmit={handleUpdate} className="space-y-4 pt-4 border-t">
               <div className="space-y-2">
+                <Label htmlFor="name">الاسم الكامل</Label>
+                <Input
+                  id="name"
+                  data-testid="name-input"
+                  value={profile.name}
+                  onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                  placeholder="أحمد محمد"
+                />
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="gender">الجنس</Label>
                 <Select
                   value={profile.gender || "none"}
