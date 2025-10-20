@@ -532,6 +532,13 @@ async def update_settings(auto_approve: Optional[bool] = None, onboarding_messag
     await db.app_settings.update_one({"id": 1}, {"$set": update_data}, upsert=True)
     return {"message": "تم تحديث الإعدادات"}
 
+@api_router.get("/users/{user_id}")
+async def get_user_by_id(user_id: str):
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    return user
+
 @api_router.get("/users")
 async def list_users(status: Optional[str] = None, user: dict = Depends(require_admin)):
     query = {}
