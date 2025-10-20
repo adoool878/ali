@@ -1,0 +1,115 @@
+<analysis>
+The AI engineer successfully built an Arabic (RTL) interactive community application from scratch, iteratively addressing user requirements. The initial phase involved setting up the FastAPI backend with MongoDB, defining key entities (User, Post, AIConversation), and establishing basic API endpoints. Concurrently, the React frontend was developed with crucial pages like Auth, HomeFeed, AdminDashboard, and AIAssistant, focusing on RTL UI/UX.
+
+Throughout the trajectory, the engineer demonstrated strong problem-solving, fixing UI component issues (e.g., , ) and addressing rendering problems. Feature enhancements were continuous, including:
+1. Displaying attachments (images/videos) directly in posts.
+2. Localizing category names to Arabic.
+3. Implementing a public and admin-managed Knowledge Base for RAG.
+4. Adding user avatars and gender selection.
+5. Displaying full user names instead of emails.
+6. Enabling user role management (member, moderator, admin) from the admin panel.
+7. Allowing administrators to customize the AI assistant's system prompt.
+
+Each new feature involved modifications to both backend models/APIs and frontend components/pages, followed by testing using screenshots to confirm visual and functional correctness. The engineer consistently followed the problem statement and user feedback to refine the application.
+</analysis>
+
+<product_requirements>
+The primary objective was to build an Arabic (RTL) interactive community application featuring post creation, commenting, attachments, and a RAG-based AI assistant. The application must not require a paid subscription.
+**Core Features:**
+*   **User Management:** Roles (, , , ) and  (, , , ). New users default to  and require admin approval, unless  (global setting) is true.
+*   **Entities:** ,  (with email, password, role, approval_status, profile_country, profile_specialty, name, gender, avatar_url),  (preset: ecommerce, e_marketing, ai, affiliate, learning, useful_links), ,  (with author, title, body, category, attachments, visibility), ,  (image, pdf, video, link), , , , , ,  (for RAG).
+*   **Permissions:** Granular access based on role/status (e.g.,  users can only see a pending screen,  members have full access,  users are read-only).
+*   **Pages:** Landing, Auth (signup/login), Pending Approval, Home Feed (filtered by category/tags), Post Detail (Markdown, attachments, comments), Create/Edit Post (RTL editor, attachments), AI Assistant (chat, citations, feedback), Profile (edit country/specialty/name/gender/avatar), Admin (User Approvals, Settings, Moderation, RAG re-index, Knowledge Base Management).
+*   **Automation:** On Signup (set status, notify, audit), On Admin Approve/Reject/Suspend (update status, notify, audit), On New/Updated Post/Attachment (extract text, chunk, embed for RAG), On AI Feedback (store rating).
+*   **RAG AI Assistant:** Sources from published posts/attachments, retrieves relevant chunks, uses Arabic system prompt, and offers ,  endpoints. Admin can customize AI system prompt.
+*   **Upload/UI Constraints:** Image ≤5MB, PDF ≤20MB, MP4 ≤200MB. UI messages for various states.
+**Implemented Enhancements:**
+*   Display of uploaded images/videos directly in posts and on HomeFeed.
+*   Localization of category names to Arabic.
+*   Public Knowledge Base page for users.
+*   User profile image (avatar) with gender-based defaults and ability to change.
+*   Display user's full name instead of email in posts and comments.
+*   Admin ability to modify user roles (member, moderator, admin).
+*   Configurable AI System Prompt from Admin Settings.
+</product_requirements>
+
+<key_technical_concepts>
+- **Backend Framework:** FastAPI.
+- **Database:** MongoDB (including Atlas Vector Search for RAG).
+- **Frontend Framework:** React.js.
+- **UI Library/Styling:** Shadcn UI components, Tailwind CSS, RTL support.
+- **Authentication:** JWT (JSON Web Tokens).
+- **AI/RAG:** OpenAI GPT-4o for LLM and embeddings, emergentintegrations library.
+- **Deployment:** Kubernetes container environment, Supervisor.
+</key_technical_concepts>
+
+<code_architecture>
+
+**Directory Structure:**
+
+
+**Key Files and Changes:**
+
+*   **/app/backend/server.py**:
+    *   **Importance:** This is the core FastAPI backend application, handling all API routes, database interactions with MongoDB, and business logic.
+    *   **Changes:**
+        *   Initial setup of , , , , , , , , , , , ,  models and their respective CRUD operations.
+        *   Implemented authentication (login, signup, password hashing, JWT).
+        *   Added RAG logic for the AI assistant, including embedding generation and retrieval.
+        *   Integrated user approval workflows.
+        *   Updated to include user , ,  fields and associated APIs.
+        *   Added Knowledge Base management APIs (create, read, update, delete).
+        *   Implemented API for changing user roles.
+        *   Updated  to store and retrieve  for AI customization.
+        *   Adjusted query for  to include .
+        *   Modified  to return file URL directly.
+        *   Updated  to include author avatar and .
+*   **/app/backend/.env**:
+    *   **Importance:** Stores environment variables like .
+    *   **Changes:** Initially updated with  and later with .
+*   **/app/frontend/src/App.js**:
+    *   **Importance:** Defines the main application structure, routing, and provides global contexts.
+    *   **Changes:** Added routes for new pages like . Fixed a concurrent rendering issue (Chat Message 69).
+*   **/app/frontend/src/pages/Auth.js**:
+    *   **Importance:** Handles user registration and login.
+    *   **Changes:** Modified to include  selection and  input during signup.
+*   **/app/frontend/src/pages/HomeFeed.js**:
+    *   **Importance:** Displays the main feed of posts.
+    *   **Changes:** Updated to display user avatars,  instead of email, Arabic category names, and preview images/videos from attachments directly in the post card. Added a button to navigate to the public Knowledge Base.
+*   **/app/frontend/src/pages/PostDetail.js**:
+    *   **Importance:** Shows a single post's content, attachments, and comments.
+    *   **Changes:** Updated to display the author's avatar, , Arabic category, and render images/videos directly within the post content. Implemented Gregorian date display instead of Hijri.
+*   **/app/frontend/src/pages/CreatePost.js**:
+    *   **Importance:** Allows users to create new posts and upload attachments.
+    *   **Changes:** Enhanced to handle multiple attachment uploads and associate them with a post.
+*   **/app/frontend/src/pages/AIAssistant.js**:
+    *   **Importance:** The user interface for interacting with the RAG AI assistant.
+    *   **Changes:** Enhanced to better utilize the RAG system and potentially show source types (though the explicit code was truncated, the intent was to improve RAG interaction).
+*   **/app/frontend/src/pages/Profile.js**:
+    *   **Importance:** Allows users to manage their profile information.
+    *   **Changes:** Added functionality to upload/change avatar, select gender, and update .
+*   **/app/frontend/src/pages/AdminDashboard.js**:
+    *   **Importance:** Provides administrative controls for user management, settings, moderation, and RAG.
+    *   **Changes:** Implemented tabs for , , , . Added functionality for user approval/rejection/suspension. Enhanced user table to show  and allowed modification of user roles via a dropdown. Added  management interface. Updated  tab to include , , and  fields. Fixed issues with  components.
+*   **/app/frontend/src/pages/KnowledgeBase.js**:
+    *   **Importance:** A new page for general users to browse knowledge base articles.
+    *   **Changes:** Created to display knowledge articles fetched from the backend.
+*   **/app/frontend/src/components/ui/textarea.jsx**:
+    *   **Importance:** Shadcn UI Textarea component.
+    *   **Changes:** No direct code changes, but an import path issue was identified and implicitly resolved by fixing page imports.
+*   **/app/frontend/src/components/ui/select.jsx**:
+    *   **Importance:** Shadcn UI Select component.
+    *   **Changes:** No direct code changes, but usage in  and  was debugged and fixed by providing correct default values.
+</code_architecture>
+
+<pending_tasks>
+There are no explicitly pending tasks from the user's requests at the end of the provided trajectory. All requested features have been implemented and confirmed.
+</pending_tasks>
+
+<current_work>
+Immediately before this summary request, the AI engineer successfully implemented the user's request to allow administrators to customize the AI assistant's system prompt. This involved updating the  model in the backend to store a  field, modifying the corresponding API endpoints in  to allow reading and updating this setting. On the frontend, the  page was updated to include a new input field within the Settings tab where the  can be entered and saved. The AI engineer then tested this feature by entering a custom prompt, saving it, and verifying that the AI assistant's responses were influenced by the new prompt, as shown in the screenshots (Chat Message 348). This completes the AI customization feature, building on previous RAG enhancements. The application now fully supports configurable AI behavior for administrators.
+</current_work>
+
+<optional_next_step>
+There is no explicit next step or pending task from the user.
+</optional_next_step>
