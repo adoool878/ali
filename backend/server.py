@@ -272,7 +272,7 @@ class ModerationFlag(BaseModel):
     target_type: Literal["post", "comment"]
     target_id: str
     reason: str
-    status: Literal["open", "reviewed", "actioned"] = "open"
+    flag_status: Literal["open", "reviewed", "actioned"] = "open"
     created_by: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     resolved_at: Optional[datetime] = None
