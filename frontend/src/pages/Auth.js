@@ -19,6 +19,7 @@ const Auth = () => {
     password: '',
     profile_country: '',
     profile_specialty: '',
+    gender: '',
   });
 
   const [loginData, setLoginData] = useState({
