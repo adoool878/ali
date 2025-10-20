@@ -352,7 +352,7 @@ const HomeFeed = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1">
-                        <CardTitle className="text-xl">{post.title}</CardTitle>
+                        {post.title && <CardTitle className="text-xl">{post.title}</CardTitle>}
                         <CardDescription>
                           بواسطة {getAuthorName(post)} •{' '}
                           {new Date(post.created_at).toLocaleDateString('ar-EG', {
@@ -360,6 +360,13 @@ const HomeFeed = () => {
                             month: 'long',
                             day: 'numeric'
                           })}
+                          {/* عدد المشاهدات والتعليقات */}
+                          {(post.views_count > 0 || post.comments_count > 0) && (
+                            <span className="mr-2">
+                              {post.views_count > 0 && `• 👁️ ${post.views_count}`}
+                              {post.comments_count > 0 && ` • 💬 ${post.comments_count}`}
+                            </span>
+                          )}
                         </CardDescription>
                       </div>
                     </div>
