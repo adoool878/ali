@@ -842,7 +842,115 @@ async def reindex_rag(admin: dict = Depends(require_admin)):
     for post in posts:
         await index_post_to_rag(post["id"])
     
-    return {"message": f"تمت إعادة فهرسة {len(posts)} منشور"}
+    # Index knowledge base articles
+    kb_articles = await db.knowledge_base.find({"is_active": True}, {"_id": 0}).to_list(10000)
+    for kb in kb_articles:
+        await index_knowledge_base_to_rag(kb["id"])
+    
+    return {"message": f"تمت إعادة فهرسة {len(posts)} منشور و {len(kb_articles)} مقال معرفة"}
+
+# Knowledge Base Routes
+@api_router.get("/knowledge-base", response_model=List[KnowledgeBaseResponse])
+async def get_knowledge_base(admin: dict = Depends(require_admin)):
+    articles = await db.knowledge_base.find({}, {"_id": 0}).sort("priority", -1).to_list(1000)
+    
+    for article in articles:
+        article["created_at"] = datetime.fromisoformat(article["created_at"])
+        article["updated_at"] = datetime.fromisoformat(article["updated_at"])
+    
+    return articles
+
+@api_router.get("/knowledge-base/{kb_id}", response_model=KnowledgeBaseResponse)
+async def get_knowledge_base_article(kb_id: str, admin: dict = Depends(require_admin)):
+    article = await db.knowledge_base.find_one({"id": kb_id}, {"_id": 0})
+    if not article:
+        raise HTTPException(status_code=404, detail="المقال غير موجود")
+    
+    article["created_at"] = datetime.fromisoformat(article["created_at"])
+    article["updated_at"] = datetime.fromisoformat(article["updated_at"])
+    
+    return article
+
+@api_router.post("/knowledge-base", response_model=KnowledgeBaseResponse)
+async def create_knowledge_base(data: KnowledgeBaseCreate, admin: dict = Depends(require_admin)):
+    kb = KnowledgeBase(
+        id=str(uuid.uuid4()),
+        title=data.title,
+        content=data.content,
+        category_id=data.category_id,
+        tags=data.tags,
+        priority=data.priority
+    )
+    
+    kb_dict = kb.model_dump()
+    kb_dict["created_at"] = kb_dict["created_at"].isoformat()
+    kb_dict["updated_at"] = kb_dict["updated_at"].isoformat()
+    
+    await db.knowledge_base.insert_one(kb_dict)
+    
+    # Index to RAG
+    asyncio.create_task(index_knowledge_base_to_rag(kb.id))
+    
+    return KnowledgeBaseResponse(
+        id=kb.id,
+        title=kb.title,
+        content=kb.content,
+        category_id=kb.category_id,
+        tags=kb.tags,
+        is_active=kb.is_active,
+        priority=kb.priority,
+        created_at=kb.created_at,
+        updated_at=kb.updated_at
+    )
+
+@api_router.put("/knowledge-base/{kb_id}", response_model=KnowledgeBaseResponse)
+async def update_knowledge_base(kb_id: str, data: KnowledgeBaseCreate, admin: dict = Depends(require_admin)):
+    existing = await db.knowledge_base.find_one({"id": kb_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="المقال غير موجود")
+    
+    update_data = {
+        "title": data.title,
+        "content": data.content,
+        "category_id": data.category_id,
+        "tags": data.tags,
+        "priority": data.priority,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.knowledge_base.update_one({"id": kb_id}, {"$set": update_data})
+    
+    # Re-index to RAG
+    asyncio.create_task(index_knowledge_base_to_rag(kb_id))
+    
+    updated = await db.knowledge_base.find_one({"id": kb_id}, {"_id": 0})
+    updated["created_at"] = datetime.fromisoformat(updated["created_at"])
+    updated["updated_at"] = datetime.fromisoformat(updated["updated_at"])
+    
+    return updated
+
+@api_router.delete("/knowledge-base/{kb_id}")
+async def delete_knowledge_base(kb_id: str, admin: dict = Depends(require_admin)):
+    await db.knowledge_base.delete_one({"id": kb_id})
+    await db.document_chunks.delete_many({"source_type": "knowledge_base", "source_id": kb_id})
+    
+    return {"message": "تم حذف المقال"}
+
+@api_router.post("/knowledge-base/{kb_id}/toggle")
+async def toggle_knowledge_base(kb_id: str, admin: dict = Depends(require_admin)):
+    article = await db.knowledge_base.find_one({"id": kb_id}, {"_id": 0})
+    if not article:
+        raise HTTPException(status_code=404, detail="المقال غير موجود")
+    
+    new_status = not article.get("is_active", True)
+    await db.knowledge_base.update_one({"id": kb_id}, {"$set": {"is_active": new_status}})
+    
+    if new_status:
+        await index_knowledge_base_to_rag(kb_id)
+    else:
+        await db.document_chunks.delete_many({"source_type": "knowledge_base", "source_id": kb_id})
+    
+    return {"message": "تم تحديث الحالة", "is_active": new_status}
 
 app.include_router(api_router)
 
