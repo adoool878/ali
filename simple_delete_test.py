@@ -28,7 +28,9 @@ def test_api_call(method, endpoint, headers=None, json_data=None):
     """مساعد لاستدعاء API"""
     try:
         url = f"{API_URL}{endpoint}"
-        response = requests.request(method, url, headers=headers, json=json_data, timeout=30)
+        print(f"🔗 {method} {url}")
+        response = requests.request(method, url, headers=headers, json=json_data, timeout=10)
+        print(f"📡 Status: {response.status_code}")
         return response
     except Exception as e:
         print(f"❌ خطأ في الاتصال: {str(e)}")
