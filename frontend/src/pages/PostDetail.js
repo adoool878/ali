@@ -20,6 +20,8 @@ const PostDetail = () => {
   const [attachments, setAttachments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
+  const [reactions, setReactions] = useState({ like: 0, love: 0, fire: 0, idea: 0, clap: 0 });
+  const [userReaction, setUserReaction] = useState(null);
 
   useEffect(() => {
     fetchPost();
