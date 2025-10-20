@@ -25,7 +25,18 @@ const PostDetail = () => {
     fetchPost();
     fetchComments();
     fetchAttachments();
+    
+    // تسجيل المشاهدة
+    registerView();
   }, [id]);
+
+  const registerView = async () => {
+    try {
+      await axiosInstance.post(`/posts/${id}/view`);
+    } catch (error) {
+      // Silent fail - not critical
+    }
+  };
 
   const fetchPost = async () => {
     try {
