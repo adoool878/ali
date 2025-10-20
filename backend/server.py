@@ -835,6 +835,7 @@ async def get_posts(
     category: Optional[str] = None, 
     tag: Optional[str] = None, 
     visibility: Optional[str] = None,
+    post_type: Optional[str] = None,  # post, question, discussion
     sort_by: Optional[str] = "newest"  # newest, most_viewed, most_engaged
 ):
     query = {"is_published": True}
@@ -844,6 +845,8 @@ async def get_posts(
         query["tags"] = tag
     if visibility:
         query["visibility"] = visibility
+    if post_type:
+        query["post_type"] = post_type
     
     # تحديد نوع الترتيب
     if sort_by == "most_viewed":
