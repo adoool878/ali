@@ -318,6 +318,7 @@ const AdminDashboard = () => {
                     <thead className="bg-gray-50">
                       <tr>
                         <th className="px-4 py-3 text-right text-sm font-semibold">البريد</th>
+                        <th className="px-4 py-3 text-right text-sm font-semibold">الاسم</th>
                         <th className="px-4 py-3 text-right text-sm font-semibold">الدور</th>
                         <th className="px-4 py-3 text-right text-sm font-semibold">الحالة</th>
                         <th className="px-4 py-3 text-right text-sm font-semibold">الإجراءات</th>
@@ -327,7 +328,23 @@ const AdminDashboard = () => {
                       {filteredUsers.map((u) => (
                         <tr key={u.id} className="border-t" data-testid={`user-row-${u.id}`}>
                           <td className="px-4 py-3 text-sm">{u.email}</td>
-                          <td className="px-4 py-3 text-sm">{u.role}</td>
+                          <td className="px-4 py-3 text-sm">{u.name || '-'}</td>
+                          <td className="px-4 py-3 text-sm">
+                            <Select
+                              value={u.role}
+                              onValueChange={(value) => handleChangeRole(u.id, value)}
+                              disabled={u.id === user.id}
+                            >
+                              <SelectTrigger className="w-32" data-testid={`role-select-${u.id}`}>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="member">عضو</SelectItem>
+                                <SelectItem value="moderator">مشرف</SelectItem>
+                                <SelectItem value="admin">أدمن</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </td>
                           <td className="px-4 py-3 text-sm">
                             <span
                               className={`px-2 py-1 rounded-full text-xs ${
