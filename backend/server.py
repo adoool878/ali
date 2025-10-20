@@ -47,6 +47,7 @@ class AppSettings(BaseModel):
 
 class UserBase(BaseModel):
     email: EmailStr
+    name: Optional[str] = None
     role: Literal["member", "moderator", "admin"] = "member"
     approval_status: Literal["pending", "approved", "rejected", "suspended"] = "pending"
     profile_country: Optional[str] = None
