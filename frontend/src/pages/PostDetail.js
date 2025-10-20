@@ -119,6 +119,43 @@ const PostDetail = () => {
             <div className="prose prose-lg max-w-none" dir="rtl">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.body_markdown}</ReactMarkdown>
             </div>
+
+            {/* Attachments Section */}
+            {attachments.length > 0 && (
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <h3 className="text-lg font-semibold mb-4">المرفقات</h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {attachments.map((attachment) => (
+                    <div
+                      key={attachment.id}
+                      className="border rounded-lg p-4 flex items-center justify-between"
+                      data-testid={`attachment-${attachment.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        {attachment.kind === 'image' && <ImageIcon className="w-5 h-5 text-blue-500" />}
+                        {attachment.kind === 'pdf' && <FileText className="w-5 h-5 text-red-500" />}
+                        {attachment.kind === 'video' && <Video className="w-5 h-5 text-purple-500" />}
+                        <div>
+                          <p className="text-sm font-medium">{attachment.title || 'ملف'}</p>
+                          <p className="text-xs text-gray-500">
+                            {attachment.file_size ? `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB` : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => window.open(`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`, '_blank')}
+                        data-testid={`download-${attachment.id}`}
+                      >
+                        <Download className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {post.tags.length > 0 && (
               <div className="flex gap-2 mt-6 flex-wrap">
                 {post.tags.map((tag, idx) => (
