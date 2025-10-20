@@ -388,7 +388,7 @@ const HomeFeed = () => {
           </div>
 
           {/* Main Content */}
-          <div className="lg:col-span-9 order-1 lg:order-2 space-y-3 sm:space-y-4">
+          <div className="lg:col-span-9 space-y-3 sm:space-y-4">
             {/* Search and Sort */}
             <Card className="shadow-sm">
               <CardContent className="p-3 sm:p-4">
