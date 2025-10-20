@@ -243,7 +243,21 @@ const PostDetail = () => {
           </CardHeader>
           <CardContent>
             <div className="prose prose-lg max-w-none" dir="rtl">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.body_markdown}</ReactMarkdown>
+              <ReactMarkdown 
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  a: ({ node, ...props }) => (
+                    <a
+                      {...props}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#6b8afc] hover:underline"
+                    />
+                  ),
+                }}
+              >
+                {post.body_markdown}
+              </ReactMarkdown>
             </div>
 
             {/* Attachments Section */}
