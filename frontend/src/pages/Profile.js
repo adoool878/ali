@@ -239,22 +239,42 @@ const Profile = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="country">الدولة</Label>
-                <Input
-                  id="country"
-                  data-testid="country-input"
-                  value={profile.profile_country}
-                  onChange={(e) => setProfile({ ...profile, profile_country: e.target.value })}
-                />
+                <Select
+                  value={profile.profile_country || "none"}
+                  onValueChange={(value) => setProfile({ ...profile, profile_country: value === "none" ? "" : value })}
+                >
+                  <SelectTrigger data-testid="country-select">
+                    <SelectValue placeholder="اختر الدولة" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    <SelectItem value="none">غير محدد</SelectItem>
+                    {COUNTRIES.map((country) => (
+                      <SelectItem key={country} value={country}>
+                        {country}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="specialty">التخصص</Label>
-                <Input
-                  id="specialty"
-                  data-testid="specialty-input"
-                  value={profile.profile_specialty}
-                  onChange={(e) => setProfile({ ...profile, profile_specialty: e.target.value })}
-                />
+                <Select
+                  value={profile.profile_specialty || "none"}
+                  onValueChange={(value) => setProfile({ ...profile, profile_specialty: value === "none" ? "" : value })}
+                >
+                  <SelectTrigger data-testid="specialty-select">
+                    <SelectValue placeholder="اختر التخصص" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    <SelectItem value="none">غير محدد</SelectItem>
+                    {SPECIALTIES.map((specialty) => (
+                      <SelectItem key={specialty} value={specialty}>
+                        {specialty}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <Button
