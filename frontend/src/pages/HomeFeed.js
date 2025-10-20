@@ -85,6 +85,41 @@ const HomeFeed = () => {
     }
   };
 
+  const handleQuickPost = async () => {
+    if (!quickPostText.trim() && !quickPostFile) {
+      toast.error('يرجى إضافة نص أو ملف');
+      return;
+    }
+
+    setIsPostingQuick(true);
+    try {
+      // Create post
+      const { data: newPost } = await axiosInstance.post('/posts', {
+        title: null, // منشور سريع بدون عنوان
+        body_markdown: quickPostText,
+        category_id: null,
+        tags: [],
+        visibility: 'members'
+      });
+
+      // Upload file if exists
+      if (quickPostFile) {
+        const formData = new FormData();
+        formData.append('file', quickPostFile);
+        await axiosInstance.post(`/posts/${newPost.id}/attachments/upload`, formData);
+      }
+
+      toast.success('تم نشر المنشور بنجاح!');
+      setQuickPostText('');
+      setQuickPostFile(null);
+      fetchPosts(selectedCategory === 'all' ? '' : selectedCategory, sortBy);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في النشر');
+    } finally {
+      setIsPostingQuick(false);
+    }
+  };
+
   const getAuthorName = (post) => {
     return post.author?.name || post.author_email || 'مستخدم';
   };
