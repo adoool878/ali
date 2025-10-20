@@ -172,6 +172,18 @@ const Auth = () => {
                     className="mt-1"
                   />
                 </div>
+                <div>
+                  <Label htmlFor="signup-gender">الجنس</Label>
+                  <Select value={signupData.gender} onValueChange={(value) => setSignupData({ ...signupData, gender: value })}>
+                    <SelectTrigger className="mt-1" data-testid="signup-gender-select">
+                      <SelectValue placeholder="اختر الجنس" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">ذكر</SelectItem>
+                      <SelectItem value="female">أنثى</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <Button
                   type="submit"
                   data-testid="signup-submit-btn"
