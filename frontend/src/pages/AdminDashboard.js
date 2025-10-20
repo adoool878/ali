@@ -431,7 +431,7 @@ const AdminDashboard = () => {
                       <Button
                         onClick={handleCreateKb}
                         data-testid="create-kb-btn"
-                        className="gap-2 bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+                        className="gap-2 bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
                       >
                         <Plus className="w-4 h-4" />
                         مقال جديد
