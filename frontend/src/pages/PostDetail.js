@@ -157,6 +157,26 @@ const PostDetail = () => {
     }
   };
 
+  const handleDeletePost = async () => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا المنشور؟ لا يمكن التراجع عن هذا الإجراء.')) {
+      return;
+    }
+
+    try {
+      await axiosInstance.delete(`/posts/${id}`);
+      toast.success('تم حذف المنشور بنجاح');
+      navigate('/home');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في حذف المنشور');
+    }
+  };
+
+  // التحقق من صلاحية الحذف
+  const canDeletePost = () => {
+    if (!user || !post) return false;
+    return user.id === post.author_id || user.role === 'admin';
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-sky-50">
