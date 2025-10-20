@@ -73,14 +73,14 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-2xl">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-2xl border-2 border-[#6b8afc]/20">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Sparkles className="w-12 h-12 text-emerald-600" />
+            <Sparkles className="w-12 h-12 text-[#6b8afc]" />
           </div>
-          <CardTitle className="text-3xl gradient-text">مجتمع عربي</CardTitle>
-          <CardDescription>انضم إلى مجتمعنا التفاعلي</CardDescription>
+          <CardTitle className="text-3xl text-[#6b8afc] font-bold">مجتمع عادل أكاديمي</CardTitle>
+          <CardDescription>انضم إلى مجتمعنا التعليمي التفاعلي</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
