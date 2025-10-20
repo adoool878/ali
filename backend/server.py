@@ -503,12 +503,15 @@ async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_c
 
 @api_router.patch("/auth/profile")
 async def update_profile(
+    name: Optional[str] = None,
     profile_country: Optional[str] = None,
     profile_specialty: Optional[str] = None,
     gender: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
     update_data = {}
+    if name is not None:
+        update_data["name"] = name
     if profile_country is not None:
         update_data["profile_country"] = profile_country
     if profile_specialty is not None:
