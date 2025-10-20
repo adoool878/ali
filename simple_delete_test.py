@@ -211,7 +211,7 @@ def main():
                 headers = {"Authorization": f"Bearer {token}"}
                 response = test_api_call("DELETE", f"/posts/{existing_post_id}", headers=headers)
                 
-                if response and response.status_code == 403:
+                if response is not None and response.status_code == 403:
                     print("✅ تم رفض حذف منشور مستخدم آخر بشكل صحيح (403)")
                     results["passed"] += 1
                 else:
