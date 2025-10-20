@@ -71,6 +71,7 @@ const HomeFeed = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedPostType, setSelectedPostType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
   // Quick Post states
   const [quickPostText, setQuickPostText] = useState('');
