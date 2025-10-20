@@ -41,17 +41,22 @@ function App() {
   }, []);
 
   const checkAuth = async () => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      try {
-        const { data } = await axiosInstance.get('/auth/me');
-        setUser(data);
-      } catch (error) {
-        localStorage.removeItem('token');
-        setUser(null);
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        try {
+          const { data } = await axiosInstance.get('/auth/me');
+          setUser(data);
+        } catch (error) {
+          localStorage.removeItem('token');
+          setUser(null);
+        }
       }
+    } catch (error) {
+      console.error('Auth check error:', error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const login = (token, userData) => {
