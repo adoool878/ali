@@ -854,6 +854,20 @@ async def get_posts(
         # تأكد من وجود views_count و comments_count
         post.setdefault("views_count", 0)
         post.setdefault("comments_count", 0)
+        
+        # جلب reactions للمنشور
+        reactions = await db.reactions.find({"post_id": post["id"]}, {"_id": 0}).to_list(None)
+        reaction_counts = {
+            "like": 0,
+            "love": 0,
+            "fire": 0,
+            "idea": 0,
+            "clap": 0
+        }
+        for reaction in reactions:
+            reaction_counts[reaction["reaction_type"]] += 1
+        post["reactions"] = reaction_counts
+        post["user_reaction"] = None  # لا يمكن معرفة تفاعل المستخدم بدون authentication
     
     return posts
 
