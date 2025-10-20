@@ -138,12 +138,12 @@ const HomeFeed = () => {
                 <CardTitle className="text-lg">الفئات</CardTitle>
               </CardHeader>
               <CardContent>
-                <Select value={selectedCategory} onValueChange={handleCategoryChange}>
+                <Select value={selectedCategory || "all"} onValueChange={handleCategoryChange}>
                   <SelectTrigger data-testid="category-filter">
                     <SelectValue placeholder="كل الفئات" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">كل الفئات</SelectItem>
+                    <SelectItem value="all">كل الفئات</SelectItem>
                     {categories.map((cat) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         {cat.name}
