@@ -1,20 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, axiosInstance } from '../App';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { ArrowLeft } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
+import { ArrowLeft, Camera, User as UserIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, refreshUser } = useAuth();
+  const fileInputRef = useRef(null);
   const [profile, setProfile] = useState({
     profile_country: user?.profile_country || '',
     profile_specialty: user?.profile_specialty || '',
+    gender: user?.gender || '',
   });
+  const [avatarPreview, setAvatarPreview] = useState(user?.avatar || null);
+  const [uploading, setUploading] = useState(false);
 
   const handleUpdate = async (e) => {
     e.preventDefault();
