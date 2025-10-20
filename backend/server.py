@@ -401,6 +401,7 @@ async def signup(data: UserSignup):
         password_hash=hash_password(data.password),
         profile_country=data.profile_country,
         profile_specialty=data.profile_specialty,
+        gender=data.gender,
         approval_status="pending"
     )
     
@@ -420,6 +421,8 @@ async def signup(data: UserSignup):
         approval_status=user.approval_status,
         profile_country=user.profile_country,
         profile_specialty=user.profile_specialty,
+        gender=user.gender,
+        avatar=user.avatar,
         created_at=user.created_at
     )
 
