@@ -1032,6 +1032,53 @@ async def create_post(data: PostCreate, user: dict = Depends(require_approved)):
         updated_at=post.updated_at
     )
 
+@api_router.delete("/posts/{post_id}")
+async def delete_post(post_id: str, user: dict = Depends(get_current_user)):
+    """
+    حذف منشور - يمكن للمستخدم حذف منشوراته فقط، والأدمن يمكنه حذف أي منشور
+    """
+    # التحقق من وجود المنشور
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    
+    # التحقق من الصلاحيات
+    is_author = post["author_id"] == user["id"]
+    is_admin = user.get("role") == "admin"
+    
+    if not is_author and not is_admin:
+        raise HTTPException(status_code=403, detail="ليس لديك صلاحية لحذف هذا المنشور")
+    
+    # حذف جميع المرفقات المرتبطة بالمنشور
+    attachments = await db.attachments.find({"post_id": post_id}, {"_id": 0}).to_list(1000)
+    
+    # حذف الملفات من النظام
+    uploads_dir = Path("/app/backend/uploads")
+    for attachment in attachments:
+        file_data_field = attachment.get("file_data", "")
+        # التحقق من أن file_data يحتوي على اسم ملف وليس base64
+        if file_data_field and len(file_data_field) < 500:
+            file_path = uploads_dir / file_data_field
+            if file_path.exists():
+                try:
+                    file_path.unlink()  # حذف الملف
+                except Exception as e:
+                    print(f"Error deleting file {file_path}: {e}")
+    
+    # حذف المرفقات من قاعدة البيانات
+    await db.attachments.delete_many({"post_id": post_id})
+    
+    # حذف جميع التعليقات المرتبطة بالمنشور
+    await db.comments.delete_many({"post_id": post_id})
+    
+    # حذف جميع التفاعلات المرتبطة بالمنشور
+    await db.reactions.delete_many({"post_id": post_id})
+    
+    # حذف المنشور نفسه
+    await db.posts.delete_one({"id": post_id})
+    
+    return {"message": "تم حذف المنشور بنجاح"}
+
 @api_router.get("/posts/{post_id}/comments", response_model=List[CommentResponse])
 async def get_comments(post_id: str):
     comments = await db.comments.find({"post_id": post_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
