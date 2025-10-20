@@ -515,6 +515,17 @@ const AdminDashboard = () => {
                                   إلغاء التعليق
                                 </Button>
                               )}
+                              <Button
+                                onClick={() => openResetPasswordDialog(u.id, u.email)}
+                                data-testid={`reset-password-${u.id}`}
+                                size="sm"
+                                variant="outline"
+                                className="gap-1"
+                                title="إعادة تعيين كلمة المرور"
+                              >
+                                <Power className="w-3 h-3" />
+                                كلمة المرور
+                              </Button>
                             </div>
                           </td>
                         </tr>
