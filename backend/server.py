@@ -66,6 +66,7 @@ class UserSignup(BaseModel):
     password: str
     profile_country: Optional[str] = None
     profile_specialty: Optional[str] = None
+    gender: Optional[Literal["male", "female"]] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
