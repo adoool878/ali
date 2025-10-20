@@ -96,17 +96,46 @@ const HomeFeed = () => {
       // Create post
       const { data: newPost } = await axiosInstance.post('/posts', {
         title: null, // منشور سريع بدون عنوان
-        body_markdown: quickPostText,
+        body_markdown: quickPostText || 'منشور سريع',
         category_id: null,
         tags: [],
         visibility: 'members'
       });
 
+      console.log('Post created:', newPost.id);
+
       // Upload file if exists
       if (quickPostFile) {
+        console.log('Uploading file:', quickPostFile.name, quickPostFile.type, quickPostFile.size);
+        
+        // Check file size
+        if (quickPostFile.type.startsWith('video/') && quickPostFile.size > 200 * 1024 * 1024) {
+          toast.error('حجم الفيديو كبير جداً (أقصى حد 200MB)');
+          return;
+        }
+        if (quickPostFile.type.startsWith('image/') && quickPostFile.size > 5 * 1024 * 1024) {
+          toast.error('حجم الصورة كبير جداً (أقصى حد 5MB)');
+          return;
+        }
+        
         const formData = new FormData();
         formData.append('file', quickPostFile);
-        await axiosInstance.post(`/posts/${newPost.id}/attachments/upload`, formData);
+        
+        const uploadResponse = await axiosInstance.post(
+          `/posts/${newPost.id}/attachments/upload`, 
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data'
+            },
+            onUploadProgress: (progressEvent) => {
+              const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+              console.log('Upload progress:', percentCompleted + '%');
+            }
+          }
+        );
+        
+        console.log('Upload response:', uploadResponse.data);
       }
 
       toast.success('تم نشر المنشور بنجاح!');
@@ -114,7 +143,8 @@ const HomeFeed = () => {
       setQuickPostFile(null);
       fetchPosts(selectedCategory === 'all' ? '' : selectedCategory, sortBy);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'حدث خطأ في النشر');
+      console.error('Error in quick post:', error);
+      toast.error(error.response?.data?.detail || error.message || 'حدث خطأ في النشر');
     } finally {
       setIsPostingQuick(false);
     }
