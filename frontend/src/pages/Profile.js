@@ -24,7 +24,57 @@ const Profile = () => {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
-    toast.info('تحديث الملف الشخصي سيكون متاحًا قريبًا');
+    try {
+      await axiosInstance.patch('/auth/profile', profile);
+      toast.success('تم تحديث الملف الشخصي');
+      refreshUser();
+    } catch (error) {
+      toast.error('حدث خطأ في التحديث');
+    }
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('يجب أن يكون الملف صورة');
+      return;
+    }
+
+    // Validate file size (2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('حجم الصورة يجب أن يكون أقل من 2MB');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const { data } = await axiosInstance.post('/auth/upload-avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      setAvatarPreview(data.avatar);
+      toast.success('تم تحديث الصورة الشخصية');
+      refreshUser();
+    } catch (error) {
+      toast.error('حدث خطأ في رفع الصورة');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const getDefaultAvatar = () => {
+    if (user?.gender === 'male') {
+      return 'https://api.dicebear.com/7.x/avataaars/svg?seed=male';
+    } else if (user?.gender === 'female') {
+      return 'https://api.dicebear.com/7.x/avataaars/svg?seed=female&hair=short01,short02,short03';
+    }
+    return 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
   };
 
   return (
