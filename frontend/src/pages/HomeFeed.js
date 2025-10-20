@@ -468,36 +468,36 @@ const HomeFeed = () => {
               <div className="space-y-4">
                 {filteredPosts.map((post) => (
                   <Card key={post.id} className="shadow-sm hover:shadow-md transition-shadow">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-start gap-3">
-                        <Avatar className="w-10 h-10">
+                    <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6">
+                      <div className="flex items-start gap-2 sm:gap-3">
+                        <Avatar className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0">
                           <AvatarImage src={getAuthorAvatar({ name: post.author_name, avatar_url: post.author_avatar })} />
                           <AvatarFallback>
-                            <User className="w-5 h-5" />
+                            <User className="w-4 h-4 sm:w-5 sm:h-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-semibold text-gray-800">{post.author_name || post.author_email}</p>
+                          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            <p className="font-semibold text-gray-800 text-sm sm:text-base truncate">{post.author_name || post.author_email}</p>
                             {post.post_type && post.post_type !== 'post' && (
-                              <Badge variant="outline" className="text-xs gap-1">
-                                {post.post_type === 'question' && <><HelpCircle className="w-3 h-3" /> استفسار</>}
-                                {post.post_type === 'discussion' && <><MessageSquare className="w-3 h-3" /> مناقشة</>}
+                              <Badge variant="outline" className="text-[10px] sm:text-xs gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5">
+                                {post.post_type === 'question' && <><HelpCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> <span className="hidden sm:inline">استفسار</span><span className="sm:hidden">؟</span></>}
+                                {post.post_type === 'discussion' && <><MessageSquare className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> <span className="hidden sm:inline">مناقشة</span><span className="sm:hidden">💬</span></>}
                               </Badge>
                             )}
                             {post.category_id && (
-                              <Badge variant="secondary" className="text-xs">
+                              <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex">
                                 {CATEGORY_LABELS[post.category_id] || post.category_id}
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xs text-gray-500">{formatDate(post.created_at)}</p>
+                          <p className="text-[10px] sm:text-xs text-gray-500">{formatDate(post.created_at)}</p>
                         </div>
                       </div>
                     </CardHeader>
-                    <CardContent className="space-y-3">
+                    <CardContent className="space-y-2 sm:space-y-3 px-3 sm:px-6 pb-3 sm:pb-6">
                       {post.title && (
-                        <h3 className="text-lg font-bold text-gray-900 cursor-pointer hover:text-[#6b8afc]"
+                        <h3 className="text-base sm:text-lg font-bold text-gray-900 cursor-pointer hover:text-[#6b8afc] line-clamp-2"
                             onClick={() => navigate(`/post/${post.id}`)}>
                           {post.title}
                         </h3>
