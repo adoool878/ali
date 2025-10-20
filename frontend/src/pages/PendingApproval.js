@@ -22,13 +22,13 @@ const PendingApproval = () => {
   }, [refreshUser]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50 flex items-center justify-center p-4" data-testid="pending-approval-screen">
-      <Card className="w-full max-w-lg shadow-2xl">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50 flex items-center justify-center p-4" data-testid="pending-approval-screen">
+      <Card className="w-full max-w-lg shadow-2xl border-2 border-[#e7aa04]/30">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Clock className="w-16 h-16 text-amber-600 animate-pulse" />
+            <Clock className="w-16 h-16 text-[#e7aa04] animate-pulse" />
           </div>
-          <CardTitle className="text-3xl">طلبك قيد المراجعة</CardTitle>
+          <CardTitle className="text-3xl text-[#6b8afc]">طلبك قيد المراجعة</CardTitle>
           <CardDescription className="text-lg mt-2">
             نرجو الانتظار بينما نراجع حسابك
           </CardDescription>
