@@ -34,9 +34,9 @@ const PendingApproval = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center">
+          <div className="bg-[#e7aa04]/10 border border-[#e7aa04]/30 rounded-lg p-6 text-center">
             <p className="text-gray-700 mb-4">
-              تم إرسال طلبك للمسؤولين. سنبلغك عند القرار.
+              تم إرسال طلبك للمسؤولين في مجتمع عادل أكاديمي. سنبلغك عند القرار.
             </p>
             <p className="text-sm text-gray-500">
               في العادة تستغرق عملية المراجعة بضع دقائق.
@@ -44,16 +44,16 @@ const PendingApproval = () => {
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-              <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg border border-[#00351b]/10">
+              <CheckCircle className="w-5 h-5 text-[#00351b]" />
               <span>تم إنشاء حسابك بنجاح</span>
             </div>
-            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-              <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg border border-[#00351b]/10">
+              <CheckCircle className="w-5 h-5 text-[#00351b]" />
               <span>تم تسجيل دخولك</span>
             </div>
-            <div className="flex items-center gap-3 p-4 bg-amber-50 rounded-lg">
-              <Clock className="w-5 h-5 text-amber-600" />
+            <div className="flex items-center gap-3 p-4 bg-[#e7aa04]/10 rounded-lg border border-[#e7aa04]/30">
+              <Clock className="w-5 h-5 text-[#e7aa04]" />
               <span>بانتظار موافقة المسؤول</span>
             </div>
           </div>
