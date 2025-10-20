@@ -15,6 +15,7 @@ const Profile = () => {
   const { user, refreshUser } = useAuth();
   const fileInputRef = useRef(null);
   const [profile, setProfile] = useState({
+    name: user?.name || '',
     profile_country: user?.profile_country || '',
     profile_specialty: user?.profile_specialty || '',
     gender: user?.gender || '',
