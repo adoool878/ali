@@ -24,6 +24,13 @@ const PostDetail = () => {
   const [userReaction, setUserReaction] = useState(null);
 
   useEffect(() => {
+    // إذا لم يكن المستخدم مسجلاً، إعادة توجيهه لصفحة التسجيل
+    if (!user) {
+      toast.error('يجب تسجيل الدخول لمشاهدة المنشورات');
+      navigate('/auth');
+      return;
+    }
+
     fetchPost();
     fetchComments();
     fetchAttachments();
@@ -31,7 +38,7 @@ const PostDetail = () => {
     
     // تسجيل المشاهدة
     registerView();
-  }, [id]);
+  }, [id, user, navigate]);
 
   const registerView = async () => {
     try {
