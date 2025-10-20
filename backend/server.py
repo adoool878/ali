@@ -51,6 +51,8 @@ class UserBase(BaseModel):
     approval_status: Literal["pending", "approved", "rejected", "suspended"] = "pending"
     profile_country: Optional[str] = None
     profile_specialty: Optional[str] = None
+    gender: Optional[Literal["male", "female"]] = None
+    avatar: Optional[str] = None  # base64 image or URL
 
 class User(UserBase):
     model_config = ConfigDict(extra="ignore")
