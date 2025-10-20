@@ -75,6 +75,18 @@ const PostDetail = () => {
     return 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
   };
 
+  const getAuthorName = (author) => {
+    return author?.name || 'مستخدم';
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('ar-EG', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
   const fetchAttachments = async () => {
     try {
       const { data } = await axiosInstance.get(`/posts/${id}/attachments`);
