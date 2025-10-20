@@ -163,3 +163,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "تم تنفيذ ميزة حذف المنشورات بالكامل في Backend و Frontend. Backend يحذف المنشور مع جميع البيانات المرتبطة (مرفقات من filesystem و MongoDB، تعليقات، تفاعلات). Frontend يعرض زر الحذف في صفحة المنشور ولوحة تحكم الأدمن. جاهز للاختبار."
+  - agent: "testing"
+    message: "تم اختبار Backend بنجاح. DELETE /api/posts/{post_id} يعمل بشكل مثالي مع جميع السيناريوهات المطلوبة. التفويضات صحيحة، رسائل الخطأ واضحة، والـ endpoint يتبع المعايير الأمنية. Backend جاهز للإنتاج. يُنصح بإجراء اختبار Frontend للتأكد من التكامل الكامل."
