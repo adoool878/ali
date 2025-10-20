@@ -53,12 +53,32 @@ const HomeFeed = () => {
       const { data } = await axiosInstance.get('/posts', {
         params: category ? { category } : {},
       });
-      setPosts(data);
+      
+      // Fetch author info for each post
+      const postsWithAuthors = await Promise.all(
+        data.map(async (post) => {
+          try {
+            const authorRes = await axiosInstance.get(`/users/${post.author_id}`);
+            return { ...post, author: authorRes.data };
+          } catch {
+            return { ...post, author: null };
+          }
+        })
+      );
+      
+      setPosts(postsWithAuthors);
     } catch (error) {
       toast.error('حدث خطأ في تحميل المنشورات');
     } finally {
       setLoading(false);
     }
+  };
+
+  const getAuthorAvatar = (post) => {
+    if (post.author?.avatar) return post.author.avatar;
+    if (post.author?.gender === 'male') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=male';
+    if (post.author?.gender === 'female') return 'https://api.dicebear.com/7.x/avataaars/svg?seed=female';
+    return 'https://api.dicebear.com/7.x/avataaars/svg?seed=default';
   };
 
   const handleCategoryChange = (value) => {
