@@ -54,6 +54,8 @@ const AdminDashboard = () => {
     }
     fetchUsers();
     fetchSettings();
+    fetchKnowledgeBase();
+    fetchCategories();
   }, [user, navigate]);
 
   const fetchUsers = async (status = '') => {
