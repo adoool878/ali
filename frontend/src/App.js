@@ -11,6 +11,7 @@ import CreatePost from './pages/CreatePost';
 import AIAssistant from './pages/AIAssistant';
 import AdminDashboard from './pages/AdminDashboard';
 import Profile from './pages/Profile';
+import KnowledgeBase from './pages/KnowledgeBase';
 import { Toaster } from './components/ui/sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
