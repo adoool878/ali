@@ -156,6 +156,67 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    
+    // Validate form
+    if (!newUserForm.email || !newUserForm.name || !newUserForm.password || 
+        !newUserForm.profile_country || !newUserForm.profile_specialty) {
+      toast.error('يرجى ملء جميع الحقول المطلوبة');
+      return;
+    }
+
+    try {
+      await axiosInstance.post('/users/create', newUserForm);
+      toast.success('تم إنشاء المستخدم بنجاح');
+      setIsCreateUserDialogOpen(false);
+      
+      // Reset form
+      setNewUserForm({
+        email: '',
+        name: '',
+        password: '',
+        role: 'member',
+        approval_status: 'approved',
+        profile_country: '',
+        profile_specialty: '',
+        gender: 'male'
+      });
+      
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في إنشاء المستخدم');
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    
+    if (!newPassword || newPassword.length < 6) {
+      toast.error('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+      return;
+    }
+
+    try {
+      await axiosInstance.post(`/users/${resetPasswordUserId}/reset-password`, {
+        new_password: newPassword
+      });
+      toast.success('تم إعادة تعيين كلمة المرور بنجاح');
+      setIsResetPasswordDialogOpen(false);
+      setNewPassword('');
+      setResetPasswordUserId(null);
+      setResetPasswordUserEmail('');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في إعادة تعيين كلمة المرور');
+    }
+  };
+
+  const openResetPasswordDialog = (userId, userEmail) => {
+    setResetPasswordUserId(userId);
+    setResetPasswordUserEmail(userEmail);
+    setIsResetPasswordDialogOpen(true);
+  };
+
   const handleUpdateSettings = async () => {
     try {
       await axiosInstance.patch('/settings', {
