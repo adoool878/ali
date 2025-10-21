@@ -4,6 +4,7 @@ import { axiosInstance } from '../App';
 
 const AnnouncementBar = () => {
   const [announcement, setAnnouncement] = useState(null);
+  const [announcementColor, setAnnouncementColor] = useState('#6b8afc');
   const [isVisible, setIsVisible] = useState(true);
   const [isDismissed, setIsDismissed] = useState(false);
 
@@ -23,6 +24,7 @@ const AnnouncementBar = () => {
       const { data } = await axiosInstance.get('/settings');
       if (data.announcement_enabled && data.announcement_text) {
         setAnnouncement(data.announcement_text);
+        setAnnouncementColor(data.announcement_color || '#6b8afc');
       }
     } catch (error) {
       console.error('Failed to fetch announcement:', error);
