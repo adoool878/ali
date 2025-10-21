@@ -123,6 +123,20 @@ const HomeFeed = () => {
       setLoading(false);
     }
   }, [sortBy, selectedCategory, selectedPostType]);
+  useEffect(() => {
+    if (user?.approval_status === 'pending') {
+      navigate('/pending');
+      return;
+    }
+    fetchPosts();
+    
+    // Auto-refresh posts every 10 seconds
+    const interval = setInterval(() => {
+      fetchPosts();
+    }, 10000);
+    
+    return () => clearInterval(interval);
+  }, [user, navigate, sortBy, selectedCategory, selectedPostType, fetchPosts]);
 
   const handleQuickPost = async () => {
     if (!quickPostText.trim() && quickPostFiles.length === 0) {
