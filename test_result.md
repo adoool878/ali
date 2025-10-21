@@ -213,6 +213,18 @@ backend:
         agent: "user"
         comment: "تم اختبار شريط الإعلانات - يعمل بشكل ممتاز"
 
+  - task: "Pin/Unpin Posts Endpoints"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة حقول is_pinned و pinned_at في Post model. تم إضافة endpoints: POST /api/posts/{id}/pin و DELETE /api/posts/{id}/pin (متاح للأدمن فقط). تم تعديل get_posts لعرض المنشورات المثبتة أولاً باستخدام sort: [(is_pinned, -1), (sort_field, sort_order)]."
+
 frontend:
   - task: "Delete Button in PostDetail"
     implemented: true
