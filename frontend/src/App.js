@@ -98,6 +98,7 @@ function App() {
             <Route path="/knowledge" element={user ? <KnowledgeBase /> : <Navigate to="/auth" />} />
             <Route path="/admin" element={user?.role === 'admin' || user?.role === 'moderator' ? <AdminDashboard /> : <Navigate to="/home" />} />
             <Route path="/profile" element={user ? <Profile /> : <Navigate to="/auth" />} />
+            <Route path="/page/:slug" element={<StaticPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" richColors />
