@@ -104,6 +104,34 @@ const POST_TYPE_OPTIONS = [
   { value: 'discussion', label: 'مناقشات', icon: MessageSquare },
 ];
 
+const POST_TYPE_COLORS = {
+  all: {
+    bg: 'bg-gray-100',
+    text: 'text-gray-700',
+    hover: 'hover:bg-gray-200',
+    selected: 'bg-[#6b8afc] text-white'
+  },
+  post: {
+    bg: 'bg-indigo-100',
+    text: 'text-indigo-700',
+    hover: 'hover:bg-indigo-200',
+    selected: 'bg-indigo-500 text-white'
+  },
+  question: {
+    bg: 'bg-amber-100',
+    text: 'text-amber-700',
+    hover: 'hover:bg-amber-200',
+    selected: 'bg-amber-500 text-white'
+  },
+  discussion: {
+    bg: 'bg-rose-100',
+    text: 'text-rose-700',
+    hover: 'hover:bg-rose-200',
+    selected: 'bg-rose-500 text-white'
+  }
+};
+
+
 const SIDEBAR_MENU = [
   { id: 'home', label: 'الرئيسية', icon: HomeIcon, path: '/home' },
   { id: 'ai', label: 'مساعد ذكي', icon: Brain, path: '/ai' },
