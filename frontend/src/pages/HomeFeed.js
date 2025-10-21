@@ -481,6 +481,25 @@ const HomeFeed = () => {
                       ))}
                     </div>
 
+                    {/* Category Selector - Only for Post type */}
+                    {quickPostType === 'post' && (
+                      <div>
+                        <select
+                          value={quickPostCategory}
+                          onChange={(e) => setQuickPostCategory(e.target.value)}
+                          className="w-full p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#6b8afc]"
+                          disabled={isPostingQuick}
+                        >
+                          <option value="">اختر الفئة *</option>
+                          {categories.map((cat) => (
+                            <option key={cat.id} value={cat.id}>
+                              {CATEGORY_LABELS[cat.name] || cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
                     <textarea
                       value={quickPostText}
                       onChange={(e) => setQuickPostText(e.target.value)}
