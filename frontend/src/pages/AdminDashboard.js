@@ -1131,6 +1131,42 @@ const AdminDashboard = () => {
                   </p>
                 </div>
 
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">🎯 شريط الإعلانات</h3>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="announcement-enabled">تفعيل شريط الإعلانات</Label>
+                      <p className="text-sm text-gray-500">
+                        عرض شريط إعلان متحرك في أعلى جميع الصفحات
+                      </p>
+                    </div>
+                    <Switch
+                      id="announcement-enabled"
+                      checked={settings.announcement_enabled}
+                      onCheckedChange={(checked) =>
+                        setSettings({ ...settings, announcement_enabled: checked })
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="announcement-text">نص الإعلان</Label>
+                    <Input
+                      id="announcement-text"
+                      value={settings.announcement_text || ''}
+                      onChange={(e) =>
+                        setSettings({ ...settings, announcement_text: e.target.value })
+                      }
+                      placeholder="مثال: 🎉 خصم 50% على جميع الدورات - استخدم كود: SAVE50"
+                      disabled={!settings.announcement_enabled}
+                    />
+                    <p className="text-sm text-gray-500">
+                      سيظهر هذا النص متحركاً في شريط الإعلانات. يمكنك استخدام الإيموجي ✨
+                    </p>
+                  </div>
+                </div>
+
                 <Button
                   onClick={handleUpdateSettings}
                   data-testid="save-settings-btn"
