@@ -294,15 +294,54 @@ frontend:
 
   - task: "Pin/Unpin Posts UI"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/PostDetail.js, /app/frontend/src/pages/AdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة زر تثبيت/إلغاء التثبيت في PostDetail (للأدمن فقط) مع أيقونات Pin/PinOff. تم إضافة زر تثبيت/إلغاء في AdminDashboard ضمن جدول المنشورات. تم إضافة Badge 📌 للمنشورات المثبتة في HomeFeed و PostDetail."
+      - working: true
+        agent: "user"
+        comment: "تم اختبار ميزة التثبيت - تعمل بشكل ممتاز"
+
+  - task: "Multiple Images Display (Twitter-like)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/HomeFeed.js"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "تم إضافة زر تثبيت/إلغاء التثبيت في PostDetail (للأدمن فقط) مع أيقونات Pin/PinOff. تم إضافة زر تثبيت/إلغاء في AdminDashboard ضمن جدول المنشورات. تم إضافة Badge 📌 للمنشورات المثبتة في HomeFeed و PostDetail."
+        comment: "تم تحسين عرض الصور في HomeFeed بتخطيط grid مثل تويتر: صورة واحدة (h-96), صورتان (2 cols), 3 صور (صورة كبيرة col-span-2 + صورتان), 4+ صور (grid 2x2 + عداد). إضافة hover effect و transition. الصور والفيديوهات منفصلة عن بعضها."
+
+  - task: "Social Media Links in Footer"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Footer.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تحديث Footer لعرض أيقونات التواصل الاجتماعي. يجلب social_links من settings API. يعرض فقط الروابط المُفعّلة (enabled=true). أيقونات ملونة مع hover effect. يدعم 8 منصات: Facebook, Twitter, Instagram, LinkedIn, YouTube, TikTok, Snapchat, WhatsApp."
+
+  - task: "Social Media Management in Admin"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة قسم روابط التواصل الاجتماعي في تبويب الإعدادات. لكل منصة: Switch للتفعيل/التعطيل + Input لإدخال URL. الحقول تُعطّل عندما Switch مغلق. يتم حفظ التغييرات عبر handleUpdateSettings."
 
 metadata:
   created_by: "main_agent"
