@@ -147,6 +147,21 @@ const AdminDashboard = () => {
     }
   };
 
+  const handlePinPost = async (postId, isPinned) => {
+    try {
+      if (isPinned) {
+        await axiosInstance.delete(`/posts/${postId}/pin`);
+        toast.success('تم إلغاء تثبيت المنشور');
+      } else {
+        await axiosInstance.post(`/posts/${postId}/pin`);
+        toast.success('تم تثبيت المنشور بنجاح');
+      }
+      fetchPosts();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في تثبيت المنشور');
+    }
+  };
+
   const fetchSettings = async () => {
     try {
       const { data } = await axiosInstance.get('/settings');
