@@ -743,11 +743,15 @@ const HomeFeed = () => {
                                 
                                 const colors = CATEGORY_COLORS[category.name] || {
                                   bg: 'bg-gray-100',
-                                  text: 'text-gray-700'
+                                  text: 'text-gray-700',
+                                  icon: Package
                                 };
                                 
+                                const CategoryIcon = colors.icon;
+                                
                                 return (
-                                  <Badge className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex ${colors.bg} ${colors.text} border-0`}>
+                                  <Badge className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex gap-1 ${colors.bg} ${colors.text} border-0`}>
+                                    <CategoryIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                     {CATEGORY_LABELS[category.name] || category.name}
                                   </Badge>
                                 );
