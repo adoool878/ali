@@ -553,9 +553,16 @@ const HomeFeed = () => {
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-2 sm:space-y-3 px-3 sm:px-6 pb-3 sm:pb-6">
+                      {/* Badge للمنشورات المثبتة */}
+                      {post.is_pinned && (
+                        <Badge variant="secondary" className="bg-[#6b8afc] text-white">
+                          📌 مثبت
+                        </Badge>
+                      )}
+                      
                       {post.title && (
                         <h3 className="text-base sm:text-lg font-bold text-gray-900 cursor-pointer hover:text-[#6b8afc] line-clamp-2"
-                            onClick={() => navigate(`/post/${post.id}`)}>
+                            onClick={() => navigate(`/post/${post.id}`, { state: { post } })}>
                           {post.title}
                         </h3>
                       )}
@@ -564,7 +571,7 @@ const HomeFeed = () => {
                         onClick={(e) => {
                           // لا تنتقل للمنشور إذا تم النقر على رابط
                           if (e.target.tagName !== 'A') {
-                            navigate(`/post/${post.id}`);
+                            navigate(`/post/${post.id}`, { state: { post } });
                           }
                         }}
                         dir="rtl"
@@ -597,12 +604,12 @@ const HomeFeed = () => {
                                   src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
                                   alt={attachment.title}
                                   className="w-full h-40 object-cover rounded-lg cursor-pointer"
-                                  onClick={() => navigate(`/post/${post.id}`)}
+                                  onClick={() => navigate(`/post/${post.id}`, { state: { post } })}
                                 />
                               )}
                               {attachment.kind === 'video' && (
                                 <div className="relative w-full h-40 bg-black rounded-lg overflow-hidden cursor-pointer group"
-                                     onClick={() => navigate(`/post/${post.id}`)}>
+                                     onClick={() => navigate(`/post/${post.id}`, { state: { post } })}>
                                   <video
                                     className="w-full h-full object-cover"
                                     src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
