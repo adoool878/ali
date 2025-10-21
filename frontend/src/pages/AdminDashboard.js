@@ -107,6 +107,7 @@ const AdminDashboard = () => {
     fetchSettings();
     fetchKnowledgeBase();
     fetchCategories();
+    fetchStaticPages();
   }, [user, navigate]);
 
   const fetchUsers = async (status = '') => {
