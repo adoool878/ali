@@ -175,8 +175,11 @@ const HomeFeed = () => {
       setQuickPostText('');
       setQuickPostFiles([]);
       setQuickPostType('post');
-      fetchPosts();
+      
+      // تحديث فوري للمنشورات
+      await fetchPosts();
     } catch (error) {
+      console.error('Error in quick post:', error);
       toast.error('حدث خطأ في النشر');
     } finally {
       setIsPostingQuick(false);
