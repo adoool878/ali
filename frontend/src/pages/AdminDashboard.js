@@ -1169,6 +1169,48 @@ const AdminDashboard = () => {
                       سيظهر هذا النص متحركاً في شريط الإعلانات. يمكنك استخدام الإيموجي ✨
                     </p>
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="announcement-color">لون الخلفية</Label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="color"
+                        id="announcement-color"
+                        value={settings.announcement_color || '#6b8afc'}
+                        onChange={(e) =>
+                          setSettings({ ...settings, announcement_color: e.target.value })
+                        }
+                        className="w-16 h-10 rounded border border-gray-300 cursor-pointer"
+                        disabled={!settings.announcement_enabled}
+                      />
+                      <Input
+                        type="text"
+                        value={settings.announcement_color || '#6b8afc'}
+                        onChange={(e) =>
+                          setSettings({ ...settings, announcement_color: e.target.value })
+                        }
+                        placeholder="#6b8afc"
+                        className="flex-1"
+                        disabled={!settings.announcement_enabled}
+                      />
+                      <div className="flex gap-2">
+                        {['#6b8afc', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'].map((color) => (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => setSettings({ ...settings, announcement_color: color })}
+                            className="w-8 h-8 rounded-full border-2 border-gray-300 hover:border-gray-500 transition-colors"
+                            style={{ backgroundColor: color }}
+                            disabled={!settings.announcement_enabled}
+                            title={color}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-500">
+                      اختر لون الخلفية للشريط. يمكنك استخدام Color Picker أو الألوان الجاهزة 🎨
+                    </p>
+                  </div>
                 </div>
 
                 <Button
