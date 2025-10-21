@@ -137,7 +137,7 @@ const HomeFeed = () => {
       console.error(error);
       setLoading(false);
     }
-  };
+  }, [sortBy, selectedCategory, selectedPostType]);
 
   const handleQuickPost = async () => {
     if (!quickPostText.trim() && quickPostFiles.length === 0) {
