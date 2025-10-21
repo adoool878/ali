@@ -263,6 +263,9 @@ const AdminDashboard = () => {
         auto_approve: settings.auto_approve_new_users,
         onboarding_message: settings.onboarding_message,
         ai_system_prompt: settings.ai_system_prompt,
+        announcement_enabled: settings.announcement_enabled,
+        announcement_text: settings.announcement_text,
+        announcement_color: settings.announcement_color,
       });
       toast.success('تم تحديث الإعدادات بنجاح');
       // Reload settings to confirm save
