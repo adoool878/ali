@@ -628,6 +628,16 @@ async def update_settings(data: AppSettingsUpdate, user: dict = Depends(require_
         cleaned_prompt = data.ai_system_prompt.strip() if data.ai_system_prompt else None
         update_data["ai_system_prompt"] = cleaned_prompt
     
+    # Handle announcement settings
+    if data.announcement_enabled is not None:
+        update_data["announcement_enabled"] = data.announcement_enabled
+    
+    if data.announcement_text is not None:
+        update_data["announcement_text"] = data.announcement_text
+    
+    if data.announcement_color is not None:
+        update_data["announcement_color"] = data.announcement_color
+    
     if update_data:
         await db.app_settings.update_one({"id": 1}, {"$set": update_data}, upsert=True)
     
