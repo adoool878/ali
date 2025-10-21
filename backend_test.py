@@ -181,7 +181,10 @@ def run_comprehensive_backend_tests():
     # 5. اختبار Attachments
     test_attachments_functionality()
     
-    # 6. اختبار Admin Features
+    # 6. اختبار AI Assistant
+    test_ai_assistant_functionality()
+    
+    # 7. اختبار Admin Features
     test_admin_features()
 
 def test_authentication_and_users():
