@@ -723,12 +723,21 @@ const HomeFeed = () => {
                               </Badge>
                             )}
                             {post.category_id && (
-                              <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex">
-                                {(() => {
-                                  const category = categories.find(c => c.id === post.category_id);
-                                  return category ? (CATEGORY_LABELS[category.name] || category.name) : '';
-                                })()}
-                              </Badge>
+                              (() => {
+                                const category = categories.find(c => c.id === post.category_id);
+                                if (!category) return null;
+                                
+                                const colors = CATEGORY_COLORS[category.name] || {
+                                  bg: 'bg-gray-100',
+                                  text: 'text-gray-700'
+                                };
+                                
+                                return (
+                                  <Badge className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex ${colors.bg} ${colors.text} border-0`}>
+                                    {CATEGORY_LABELS[category.name] || category.name}
+                                  </Badge>
+                                );
+                              })()
                             )}
                           </div>
                           <p className="text-[10px] sm:text-xs text-gray-500">{formatDate(post.created_at)}</p>
