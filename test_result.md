@@ -179,6 +179,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "تم اختبار نظام المرفقات بنجاح. رفع الصور يعمل بشكل مثالي. رفع الفيديو يعمل بشكل صحيح. النظام يحفظ الملفات في filesystem ويخزن metadata في MongoDB. جميع أنواع المرفقات مدعومة."
+      - working: true
+        agent: "testing"
+        comment: "تم إجراء اختبار شامل لمشكلة تحميل المرفقات المبلغ عنها. اختبار 7 مرفقات مختلفة (صور PNG/JPEG، فيديو MP4) من 11 منشور. جميع الاختبارات نجحت بمعدل 100%. تحميل المرفقات يعمل بشكل مثالي: ✅ Status 200 OK ✅ Content-Type صحيح ✅ حجم الملفات صحيح ✅ الملفات موجودة في /app/backend/uploads/ ✅ التحميل الفوري للمرفقات الجديدة يعمل. لا توجد مشكلة ERR_ABORTED في Backend."
 
   - task: "AI Assistant"
     implemented: true
