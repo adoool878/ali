@@ -594,42 +594,76 @@ const HomeFeed = () => {
                         </ReactMarkdown>
                       </div>
 
-                      {/* Attachments Preview */}
-                      {post.attachments && post.attachments.length > 0 && (
-                        <div className="grid grid-cols-2 gap-2">
-                          {post.attachments.slice(0, 2).map((attachment) => (
-                            <div key={attachment.id}>
-                              {attachment.kind === 'image' && (
-                                <img
-                                  src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
-                                  alt={attachment.title}
-                                  className="w-full h-40 object-cover rounded-lg cursor-pointer"
-                                  onClick={() => navigate(`/post/${post.id}`, { state: { post } })}
-                                />
-                              )}
-                              {attachment.kind === 'video' && (
-                                <div className="relative w-full h-40 bg-black rounded-lg overflow-hidden cursor-pointer group"
-                                     onClick={() => navigate(`/post/${post.id}`, { state: { post } })}>
-                                  <video
-                                    className="w-full h-full object-cover"
-                                    src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
-                                    preload="metadata"
-                                  />
-                                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/50 transition-colors">
-                                    <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
-                                      <div className="w-0 h-0 border-t-6 border-t-transparent border-l-10 border-l-gray-800 border-b-6 border-b-transparent mr-1"></div>
-                                    </div>
+                      {/* Attachments Preview - Twitter-like Grid */}
+                      {post.attachments && post.attachments.length > 0 && (() => {
+                        const images = post.attachments.filter(a => a.kind === 'image');
+                        const videos = post.attachments.filter(a => a.kind === 'video');
+                        const imageCount = images.length;
+                        
+                        return (
+                          <div className="mt-3">
+                            {/* Images Grid */}
+                            {imageCount > 0 && (
+                              <div className={`grid gap-1 ${
+                                imageCount === 1 ? 'grid-cols-1' :
+                                imageCount === 2 ? 'grid-cols-2' :
+                                imageCount === 3 ? 'grid-cols-2' :
+                                'grid-cols-2'
+                              }`}>
+                                {images.slice(0, 4).map((attachment, idx) => (
+                                  <div 
+                                    key={attachment.id}
+                                    className={`relative ${
+                                      imageCount === 3 && idx === 0 ? 'col-span-2' : ''
+                                    } ${
+                                      imageCount === 1 ? 'h-96' :
+                                      imageCount === 3 && idx === 0 ? 'h-64' :
+                                      'h-48'
+                                    } overflow-hidden rounded-lg cursor-pointer group`}
+                                    onClick={() => navigate(`/post/${post.id}`, { state: { post } })}
+                                  >
+                                    <img
+                                      src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
+                                      alt={attachment.title}
+                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                    {idx === 3 && imageCount > 4 && (
+                                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-2xl font-bold">
+                                        +{imageCount - 4}
+                                      </div>
+                                    )}
                                   </div>
-                                  <span className="absolute bottom-2 right-2 text-xs bg-black/70 text-white px-2 py-1 rounded flex items-center gap-1">
-                                    <Video className="w-3 h-3" />
-                                    فيديو
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                                ))}
+                              </div>
+                            )}
+                            
+                            {/* Videos */}
+                            {videos.length > 0 && (
+                              <div className={`grid gap-2 ${imageCount > 0 ? 'mt-2' : ''} ${videos.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                                {videos.map((attachment) => (
+                                  <div key={attachment.id} className="relative w-full h-48 bg-black rounded-lg overflow-hidden cursor-pointer group"
+                                       onClick={() => navigate(`/post/${post.id}`, { state: { post } })}>
+                                    <video
+                                      className="w-full h-full object-cover"
+                                      src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
+                                      preload="metadata"
+                                    />
+                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/50 transition-colors">
+                                      <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                                        <div className="w-0 h-0 border-t-6 border-t-transparent border-l-10 border-l-gray-800 border-b-6 border-b-transparent mr-1"></div>
+                                      </div>
+                                    </div>
+                                    <span className="absolute bottom-2 right-2 text-xs bg-black/70 text-white px-2 py-1 rounded flex items-center gap-1">
+                                      <Video className="w-3 h-3" />
+                                      فيديو
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* Post Stats and Actions */}
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pt-2 sm:pt-3 border-t border-gray-200 gap-2">
