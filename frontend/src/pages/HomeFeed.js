@@ -96,9 +96,9 @@ const HomeFeed = () => {
     }, 10000);
     
     return () => clearInterval(interval);
-  }, [user, navigate, sortBy, selectedCategory, selectedPostType]);
+  }, [user, navigate, sortBy, selectedCategory, selectedPostType, fetchPosts]);
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
       const params = { sort_by: sortBy };
