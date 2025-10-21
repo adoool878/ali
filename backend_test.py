@@ -312,29 +312,22 @@ def test_authentication_and_users():
     else:
         results.add_fail("تسجيل دخول admin@test.com", f"Status: {response.status_code if response else 'No response'}")
     
-    # محاولة استخدام مستخدمين admin آخرين كبديل
-    if not admin_token:
-        existing_admin_credentials = [
-            ("admin@example.com", "admin123"),
-            ("test@admin.com", "password123")
-        ]
-    
-    admin_token = None
-    for email, password in existing_admin_credentials:
-        login_data = {"email": email, "password": password}
-        response = test_api_call("POST", "/auth/login", json_data=login_data)
-        if response and response.status_code == 200:
-            token = response.json()["access_token"]
-            # التحقق من دور المستخدم
-            headers = {"Authorization": f"Bearer {token}"}
-            response = test_api_call("GET", "/auth/me", headers=headers)
+        # محاولة استخدام مستخدمين admin آخرين كبديل
+        for email, password in existing_admin_credentials:
+            login_data = {"email": email, "password": password}
+            response = test_api_call("POST", "/auth/login", json_data=login_data)
             if response and response.status_code == 200:
-                user_info = response.json()
-                if user_info.get("role") in ["admin", "moderator"]:
-                    admin_token = token
-                    admin_info = user_info
-                    print(f"✅ تم العثور على مستخدم admin: {email}")
-                    break
+                token = response.json()["access_token"]
+                # التحقق من دور المستخدم
+                headers = {"Authorization": f"Bearer {token}"}
+                response = test_api_call("GET", "/auth/me", headers=headers)
+                if response and response.status_code == 200:
+                    user_info = response.json()
+                    if user_info.get("role") in ["admin", "moderator"]:
+                        admin_token = token
+                        admin_info = user_info
+                        print(f"✅ تم العثور على مستخدم admin بديل: {email}")
+                        break
     
     # الموافقة على المستخدمين الجدد إذا كان لدينا admin
     if admin_token and user1_info and user1_info.get("approval_status") == "pending":
