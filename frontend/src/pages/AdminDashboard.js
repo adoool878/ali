@@ -51,6 +51,7 @@ const AdminDashboard = () => {
     ai_system_prompt: null,
     announcement_enabled: false,
     announcement_text: '',
+    announcement_color: '#6b8afc',
   });
   const [searchEmail, setSearchEmail] = useState('');
   const [loading, setLoading] = useState(false);
