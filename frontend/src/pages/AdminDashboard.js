@@ -441,7 +441,11 @@ const AdminDashboard = () => {
       fetchStaticPages();
       setIsStaticPageDialogOpen(false);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'حدث خطأ');
+      const errorMsg = typeof error.response?.data?.detail === 'string' 
+        ? error.response.data.detail 
+        : 'حدث خطأ في حفظ الصفحة';
+      toast.error(errorMsg);
+      console.error('Save error:', error);
     }
   };
 
