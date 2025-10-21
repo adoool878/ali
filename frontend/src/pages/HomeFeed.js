@@ -133,7 +133,7 @@ const HomeFeed = () => {
   };
 
   const handleQuickPost = async () => {
-    if (!quickPostText.trim() && !quickPostFile) {
+    if (!quickPostText.trim() && quickPostFiles.length === 0) {
       toast.error('يرجى كتابة نص أو إرفاق ملف');
       return;
     }
@@ -152,19 +152,21 @@ const HomeFeed = () => {
 
       const { data: newPost } = await axiosInstance.post('/posts', postData);
 
-      // Upload file if exists
-      if (quickPostFile) {
-        const formData = new FormData();
-        formData.append('file', quickPostFile);
-        
-        await axiosInstance.post(`/posts/${newPost.id}/attachments/upload`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+      // Upload files if exists
+      if (quickPostFiles.length > 0) {
+        for (const file of quickPostFiles) {
+          const formData = new FormData();
+          formData.append('file', file);
+          
+          await axiosInstance.post(`/posts/${newPost.id}/attachments/upload`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+          });
+        }
       }
 
       toast.success('تم نشر المنشور بنجاح!');
       setQuickPostText('');
-      setQuickPostFile(null);
+      setQuickPostFiles([]);
       setQuickPostType('post');
       fetchPosts();
     } catch (error) {
