@@ -363,36 +363,70 @@ const HomeFeed = () => {
                 </CardContent>
               </Card>
 
-              {/* Navigation Menu */}
+              {/* Categories - Dynamic from DB */}
               <Card className="shadow-sm">
                 <CardHeader className="pb-2 px-3 sm:px-6">
-                  <CardTitle className="text-xs sm:text-sm font-semibold text-gray-700">الأقسام</CardTitle>
+                  <CardTitle className="text-xs sm:text-sm font-semibold text-gray-700">الفئات</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
                   <nav className="space-y-1 p-2">
-                    {SIDEBAR_MENU.map((item) => (
+                    <button
+                      onClick={() => {
+                        setSelectedCategory('all');
+                        setIsSidebarOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
+                        selectedCategory === 'all'
+                          ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
+                          : 'text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      <HomeIcon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                      <span className="text-xs sm:text-sm truncate">الكل</span>
+                    </button>
+                    {categories.map((category) => (
                       <button
-                        key={item.id}
+                        key={category.id}
                         onClick={() => {
-                          if (item.path) {
-                            navigate(item.path);
-                          } else if (item.category) {
-                            setSelectedCategory(item.category);
-                            setSelectedPostType('all');
-                          }
-                          setIsSidebarOpen(false); // Close sidebar on mobile
+                          setSelectedCategory(category.id);
+                          setSelectedPostType('all'); // Show all types in this category
+                          setIsSidebarOpen(false);
                         }}
                         className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
-                          (item.category && selectedCategory === item.category) || 
-                          (item.id === 'home' && !item.category)
+                          selectedCategory === category.id
                             ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
                             : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
-                        <item.icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                        <span className="text-xs sm:text-sm truncate">{item.label}</span>
+                        <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                        <span className="text-xs sm:text-sm truncate">{CATEGORY_LABELS[category.name] || category.name}</span>
                       </button>
                     ))}
+                  </nav>
+                </CardContent>
+              </Card>
+
+              {/* Quick Links */}
+              <Card className="shadow-sm">
+                <CardHeader className="pb-2 px-3 sm:px-6">
+                  <CardTitle className="text-xs sm:text-sm font-semibold text-gray-700">روابط سريعة</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <nav className="space-y-1 p-2">
+                    <button
+                      onClick={() => navigate('/ai')}
+                      className="w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm text-gray-700 hover:bg-gray-50"
+                    >
+                      <Brain className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                      <span className="text-xs sm:text-sm truncate">مساعد ذكي</span>
+                    </button>
+                    <button
+                      onClick={() => navigate('/knowledge')}
+                      className="w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm text-gray-700 hover:bg-gray-50"
+                    >
+                      <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                      <span className="text-xs sm:text-sm truncate">قاعدة المعرفة</span>
+                    </button>
                   </nav>
                 </CardContent>
               </Card>
