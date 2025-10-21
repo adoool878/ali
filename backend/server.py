@@ -900,20 +900,27 @@ async def get_posts(
         sort_field = "created_at"
         sort_order = -1
     
-    posts = await db.posts.find(query, {"_id": 0}).sort(sort_field, sort_order).to_list(100)
+    # جلب المنشورات مع الترتيب: المثبتة أولاً ثم حسب sort_field
+    posts = await db.posts.find(query, {"_id": 0}).sort([
+        ("is_pinned", -1),  # المثبتة أولاً
+        (sort_field, sort_order)  # ثم الترتيب المطلوب
+    ]).to_list(100)
     
     for post in posts:
         post["created_at"] = datetime.fromisoformat(post["created_at"])
         post["updated_at"] = datetime.fromisoformat(post["updated_at"])
+        if post.get("pinned_at"):
+            post["pinned_at"] = datetime.fromisoformat(post["pinned_at"])
         author = await db.users.find_one({"id": post["author_id"]}, {"_id": 0, "email": 1, "name": 1, "avatar": 1})
         if author:
             post["author_email"] = author.get("email")
             post["author_name"] = author.get("name")
             post["author_avatar"] = author.get("avatar")
         
-        # تأكد من وجود views_count و comments_count
+        # تأكد من وجود views_count و comments_count و is_pinned
         post.setdefault("views_count", 0)
         post.setdefault("comments_count", 0)
+        post.setdefault("is_pinned", False)
         
         # جلب reactions للمنشور
         reactions = await db.reactions.find({"post_id": post["id"]}, {"_id": 0}).to_list(None)
