@@ -192,7 +192,7 @@ const CreatePost = () => {
               </div>
 
               <div>
-                <Label htmlFor="body">المحتوى (Markdown) *</Label>
+                <Label htmlFor="body">نص المنشور *</Label>
                 <Textarea
                   id="body"
                   data-testid="post-body-input"
@@ -201,53 +201,45 @@ const CreatePost = () => {
                   onChange={(e) => setFormData({ ...formData, body_markdown: e.target.value })}
                   className="mt-2"
                   rows={12}
-                  placeholder="اكتب محتوى المنشور بصيغة Markdown"
+                  placeholder={
+                    formData.post_type === 'question' 
+                      ? 'اكتب تفاصيل استفسارك هنا...'
+                      : formData.post_type === 'discussion'
+                      ? 'اكتب موضوع المناقشة وأفكارك...'
+                      : 'اكتب محتوى المنشور هنا... (يمكنك استخدام Markdown للتنسيق)'
+                  }
                 />
-                <p className="text-sm text-gray-500 mt-1">
-                  يمكنك استخدام Markdown للتنسيق: **نص عريض** *نص مائل* # عنوان
-                </p>
+                {formData.post_type === 'post' && (
+                  <p className="text-sm text-gray-500 mt-1">
+                    يمكنك استخدام Markdown للتنسيق: **نص عريض** *نص مائل* # عنوان
+                  </p>
+                )}
               </div>
 
-              <div>
-                <Label htmlFor="category">الفئة</Label>
-                <Select value={formData.category_id} onValueChange={(value) => setFormData({ ...formData, category_id: value })}>
-                  <SelectTrigger className="mt-2" data-testid="category-select">
-                    <SelectValue placeholder="اختر فئة" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id}>
-                        {CATEGORY_LABELS[cat.name] || cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label htmlFor="tags">الوسوم</Label>
-                <Input
-                  id="tags"
-                  data-testid="tags-input"
-                  type="text"
-                  value={formData.tags}
-                  onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                  className="mt-2"
-                  placeholder="وسما1, وسما2, وسما3"
-                />
-                <p className="text-sm text-gray-500 mt-1">افصل بين الوسوم بفاصلة</p>
-              </div>
-
-              <div>
-                <Label htmlFor="visibility">الظهور</Label>
-                <Select value={formData.visibility} onValueChange={(value) => setFormData({ ...formData, visibility: value })}>
-                  <SelectTrigger className="mt-2" data-testid="visibility-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="members">للأعضاء فقط</SelectItem>
-                    <SelectItem value="public">عام</SelectItem>
-                  </SelectContent>
+              {/* الفئة - تظهر فقط للمنشورات العادية */}
+              {formData.post_type === 'post' && (
+                <div>
+                  <Label htmlFor="category">الفئة *</Label>
+                  <Select 
+                    value={formData.category_id} 
+                    onValueChange={(value) => setFormData({ ...formData, category_id: value })}
+                  >
+                    <SelectTrigger className="mt-2" data-testid="category-select">
+                      <SelectValue placeholder="اختر فئة" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id}>
+                          {CATEGORY_LABELS[cat.name] || cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-sm text-gray-500 mt-1">
+                    اختر الفئة المناسبة لتنظيم المنشور
+                  </p>
+                </div>
+              )}
                 </Select>
               </div>
 
