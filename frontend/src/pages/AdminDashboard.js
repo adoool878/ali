@@ -388,6 +388,84 @@ const AdminDashboard = () => {
     }
   };
 
+  // Static Pages Functions
+  const fetchStaticPages = async () => {
+    try {
+      const { data } = await axiosInstance.get('/static-pages');
+      setStaticPages(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleCreateStaticPage = () => {
+    setEditingStaticPage(null);
+    setStaticPageForm({
+      title: '',
+      content: '',
+      slug: '',
+      is_active: true
+    });
+    setIsStaticPageDialogOpen(true);
+  };
+
+  const handleEditStaticPage = (page) => {
+    setEditingStaticPage(page);
+    setStaticPageForm({
+      title: page.title,
+      content: page.content,
+      slug: page.slug,
+      is_active: page.is_active
+    });
+    setIsStaticPageDialogOpen(true);
+  };
+
+  const handleSaveStaticPage = async () => {
+    try {
+      const payload = {
+        title: staticPageForm.title,
+        content: staticPageForm.content,
+        slug: staticPageForm.slug,
+        is_active: staticPageForm.is_active
+      };
+
+      if (editingStaticPage) {
+        await axiosInstance.put(`/static-pages/${editingStaticPage.id}`, payload);
+        toast.success('تم تحديث الصفحة');
+      } else {
+        await axiosInstance.post('/static-pages', payload);
+        toast.success('تم إنشاء الصفحة');
+      }
+
+      fetchStaticPages();
+      setIsStaticPageDialogOpen(false);
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
+  const handleDeleteStaticPage = async (pageId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذه الصفحة؟')) return;
+    
+    try {
+      await axiosInstance.delete(`/static-pages/${pageId}`);
+      toast.success('تم حذف الصفحة');
+      fetchStaticPages();
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
+  const handleToggleStaticPage = async (pageId) => {
+    try {
+      const { data } = await axiosInstance.post(`/static-pages/${pageId}/toggle`);
+      toast.success(data.is_active ? 'تم تفعيل الصفحة' : 'تم إلغاء تفعيل الصفحة');
+      fetchStaticPages();
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50" data-testid="admin-dashboard">
       <div className="max-w-7xl mx-auto px-4 py-8">
