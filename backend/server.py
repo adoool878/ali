@@ -45,11 +45,15 @@ class AppSettings(BaseModel):
     auto_approve_new_users: bool = Field(default=False)
     onboarding_message: Optional[str] = Field(default="مرحبًا بك في المجتمع!")
     ai_system_prompt: Optional[str] = Field(default=None)
+    announcement_enabled: bool = Field(default=False)
+    announcement_text: Optional[str] = Field(default="")
 
 class AppSettingsUpdate(BaseModel):
     auto_approve: Optional[bool] = None
     onboarding_message: Optional[str] = None
     ai_system_prompt: Optional[str] = None
+    announcement_enabled: Optional[bool] = None
+    announcement_text: Optional[str] = None
 
 class UserBase(BaseModel):
     email: EmailStr
