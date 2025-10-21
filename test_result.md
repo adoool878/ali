@@ -255,7 +255,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Announcement Bar Settings Save"
     - "Announcement Bar Display and Close"
   stuck_tasks: []
   test_all: false
