@@ -533,16 +533,37 @@ const HomeFeed = () => {
                     </div>
                     
                     {quickPostFiles.length > 0 && (
-                      <div className="space-y-1">
-                        <p className="text-xs text-gray-600 font-medium">
+                      <div className="space-y-2 max-h-48 overflow-y-auto">
+                        <p className="text-xs text-gray-600 font-medium sticky top-0 bg-white py-1">
                           📎 {quickPostFiles.length} ملف(ات) محدد
                         </p>
-                        {quickPostFiles.map((file, idx) => (
-                          <div key={idx} className="flex items-center justify-between text-xs text-gray-600 bg-gray-50 p-2 rounded">
-                            <span className="truncate flex-1">{file.name}</span>
-                            <span className="text-gray-400 ml-2">({(file.size / (1024 * 1024)).toFixed(2)} MB)</span>
-                          </div>
-                        ))}
+                        <div className="space-y-1">
+                          {quickPostFiles.map((file, idx) => (
+                            <div key={idx} className="flex items-center justify-between gap-2 text-xs text-gray-600 bg-gray-50 p-2 rounded group hover:bg-gray-100 transition-colors">
+                              <div className="flex items-center gap-2 flex-1 min-w-0">
+                                {file.type.startsWith('image/') ? (
+                                  <span className="text-blue-500">🖼️</span>
+                                ) : (
+                                  <span className="text-purple-500">🎥</span>
+                                )}
+                                <span className="truncate flex-1">{file.name}</span>
+                                <span className="text-gray-400 text-[10px] whitespace-nowrap">
+                                  {(file.size / (1024 * 1024)).toFixed(2)} MB
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setQuickPostFiles(quickPostFiles.filter((_, i) => i !== idx))}
+                                className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 transition-opacity"
+                                title="حذف"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
