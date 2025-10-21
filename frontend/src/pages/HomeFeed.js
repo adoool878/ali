@@ -467,7 +467,13 @@ const HomeFeed = () => {
                       {POST_TYPE_OPTIONS.filter(opt => opt.value !== 'all').map((option) => (
                         <button
                           key={option.value}
-                          onClick={() => setQuickPostType(option.value)}
+                          onClick={() => {
+                            setQuickPostType(option.value);
+                            // Reset category when changing post type
+                            if (option.value !== 'post') {
+                              setQuickPostCategory('');
+                            }
+                          }}
                           className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition-colors whitespace-nowrap flex-shrink-0 ${
                             quickPostType === option.value
                               ? 'bg-[#6b8afc] text-white'
