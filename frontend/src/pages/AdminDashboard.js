@@ -416,7 +416,7 @@ const AdminDashboard = () => {
       title: page.title,
       content: page.content,
       slug: page.slug,
-      is_active: page.is_active
+      is_active: page.is_published || page.is_active
     });
     setIsStaticPageDialogOpen(true);
   };
