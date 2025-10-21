@@ -164,6 +164,7 @@ const HomeFeed = () => {
       setQuickPostText('');
       setQuickPostFiles([]);
       setQuickPostType('post');
+      setQuickPostCategory('');
       
       // تحديث فوري للمنشورات
       await fetchPosts();
