@@ -28,8 +28,6 @@ const CreatePost = () => {
     body_markdown: '',
     post_type: 'post',
     category_id: '',
-    tags: '',
-    visibility: 'members',
   });
   const [attachments, setAttachments] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
