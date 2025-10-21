@@ -57,37 +57,43 @@ const CATEGORY_COLORS = {
     bg: 'bg-blue-100',
     text: 'text-blue-700',
     hover: 'hover:bg-blue-200',
-    selected: 'bg-blue-500 text-white'
+    selected: 'bg-blue-500 text-white',
+    icon: ShoppingCart
   },
   e_marketing: {
     bg: 'bg-purple-100',
     text: 'text-purple-700',
     hover: 'hover:bg-purple-200',
-    selected: 'bg-purple-500 text-white'
+    selected: 'bg-purple-500 text-white',
+    icon: Megaphone
   },
   ai: {
     bg: 'bg-green-100',
     text: 'text-green-700',
     hover: 'hover:bg-green-200',
-    selected: 'bg-green-500 text-white'
+    selected: 'bg-green-500 text-white',
+    icon: Sparkles
   },
   affiliate: {
     bg: 'bg-orange-100',
     text: 'text-orange-700',
     hover: 'hover:bg-orange-200',
-    selected: 'bg-orange-500 text-white'
+    selected: 'bg-orange-500 text-white',
+    icon: DollarSign
   },
   learning: {
     bg: 'bg-pink-100',
     text: 'text-pink-700',
     hover: 'hover:bg-pink-200',
-    selected: 'bg-pink-500 text-white'
+    selected: 'bg-pink-500 text-white',
+    icon: GraduationCap
   },
   useful_links: {
     bg: 'bg-teal-100',
     text: 'text-teal-700',
     hover: 'hover:bg-teal-200',
-    selected: 'bg-teal-500 text-white'
+    selected: 'bg-teal-500 text-white',
+    icon: Link2
   }
 };
 
