@@ -184,6 +184,26 @@ def run_posts_sync_test():
     
     print("\n🚀 بدء اختبار مزامنة المنشورات بين المستخدمين والأدمن...")
     
+    # First: Login as admin to approve users
+    print("\n" + "="*60)
+    print("👑 Setup: Login as Admin First")
+    print("="*60)
+    
+    admin_email = "admin@test.com"
+    admin_password = "admin123"
+    admin_token, admin_info = login_existing_user(admin_email, admin_password)
+    
+    if not admin_token:
+        results.add_fail("Setup: تسجيل دخول admin", "فشل في تسجيل دخول admin@test.com")
+        return
+    
+    # التحقق من أن admin موافق عليه
+    if admin_info.get("approval_status") != "approved":
+        results.add_fail("Setup: حالة موافقة admin", f"admin غير موافق عليه: {admin_info.get('approval_status')}")
+        return
+    
+    results.add_pass("Setup: تسجيل دخول admin")
+    
     # Test 1: Create User Account and Post
     print("\n" + "="*60)
     print("📝 Test 1: Create User Account and Post")
@@ -198,6 +218,16 @@ def run_posts_sync_test():
         return
     
     results.add_pass("Test 1: إنشاء مستخدم اختبار")
+    
+    # الموافقة على المستخدم العادي إذا كان pending
+    if user_info.get("approval_status") == "pending":
+        print(f"\n✅ الموافقة على المستخدم العادي...")
+        if approve_user(admin_token, user_info["id"]):
+            user_info["approval_status"] = "approved"
+            results.add_pass("Test 1: الموافقة على المستخدم")
+        else:
+            results.add_fail("Test 1: الموافقة على المستخدم", "فشل في الموافقة")
+            return
     
     # إنشاء منشور من المستخدم العادي
     print(f"\n📝 إنشاء منشور من المستخدم العادي...")
