@@ -138,7 +138,7 @@ def main():
     for i, post in enumerate(admin_posts[:10]):
         author_email = post.get('author_email', 'غير محدد')
         author_name = post.get('author_name', 'غير محدد')
-        title = post.get('title', 'بدون عنوان')
+        title = post.get('title', 'بدون عنوان') or 'بدون عنوان'
         print(f"   {i+1}. {post['id'][:8]}... - {author_email} - {title[:50]}")
     
     # Step 4: Try to login as a regular user (if exists)
