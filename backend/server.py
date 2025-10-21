@@ -148,6 +148,8 @@ class Post(BaseModel):
     visibility: Literal["public", "members"] = "members"
     views_count: int = Field(default=0)  # عدد المشاهدات
     comments_count: int = Field(default=0)  # عدد التعليقات
+    is_pinned: bool = Field(default=False)  # تثبيت المنشور
+    pinned_at: Optional[datetime] = None  # تاريخ التثبيت
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
