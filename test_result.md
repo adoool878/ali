@@ -240,3 +240,7 @@ agent_communication:
     message: "تم اختبار Backend بنجاح. DELETE /api/posts/{post_id} يعمل بشكل مثالي مع جميع السيناريوهات المطلوبة. التفويضات صحيحة، رسائل الخطأ واضحة، والـ endpoint يتبع المعايير الأمنية. Backend جاهز للإنتاج. يُنصح بإجراء اختبار Frontend للتأكد من التكامل الكامل."
   - agent: "testing"
     message: "تم إجراء اختبار نهائي شامل لجميع ميزات Backend المطلوبة في المراجعة العربية. جميع الاختبارات نجحت (17/17): ✅ Authentication (admin@test.com approved), ✅ Posts (جميع الأنواع + فلترة + حذف), ✅ Comments (إضافة + جلب), ✅ Reactions (إضافة + جلب), ✅ Attachments (صور + فيديو), ✅ AI Assistant (محادثات + ردود عربية). Backend جاهز للإنتاج بشكل كامل."
+  - agent: "user"
+    message: "شريط الإعلانات يتم تفعيله وكتابة النص الاعلاني بعد ثوانٍ يرجع يقفل ويحذف النص الاعلاني ولم يتم التفعيل"
+  - agent: "main"
+    message: "تم تشخيص المشكلة: الـ backend endpoint PATCH /api/settings كان يتجاهل حقول الإعلانات (announcement_enabled, announcement_text, announcement_color) عند الحفظ. تم إصلاح server.py لحفظ هذه الحقول في قاعدة البيانات. الحل: أضافة معالجة الحقول الثلاثة في update_settings function."
