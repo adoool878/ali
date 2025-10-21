@@ -202,7 +202,8 @@ def main():
     failed_downloads = 0
     
     for post_data in posts_with_attachments[:3]:  # اختبار أول 3 منشورات فقط
-        print(f"\n📄 المنشور: {post_data['post_title'][:50]}")
+        title = post_data['post_title'] or 'بدون عنوان'
+        print(f"\n📄 المنشور: {title[:50]}")
         
         for attachment in post_data['attachments'][:2]:  # أول مرفقين من كل منشور
             attachment_id = attachment['id']
