@@ -676,7 +676,10 @@ const HomeFeed = () => {
                             )}
                             {post.category_id && (
                               <Badge variant="secondary" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex">
-                                {CATEGORY_LABELS[post.category_id] || post.category_id}
+                                {(() => {
+                                  const category = categories.find(c => c.id === post.category_id);
+                                  return category ? (CATEGORY_LABELS[category.name] || category.name) : '';
+                                })()}
                               </Badge>
                             )}
                           </div>
