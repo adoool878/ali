@@ -297,7 +297,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Announcement Bar Display and Close"
+    - "Pin/Unpin Posts Endpoints"
+    - "Fast Post Navigation (Twitter-like)"
+    - "Pin/Unpin Posts UI"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
