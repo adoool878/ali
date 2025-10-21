@@ -49,6 +49,8 @@ const AdminDashboard = () => {
     auto_approve_new_users: false,
     onboarding_message: '',
     ai_system_prompt: null,
+    announcement_enabled: false,
+    announcement_text: '',
   });
   const [searchEmail, setSearchEmail] = useState('');
   const [loading, setLoading] = useState(false);
