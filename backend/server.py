@@ -950,6 +950,10 @@ async def get_posts(
             reaction_counts[reaction["reaction_type"]] += 1
         post["reactions"] = reaction_counts
         post["user_reaction"] = None  # لا يمكن معرفة تفاعل المستخدم بدون authentication
+        
+        # جلب المرفقات للمنشور
+        attachments = await db.attachments.find({"post_id": post["id"]}, {"_id": 0}).to_list(None)
+        post["attachments"] = attachments
     
     return posts
 
