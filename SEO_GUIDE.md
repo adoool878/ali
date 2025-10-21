@@ -73,7 +73,7 @@ Sitemap: https://YOUR-ACTUAL-DOMAIN.com/sitemap.xml
 #### **ج) ملف `sitemap.xml`:**
 غير جميع الروابط من:
 ```
-https://rtl-social-hub.preview.emergentagent.com/
+https://arabic-community.preview.emergentagent.com/
 ```
 إلى:
 ```

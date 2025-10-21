@@ -13,4 +13,4 @@ Disallow: /create-post
 Disallow: /pending
 
 # Sitemap location (سيتم تحديثه بعد النشر)
-Sitemap: https://rtl-social-hub.preview.emergentagent.com/sitemap.xml
+Sitemap: https://arabic-community.preview.emergentagent.com/sitemap.xml

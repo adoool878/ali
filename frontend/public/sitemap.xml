@@ -4,7 +4,7 @@
   
   <!-- الصفحة الرئيسية -->
   <url>
-    <loc>https://rtl-social-hub.preview.emergentagent.com/</loc>
+    <loc>https://arabic-community.preview.emergentagent.com/</loc>
     <lastmod>2025-10-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -12,7 +12,7 @@
   
   <!-- صفحة تسجيل الدخول -->
   <url>
-    <loc>https://rtl-social-hub.preview.emergentagent.com/auth</loc>
+    <loc>https://arabic-community.preview.emergentagent.com/auth</loc>
     <lastmod>2025-10-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -20,7 +20,7 @@
   
   <!-- صفحة المنشورات -->
   <url>
-    <loc>https://rtl-social-hub.preview.emergentagent.com/home</loc>
+    <loc>https://arabic-community.preview.emergentagent.com/home</loc>
     <lastmod>2025-10-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
@@ -28,7 +28,7 @@
   
   <!-- صفحة قاعدة المعرفة -->
   <url>
-    <loc>https://rtl-social-hub.preview.emergentagent.com/knowledge-base</loc>
+    <loc>https://arabic-community.preview.emergentagent.com/knowledge-base</loc>
     <lastmod>2025-10-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
