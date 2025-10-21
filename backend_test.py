@@ -656,6 +656,84 @@ def test_attachments_functionality():
         else:
             results.add_fail("تحميل attachment", f"Status: {response.status_code if response else 'No response'}")
 
+def test_ai_assistant_functionality():
+    """اختبار AI Assistant functionality"""
+    
+    print("\n" + "="*60)
+    print("🤖 اختبار AI Assistant")
+    print("="*60)
+    
+    if not user1_token:
+        results.add_fail("اختبار AI Assistant", "لا يوجد token للمستخدم")
+        return
+    
+    headers = {"Authorization": f"Bearer {user1_token}"}
+    
+    # إنشاء محادثة جديدة وإرسال رسالة
+    print("\n💬 اختبار إنشاء محادثة وإرسال رسالة...")
+    
+    ai_request = {
+        "message": "ما هي أفضل استراتيجيات التسويق الرقمي للمتاجر الإلكترونية؟",
+        "category": None,
+        "tags": None
+    }
+    
+    response = test_api_call("POST", "/ai/ask", headers=headers, json_data=ai_request)
+    if response and response.status_code == 200:
+        results.add_pass("إنشاء محادثة وإرسال رسالة")
+        ai_response = response.json()
+        conversation_id = ai_response.get("conversation_id")
+        answer = ai_response.get("answer", "")
+        
+        # التحقق من أن الرد باللغة العربية
+        if any(ord(char) > 127 for char in answer):  # يحتوي على أحرف غير ASCII (عربية)
+            results.add_pass("الرد باللغة العربية")
+        else:
+            results.add_fail("الرد باللغة العربية", "الرد ليس باللغة العربية")
+            
+        print(f"   طول الرد: {len(answer)} حرف")
+    else:
+        results.add_fail("إنشاء محادثة وإرسال رسالة", f"Status: {response.status_code if response else 'No response'}")
+        conversation_id = None
+    
+    # إرسال رسالة أخرى في نفس المحادثة
+    if conversation_id:
+        print("\n🔄 اختبار إرسال رسالة في محادثة موجودة...")
+        
+        ai_request2 = {
+            "message": "هل يمكنك إعطائي مثال عملي؟",
+            "conversation_id": conversation_id
+        }
+        
+        response = test_api_call("POST", "/ai/ask", headers=headers, json_data=ai_request2)
+        if response and response.status_code == 200:
+            results.add_pass("إرسال رسالة في محادثة موجودة")
+        else:
+            results.add_fail("إرسال رسالة في محادثة موجودة", f"Status: {response.status_code if response else 'No response'}")
+    
+    # جلب المحادثات
+    print("\n📋 اختبار جلب المحادثات...")
+    
+    response = test_api_call("GET", "/ai/conversations", headers=headers)
+    if response and response.status_code == 200:
+        results.add_pass("جلب المحادثات")
+        conversations = response.json()
+        print(f"   تم جلب {len(conversations)} محادثة")
+    else:
+        results.add_fail("جلب المحادثات", f"Status: {response.status_code if response else 'No response'}")
+    
+    # جلب رسائل المحادثة
+    if conversation_id:
+        print("\n💬 اختبار جلب رسائل المحادثة...")
+        
+        response = test_api_call("GET", f"/ai/conversations/{conversation_id}/messages", headers=headers)
+        if response and response.status_code == 200:
+            results.add_pass("جلب رسائل المحادثة")
+            messages = response.json()
+            print(f"   تم جلب {len(messages)} رسالة")
+        else:
+            results.add_fail("جلب رسائل المحادثة", f"Status: {response.status_code if response else 'No response'}")
+
 def test_admin_features():
     """اختبار Admin Features"""
     
