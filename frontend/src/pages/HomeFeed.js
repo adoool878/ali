@@ -646,7 +646,7 @@ const HomeFeed = () => {
                           </button>
                           
                           <button
-                            onClick={() => navigate(`/post/${post.id}`)}
+                            onClick={() => navigate(`/post/${post.id}`, { state: { post } })}
                             className="flex items-center gap-1 hover:text-[#6b8afc] transition-colors"
                           >
                             <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -660,7 +660,7 @@ const HomeFeed = () => {
                         </div>
 
                         <Button
-                          onClick={() => navigate(`/post/${post.id}`)}
+                          onClick={() => navigate(`/post/${post.id}`, { state: { post } })}
                           variant="ghost"
                           size="sm"
                           className="text-[#6b8afc] hover:text-[#5a7aec] text-xs sm:text-sm px-2 h-8"
