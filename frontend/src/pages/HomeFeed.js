@@ -665,6 +665,7 @@ const HomeFeed = () => {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 };
