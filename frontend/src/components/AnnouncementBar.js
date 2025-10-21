@@ -69,7 +69,12 @@ const AnnouncementBar = () => {
           }
         `}
       </style>
-      <div className="bg-gradient-to-r from-[#6b8afc] to-[#5a7aec] text-white relative overflow-hidden">
+      <div 
+        className="text-white relative overflow-hidden"
+        style={{
+          background: `linear-gradient(to right, ${announcementColor}, ${adjustColor(announcementColor, -20)})`
+        }}
+      >
         <div className="announcement-ticker">
           <div className="announcement-content py-2 px-4 flex items-center justify-center gap-4">
             {/* Repeat text multiple times for continuous scroll */}
