@@ -96,27 +96,8 @@ const HomeFeed = () => {
       
       const { data } = await axiosInstance.get('/posts', { params });
       
-      // Fetch attachments and reactions for each post
-      const postsWithData = await Promise.all(
-        data.map(async (post) => {
-          try {
-            const [attachmentsRes, reactionsRes] = await Promise.all([
-              axiosInstance.get(`/posts/${post.id}/attachments`),
-              axiosInstance.get(`/posts/${post.id}/reactions`)
-            ]);
-            return { 
-              ...post, 
-              attachments: attachmentsRes.data,
-              reactions: reactionsRes.data.reactions,
-              user_reaction: reactionsRes.data.user_reaction
-            };
-          } catch {
-            return { ...post, attachments: [], reactions: {}, user_reaction: null };
-          }
-        })
-      );
-      
-      setPosts(postsWithData);
+      // Backend already returns attachments and reactions
+      setPosts(data);
       setLoading(false);
     } catch (error) {
       console.error(error);
