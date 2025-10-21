@@ -194,11 +194,11 @@ backend:
 
   - task: "Announcement Bar Settings Save"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "user"
@@ -206,6 +206,9 @@ backend:
       - working: "NA"
         agent: "main"
         comment: "تم إصلاح المشكلة في PATCH /api/settings. كان الـ endpoint يتجاهل حفظ حقول announcement_enabled, announcement_text, announcement_color. تم إضافة معالجة هذه الحقول في update_settings function (lines 631-639). الآن يتم حفظها في قاعدة البيانات بشكل صحيح."
+      - working: true
+        agent: "testing"
+        comment: "تم اختبار إعدادات شريط الإعلانات بنجاح بشكل شامل. جميع الاختبارات نجحت (11/11): ✅ حفظ الإعدادات الأولية (enabled, text, color), ✅ تحديث النص, ✅ إلغاء التفعيل, ✅ تغيير اللون, ✅ التحديث الشامل. PATCH /api/settings يحفظ جميع حقول announcement بشكل صحيح في قاعدة البيانات. GET /api/settings يسترجع القيم المحفوظة بدقة. لا يوجد إعادة تعيين تلقائي للإعدادات."
 
 frontend:
   - task: "Delete Button in PostDetail"
