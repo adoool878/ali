@@ -47,6 +47,7 @@ class AppSettings(BaseModel):
     ai_system_prompt: Optional[str] = Field(default=None)
     announcement_enabled: bool = Field(default=False)
     announcement_text: Optional[str] = Field(default="")
+    announcement_color: Optional[str] = Field(default="#6b8afc")
 
 class AppSettingsUpdate(BaseModel):
     auto_approve: Optional[bool] = None
@@ -54,6 +55,7 @@ class AppSettingsUpdate(BaseModel):
     ai_system_prompt: Optional[str] = None
     announcement_enabled: Optional[bool] = None
     announcement_text: Optional[str] = None
+    announcement_color: Optional[str] = None
 
 class UserBase(BaseModel):
     email: EmailStr
