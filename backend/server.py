@@ -893,7 +893,8 @@ async def get_posts(
     tag: Optional[str] = None, 
     visibility: Optional[str] = None,
     post_type: Optional[str] = None,  # post, question, discussion
-    sort_by: Optional[str] = "newest"  # newest, most_viewed, most_engaged
+    sort_by: Optional[str] = "newest",  # newest, most_viewed, most_engaged
+    current_user: Optional[dict] = Depends(get_current_user_optional)
 ):
     query = {"is_published": True}
     if category:
@@ -950,7 +951,16 @@ async def get_posts(
         for reaction in reactions:
             reaction_counts[reaction["reaction_type"]] += 1
         post["reactions"] = reaction_counts
-        post["user_reaction"] = None  # لا يمكن معرفة تفاعل المستخدم بدون authentication
+        
+        # Get user's reaction if authenticated
+        if current_user:
+            user_reaction = await db.reactions.find_one({
+                "post_id": post["id"],
+                "user_id": current_user["id"]
+            })
+            post["user_reaction"] = user_reaction["reaction_type"] if user_reaction else None
+        else:
+            post["user_reaction"] = None
         
         # جلب المرفقات للمنشور
         attachments = await db.attachments.find({"post_id": post["id"]}, {"_id": 0}).to_list(None)
