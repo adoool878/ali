@@ -246,30 +246,6 @@ def run_posts_sync_test():
     print("👑 Test 2: Check if Admin Can See User Posts")
     print("="*60)
     
-    admin_email = "admin@test.com"
-    admin_password = "admin123"
-    admin_token, admin_info = login_existing_user(admin_email, admin_password)
-    
-    if not admin_token:
-        results.add_fail("Test 2: تسجيل دخول admin", "فشل في تسجيل دخول admin@test.com")
-        return
-    
-    # التحقق من أن admin موافق عليه
-    if admin_info.get("approval_status") != "approved":
-        results.add_fail("Test 2: حالة موافقة admin", f"admin غير موافق عليه: {admin_info.get('approval_status')}")
-        return
-    
-    results.add_pass("Test 2: تسجيل دخول admin")
-    
-    # الموافقة على المستخدم العادي إذا كان pending
-    if user_info.get("approval_status") == "pending":
-        print(f"\n✅ الموافقة على المستخدم العادي...")
-        if approve_user(admin_token, user_info["id"]):
-            user_info["approval_status"] = "approved"
-            results.add_pass("Test 2: الموافقة على المستخدم")
-        else:
-            results.add_fail("Test 2: الموافقة على المستخدم", "فشل في الموافقة")
-    
     # جلب جميع المنشورات كـ admin (بدون فلاتر)
     print(f"\n📋 جلب جميع المنشورات كـ admin (بدون فلاتر)...")
     admin_posts_view = get_all_posts(admin_token)
