@@ -427,21 +427,21 @@ const AdminDashboard = () => {
         title: staticPageForm.title,
         content: staticPageForm.content,
         slug: staticPageForm.slug,
-        is_active: staticPageForm.is_active
+        is_published: staticPageForm.is_active
       };
 
       if (editingStaticPage) {
-        await axiosInstance.put(`/static-pages/${editingStaticPage.id}`, payload);
+        await axiosInstance.put(`/admin/pages/${editingStaticPage.id}`, payload);
         toast.success('تم تحديث الصفحة');
       } else {
-        await axiosInstance.post('/static-pages', payload);
+        await axiosInstance.post('/admin/pages', payload);
         toast.success('تم إنشاء الصفحة');
       }
 
       fetchStaticPages();
       setIsStaticPageDialogOpen(false);
     } catch (error) {
-      toast.error('حدث خطأ');
+      toast.error(error.response?.data?.detail || 'حدث خطأ');
     }
   };
 
@@ -449,18 +449,8 @@ const AdminDashboard = () => {
     if (!window.confirm('هل أنت متأكد من حذف هذه الصفحة؟')) return;
     
     try {
-      await axiosInstance.delete(`/static-pages/${pageId}`);
+      await axiosInstance.delete(`/admin/pages/${pageId}`);
       toast.success('تم حذف الصفحة');
-      fetchStaticPages();
-    } catch (error) {
-      toast.error('حدث خطأ');
-    }
-  };
-
-  const handleToggleStaticPage = async (pageId) => {
-    try {
-      const { data } = await axiosInstance.post(`/static-pages/${pageId}/toggle`);
-      toast.success(data.is_active ? 'تم تفعيل الصفحة' : 'تم إلغاء تفعيل الصفحة');
       fetchStaticPages();
     } catch (error) {
       toast.error('حدث خطأ');
