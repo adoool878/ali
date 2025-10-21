@@ -32,7 +32,12 @@ import {
   Search,
   Video,
   Menu,
-  X
+  X,
+  ShoppingCart,
+  Megaphone,
+  DollarSign,
+  Link2,
+  Package
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
