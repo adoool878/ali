@@ -1135,6 +1135,52 @@ async def delete_post(post_id: str, user: dict = Depends(get_current_user)):
     
     return {"message": "تم حذف المنشور بنجاح"}
 
+@api_router.post("/posts/{post_id}/pin")
+async def pin_post(post_id: str, user: dict = Depends(require_admin)):
+    """
+    تثبيت منشور - متاح للمشرف فقط
+    """
+    # التحقق من وجود المنشور
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    
+    # تثبيت المنشور
+    await db.posts.update_one(
+        {"id": post_id},
+        {
+            "$set": {
+                "is_pinned": True,
+                "pinned_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    return {"message": "تم تثبيت المنشور بنجاح"}
+
+@api_router.delete("/posts/{post_id}/pin")
+async def unpin_post(post_id: str, user: dict = Depends(require_admin)):
+    """
+    إلغاء تثبيت منشور - متاح للمشرف فقط
+    """
+    # التحقق من وجود المنشور
+    post = await db.posts.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="المنشور غير موجود")
+    
+    # إلغاء تثبيت المنشور
+    await db.posts.update_one(
+        {"id": post_id},
+        {
+            "$set": {
+                "is_pinned": False,
+                "pinned_at": None
+            }
+        }
+    )
+    
+    return {"message": "تم إلغاء تثبيت المنشور بنجاح"}
+
 @api_router.get("/posts/{post_id}/comments", response_model=List[CommentResponse])
 async def get_comments(post_id: str):
     comments = await db.comments.find({"post_id": post_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
