@@ -687,6 +687,10 @@ const HomeFeed = () => {
                                       src={`${process.env.REACT_APP_BACKEND_URL}/api/attachments/${attachment.id}/download`}
                                       alt={attachment.title}
                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                      onError={(e) => {
+                                        e.target.style.display = 'none';
+                                        e.target.parentElement.style.display = 'none';
+                                      }}
                                     />
                                     {idx === 3 && imageCount > 4 && (
                                       <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-2xl font-bold">
