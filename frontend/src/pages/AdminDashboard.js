@@ -79,6 +79,17 @@ const AdminDashboard = () => {
     gender: 'male'
   });
 
+  // Static Pages states
+  const [staticPages, setStaticPages] = useState([]);
+  const [isStaticPageDialogOpen, setIsStaticPageDialogOpen] = useState(false);
+  const [editingStaticPage, setEditingStaticPage] = useState(null);
+  const [staticPageForm, setStaticPageForm] = useState({
+    title: '',
+    content: '',
+    slug: '',
+    is_active: true
+  });
+
   // Reset Password states
   const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
   const [resetPasswordUserId, setResetPasswordUserId] = useState(null);
