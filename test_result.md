@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "تحسين سرعة فتح المنشورات (مثل تويتر) + إضافة ميزة تثبيت المنشورات للأدمن"
+user_problem_statement: "إضافة صور متعددة في المنشور (مثل تويتر) + روابط التواصل الاجتماعي في Footer مع إمكانية التفعيل/التعطيل"
 
 backend:
   - task: "Authentication System"
