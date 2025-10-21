@@ -243,6 +243,18 @@ backend:
         agent: "main"
         comment: "تم إضافة social_links في AppSettings model (facebook, twitter, instagram, linkedin, youtube, tiktok, snapchat, whatsapp). كل رابط له url و enabled. تم تعديل AppSettingsUpdate و update_settings endpoint لدعم social_links."
 
+  - task: "Attachment Download Debug"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "تم تشخيص مشكلة ERR_ABORTED في تحميل المرفقات بشكل شامل. اختبار 7 مرفقات من أنواع مختلفة (PNG, JPEG, MP4) بأحجام متنوعة (70 bytes إلى 403KB). جميع الاختبارات نجحت 100%. Backend يعمل بشكل مثالي: GET /api/attachments/{id}/download يعيد Status 200، Content-Type صحيح، وحجم البيانات صحيح. الملفات موجودة في /app/backend/uploads/ والـ metadata صحيح في MongoDB. المشكلة ليست في Backend."
+
 frontend:
   - task: "Delete Button in PostDetail"
     implemented: true
