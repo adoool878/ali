@@ -265,6 +265,30 @@ frontend:
         agent: "user"
         comment: "تم اختبار شريط الإعلانات من قبل المستخدم. النظام يعمل بشكل صحيح - التفعيل، النص، واللون يتم حفظهم وعرضهم بشكل صحيح."
 
+  - task: "Fast Post Navigation (Twitter-like)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/HomeFeed.js, /app/frontend/src/pages/PostDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تحسين سرعة فتح المنشورات: (1) HomeFeed يمرر بيانات المنشور عبر navigation state, (2) PostDetail يستخدم البيانات الممررة فوراً بدلاً من إعادة التحميل، يجلب التعليقات والتفاصيل الإضافية في الخلفية، (3) إضافة badge 📌 للمنشورات المثبتة."
+
+  - task: "Pin/Unpin Posts UI"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/PostDetail.js, /app/frontend/src/pages/AdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة زر تثبيت/إلغاء التثبيت في PostDetail (للأدمن فقط) مع أيقونات Pin/PinOff. تم إضافة زر تثبيت/إلغاء في AdminDashboard ضمن جدول المنشورات. تم إضافة Badge 📌 للمنشورات المثبتة في HomeFeed و PostDetail."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
