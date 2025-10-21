@@ -54,7 +54,8 @@ def get_all_posts_with_attachments(token):
                     "post_title": post.get("title", "بدون عنوان"),
                     "attachments": attachments
                 })
-                print(f"📎 المنشور '{post.get('title', 'بدون عنوان')[:50]}': {len(attachments)} مرفق")
+                title = post.get('title') or 'بدون عنوان'
+                print(f"📎 المنشور '{title[:50]}': {len(attachments)} مرفق")
     
     return posts_with_attachments
 
