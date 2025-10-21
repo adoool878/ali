@@ -288,12 +288,36 @@ def test_authentication_and_users():
             user2_token = login_response2["access_token"]
             user2_info = login_response2["user"]
     
-    # محاولة استخدام مستخدم admin موجود
-    existing_admin_credentials = [
-        ("admin@test.com", "admin123"),
-        ("admin@example.com", "admin123"),
-        ("test@admin.com", "password123")
-    ]
+    # اختبار تسجيل دخول admin المطلوب في المراجعة
+    print("\n👑 اختبار تسجيل دخول admin@test.com...")
+    
+    admin_login_data = {"email": "admin@test.com", "password": "admin123"}
+    response = test_api_call("POST", "/auth/login", json_data=admin_login_data)
+    if response and response.status_code == 200:
+        token = response.json()["access_token"]
+        # التحقق من دور المستخدم
+        headers = {"Authorization": f"Bearer {token}"}
+        response = test_api_call("GET", "/auth/me", headers=headers)
+        if response and response.status_code == 200:
+            user_info = response.json()
+            if user_info.get("role") in ["admin", "moderator"] and user_info.get("approval_status") == "approved":
+                admin_token = token
+                admin_info = user_info
+                results.add_pass("تسجيل دخول admin@test.com مع التحقق من approved")
+                print(f"✅ تم تسجيل دخول admin بنجاح - الدور: {user_info.get('role')}, الحالة: {user_info.get('approval_status')}")
+            else:
+                results.add_fail("تسجيل دخول admin@test.com", f"المستخدم ليس admin أو غير موافق عليه - الدور: {user_info.get('role')}, الحالة: {user_info.get('approval_status')}")
+        else:
+            results.add_fail("التحقق من معلومات admin", f"Status: {response.status_code if response else 'No response'}")
+    else:
+        results.add_fail("تسجيل دخول admin@test.com", f"Status: {response.status_code if response else 'No response'}")
+    
+    # محاولة استخدام مستخدمين admin آخرين كبديل
+    if not admin_token:
+        existing_admin_credentials = [
+            ("admin@example.com", "admin123"),
+            ("test@admin.com", "password123")
+        ]
     
     admin_token = None
     for email, password in existing_admin_credentials:
