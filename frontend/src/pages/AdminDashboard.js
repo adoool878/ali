@@ -919,6 +919,165 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
+          {/* Static Pages Tab */}
+          <TabsContent value="static-pages" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>الصفحات الثابتة</CardTitle>
+                    <CardDescription>إدارة صفحات الموقع الثابتة مثل سياسة الخصوصية وشروط الاستخدام</CardDescription>
+                  </div>
+                  <Dialog open={isStaticPageDialogOpen} onOpenChange={setIsStaticPageDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        onClick={handleCreateStaticPage}
+                        data-testid="create-static-page-btn"
+                        className="gap-2 bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
+                      >
+                        <Plus className="w-4 h-4" />
+                        صفحة جديدة
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>{editingStaticPage ? 'تعديل الصفحة' : 'صفحة جديدة'}</DialogTitle>
+                        <DialogDescription>
+                          إنشاء أو تعديل صفحة ثابتة في الموقع
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div>
+                          <Label htmlFor="static-page-title">عنوان الصفحة *</Label>
+                          <Input
+                            id="static-page-title"
+                            data-testid="static-page-title-input"
+                            value={staticPageForm.title}
+                            onChange={(e) => setStaticPageForm({ ...staticPageForm, title: e.target.value })}
+                            placeholder="مثال: سياسة الخصوصية"
+                            className="mt-2"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="static-page-slug">الرابط (Slug) *</Label>
+                          <Input
+                            id="static-page-slug"
+                            data-testid="static-page-slug-input"
+                            value={staticPageForm.slug}
+                            onChange={(e) => setStaticPageForm({ ...staticPageForm, slug: e.target.value })}
+                            placeholder="مثال: privacy-policy"
+                            className="mt-2"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            سيكون الرابط: /page/{staticPageForm.slug}
+                          </p>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="static-page-content">المحتوى (Markdown) *</Label>
+                          <Textarea
+                            id="static-page-content"
+                            data-testid="static-page-content-input"
+                            value={staticPageForm.content}
+                            onChange={(e) => setStaticPageForm({ ...staticPageForm, content: e.target.value })}
+                            placeholder="اكتب محتوى الصفحة بصيغة Markdown..."
+                            rows={15}
+                            className="mt-2"
+                          />
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="static-page-active"
+                            checked={staticPageForm.is_active}
+                            onCheckedChange={(checked) => setStaticPageForm({ ...staticPageForm, is_active: checked })}
+                          />
+                          <Label htmlFor="static-page-active">صفحة مفعلة</Label>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsStaticPageDialogOpen(false)}>
+                          إلغاء
+                        </Button>
+                        <Button
+                          onClick={handleSaveStaticPage}
+                          data-testid="save-static-page-btn"
+                          className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
+                        >
+                          حفظ
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {staticPages.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <File className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                    <p>لا توجد صفحات ثابتة</p>
+                    <p className="text-sm mt-2">ابدأ بإضافة صفحات مثل سياسة الخصوصية وشروط الاستخدام</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {staticPages.map((page) => (
+                      <Card key={page.id} className={!page.is_active ? 'opacity-50' : ''} data-testid={`static-page-${page.id}`}>
+                        <CardContent className="py-4">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-lg font-semibold">{page.title}</h3>
+                                <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                                  /{page.slug}
+                                </span>
+                                {!page.is_active && (
+                                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                                    غير مفعّل
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600 line-clamp-2">{page.content.substring(0, 150)}...</p>
+                              <p className="text-xs text-gray-400 mt-2">
+                                آخر تحديث: {new Date(page.updated_at).toLocaleDateString('ar-EG')}
+                              </p>
+                            </div>
+                            <div className="flex gap-2 mr-4">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleToggleStaticPage(page.id)}
+                                data-testid={`toggle-static-page-${page.id}`}
+                              >
+                                <Power className={`w-4 h-4 ${page.is_active ? 'text-green-600' : 'text-gray-400'}`} />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditStaticPage(page)}
+                                data-testid={`edit-static-page-${page.id}`}
+                              >
+                                <Edit className="w-4 h-4 text-blue-600" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteStaticPage(page.id)}
+                                data-testid={`delete-static-page-${page.id}`}
+                              >
+                                <Trash2 className="w-4 h-4 text-red-600" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Settings */}
           <TabsContent value="settings" className="space-y-4">
             <Card>
