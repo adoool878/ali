@@ -76,11 +76,13 @@ const HomeFeed = () => {
   const [selectedPostType, setSelectedPostType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [categories, setCategories] = useState([]);
   
   // Quick Post states
   const [quickPostText, setQuickPostText] = useState('');
   const [quickPostFiles, setQuickPostFiles] = useState([]);
   const [quickPostType, setQuickPostType] = useState('post');
+  const [quickPostCategory, setQuickPostCategory] = useState('');
   const [isPostingQuick, setIsPostingQuick] = useState(false);
 
   const fetchPosts = useCallback(async () => {
