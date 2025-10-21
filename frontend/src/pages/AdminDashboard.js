@@ -708,16 +708,37 @@ const AdminDashboard = () => {
                             <td className="py-3 px-4">{post.views_count || 0}</td>
                             <td className="py-3 px-4">{post.comments_count || 0}</td>
                             <td className="py-3 px-4">
-                              <Button
-                                onClick={() => handleDeletePost(post.id)}
-                                variant="destructive"
-                                size="sm"
-                                className="gap-2"
-                                data-testid={`delete-post-${post.id}`}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                حذف
-                              </Button>
+                              <div className="flex gap-2">
+                                <Button
+                                  onClick={() => handlePinPost(post.id, post.is_pinned)}
+                                  variant="outline"
+                                  size="sm"
+                                  className="gap-2"
+                                  data-testid={`pin-post-${post.id}`}
+                                >
+                                  {post.is_pinned ? (
+                                    <>
+                                      <Trash2 className="w-4 h-4" />
+                                      إلغاء
+                                    </>
+                                  ) : (
+                                    <>
+                                      📌
+                                      تثبيت
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  onClick={() => handleDeletePost(post.id)}
+                                  variant="destructive"
+                                  size="sm"
+                                  className="gap-2"
+                                  data-testid={`delete-post-${post.id}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  حذف
+                                </Button>
+                              </div>
                             </td>
                           </tr>
                         ))
