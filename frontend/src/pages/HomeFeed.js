@@ -786,9 +786,9 @@ const HomeFeed = () => {
                                 const CategoryIcon = colors.icon;
                                 
                                 return (
-                                  <Badge className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 hidden sm:inline-flex gap-1 ${colors.bg} ${colors.text} border-0`}>
+                                  <Badge className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 inline-flex gap-1 ${colors.bg} ${colors.text} border-0`}>
                                     <CategoryIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                                    {CATEGORY_LABELS[category.name] || category.name}
+                                    <span className="hidden sm:inline">{CATEGORY_LABELS[category.name] || category.name}</span>
                                   </Badge>
                                 );
                               })()
