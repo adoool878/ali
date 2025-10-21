@@ -232,6 +232,18 @@ frontend:
         agent: "main"
         comment: "تم إضافة tab جديد للمنشورات في لوحة التحكم. يعرض جدول بجميع المنشورات مع معلومات (العنوان، الكاتب، التاريخ، المشاهدات، التعليقات) وزر حذف لكل منشور."
 
+  - task: "Announcement Bar Display and Close"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/AnnouncementBar.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "شريط الإعلانات يعرض النص والألوان من الإعدادات. يحتاج اختبار بعد إصلاح Backend للتأكد من أنه يحفظ الإعدادات ويعرضها بشكل صحيح."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
