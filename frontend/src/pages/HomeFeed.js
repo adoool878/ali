@@ -423,24 +423,33 @@ const HomeFeed = () => {
                       <HomeIcon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                       <span className="text-xs sm:text-sm truncate">الكل</span>
                     </button>
-                    {categories.map((category) => (
-                      <button
-                        key={category.id}
-                        onClick={() => {
-                          setSelectedCategory(category.id);
-                          setSelectedPostType('all'); // Show all types in this category
-                          setIsSidebarOpen(false);
-                        }}
-                        className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
-                          selectedCategory === category.id
-                            ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
-                            : 'text-gray-700 hover:bg-gray-50'
-                        }`}
-                      >
-                        <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                        <span className="text-xs sm:text-sm truncate">{CATEGORY_LABELS[category.name] || category.name}</span>
-                      </button>
-                    ))}
+                    {categories.map((category) => {
+                      const colors = CATEGORY_COLORS[category.name] || {
+                        bg: 'bg-gray-100',
+                        text: 'text-gray-700',
+                        hover: 'hover:bg-gray-200',
+                        selected: 'bg-gray-500 text-white'
+                      };
+                      
+                      return (
+                        <button
+                          key={category.id}
+                          onClick={() => {
+                            setSelectedCategory(category.id);
+                            setSelectedPostType('all');
+                            setIsSidebarOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
+                            selectedCategory === category.id
+                              ? colors.selected
+                              : `${colors.bg} ${colors.text} ${colors.hover}`
+                          }`}
+                        >
+                          <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                          <span className="text-xs sm:text-sm truncate font-medium">{CATEGORY_LABELS[category.name] || category.name}</span>
+                        </button>
+                      );
+                    })}
                   </nav>
                 </CardContent>
               </Card>
