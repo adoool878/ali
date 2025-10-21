@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, axiosInstance } from '../App';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Textarea } from '../components/ui/textarea.jsx';
 import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
-import { ArrowLeft, MessageSquare, Download, Image as ImageIcon, FileText, Video, User as UserIcon, Trash2, Share2, Copy, ThumbsUp, Eye } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { ArrowLeft, MessageSquare, Download, Image as ImageIcon, FileText, Video, User as UserIcon, Trash2, Share2, Copy, ThumbsUp, Eye, Pin, PinOff } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
@@ -13,13 +14,14 @@ import { toast } from 'sonner';
 const PostDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
-  const [post, setPost] = useState(null);
+  const [post, setPost] = useState(location.state?.post || null); // استخدم البيانات الممررة أولاً
   const [postAuthor, setPostAuthor] = useState(null);
   const [comments, setComments] = useState([]);
   const [attachments, setAttachments] = useState([]);
   const [newComment, setNewComment] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!location.state?.post); // إذا كانت البيانات موجودة، لا نحتاج loading
   const [reactions, setReactions] = useState({ like: 0, love: 0, fire: 0, idea: 0, clap: 0 });
   const [userReaction, setUserReaction] = useState(null);
 
@@ -31,10 +33,22 @@ const PostDetail = () => {
       return;
     }
 
-    fetchPost();
+    // إذا لم تكن البيانات موجودة، اجلبها من الـ API
+    if (!post) {
+      fetchPost();
+    } else {
+      // إذا كانت البيانات موجودة، استخدم البيانات من المنشور مباشرة
+      setReactions(post.reactions || { like: 0, love: 0, fire: 0, idea: 0, clap: 0 });
+      setUserReaction(post.user_reaction);
+    }
+    
     fetchComments();
     fetchAttachments();
-    fetchReactions();
+    
+    // جلب reactions محدثة في الخلفية
+    if (post) {
+      fetchReactions();
+    }
     
     // تسجيل المشاهدة
     registerView();
