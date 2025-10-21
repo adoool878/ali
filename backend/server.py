@@ -1273,8 +1273,8 @@ async def upload_attachment(
     # Determine file kind and validate size
     mime = file.content_type or "application/octet-stream"
     if mime.startswith("image/"):
-        if file_size > 5 * 1024 * 1024:
-            raise HTTPException(status_code=400, detail="حجم الصورة يجب أن يكون أقل من 5MB")
+        if file_size > 15 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="حجم الصورة يجب أن يكون أقل من 15MB")
         kind = "image"
     elif mime == "application/pdf":
         if file_size > 20 * 1024 * 1024:
