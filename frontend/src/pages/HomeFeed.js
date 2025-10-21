@@ -419,24 +419,28 @@ const HomeFeed = () => {
                 </CardHeader>
                 <CardContent className="p-0">
                   <nav className="space-y-1 p-2">
-                    {POST_TYPE_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        onClick={() => {
-                          setSelectedPostType(option.value);
-                          setSelectedCategory('all');
-                          setIsSidebarOpen(false); // Close sidebar on mobile
-                        }}
-                        className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
-                          selectedPostType === option.value
-                            ? 'bg-[#6b8afc]/10 text-[#6b8afc] font-semibold'
-                            : 'text-gray-700 hover:bg-gray-50'
-                        }`}
-                      >
-                        <option.icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                        <span className="text-xs sm:text-sm truncate">{option.label}</span>
-                      </button>
-                    ))}
+                    {POST_TYPE_OPTIONS.map((option) => {
+                      const colors = POST_TYPE_COLORS[option.value] || POST_TYPE_COLORS.all;
+                      
+                      return (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            setSelectedPostType(option.value);
+                            setSelectedCategory('all');
+                            setIsSidebarOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 rounded-lg transition-colors text-sm ${
+                            selectedPostType === option.value
+                              ? colors.selected
+                              : `${colors.bg} ${colors.text} ${colors.hover}`
+                          }`}
+                        >
+                          <option.icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                          <span className="text-xs sm:text-sm truncate font-medium">{option.label}</span>
+                        </button>
+                      );
+                    })}
                   </nav>
                 </CardContent>
               </Card>
