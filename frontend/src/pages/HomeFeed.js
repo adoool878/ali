@@ -85,6 +85,18 @@ const HomeFeed = () => {
   const [quickPostCategory, setQuickPostCategory] = useState('');
   const [isPostingQuick, setIsPostingQuick] = useState(false);
 
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const { data } = await axiosInstance.get('/categories');
+        setCategories(data);
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+    fetchCategories();
+  }, []);
+
   const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
