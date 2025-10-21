@@ -653,6 +653,10 @@ async def update_settings(data: AppSettingsUpdate, user: dict = Depends(require_
     if data.announcement_color is not None:
         update_data["announcement_color"] = data.announcement_color
     
+    # Handle social_links
+    if data.social_links is not None:
+        update_data["social_links"] = data.social_links
+    
     if update_data:
         await db.app_settings.update_one({"id": 1}, {"$set": update_data}, upsert=True)
     
