@@ -79,7 +79,7 @@ const HomeFeed = () => {
   
   // Quick Post states
   const [quickPostText, setQuickPostText] = useState('');
-  const [quickPostFile, setQuickPostFile] = useState(null);
+  const [quickPostFiles, setQuickPostFiles] = useState([]);
   const [quickPostType, setQuickPostType] = useState('post');
   const [isPostingQuick, setIsPostingQuick] = useState(false);
 
