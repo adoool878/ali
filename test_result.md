@@ -237,15 +237,18 @@ frontend:
 
   - task: "Announcement Bar Display and Close"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/components/AnnouncementBar.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "شريط الإعلانات يعرض النص والألوان من الإعدادات. يحتاج اختبار بعد إصلاح Backend للتأكد من أنه يحفظ الإعدادات ويعرضها بشكل صحيح."
+      - working: true
+        agent: "user"
+        comment: "تم اختبار شريط الإعلانات من قبل المستخدم. النظام يعمل بشكل صحيح - التفعيل، النص، واللون يتم حفظهم وعرضهم بشكل صحيح."
 
 metadata:
   created_by: "main_agent"
