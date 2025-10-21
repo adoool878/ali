@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "إضافة صور متعددة في المنشور (مثل تويتر) + روابط التواصل الاجتماعي في Footer مع إمكانية التفعيل/التعطيل"
+user_problem_statement: "إصلاح رفع الصور المتعددة من الجوال - الجوال يسمح بصورة واحدة فقط، اللابتوب يسمح بعدة صور"
 
 backend:
   - task: "Authentication System"
