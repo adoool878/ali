@@ -192,6 +192,21 @@ backend:
         agent: "testing"
         comment: "تم اختبار المساعد الذكي بنجاح. إنشاء محادثة جديدة يعمل بشكل مثالي. الرد باللغة العربية يعمل بشكل صحيح (1961 حرف). إرسال رسائل متعددة في نفس المحادثة يعمل بشكل مثالي. النظام يستخدم GPT-4o ويقدم ردود عالية الجودة."
 
+  - task: "Announcement Bar Settings Save"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "شريط الإعلانات يتم تفعيله وكتابة النص لكن بعد ثوانٍ يُغلق تلقائياً ويحذف النص"
+      - working: "NA"
+        agent: "main"
+        comment: "تم إصلاح المشكلة في PATCH /api/settings. كان الـ endpoint يتجاهل حفظ حقول announcement_enabled, announcement_text, announcement_color. تم إضافة معالجة هذه الحقول في update_settings function (lines 631-639). الآن يتم حفظها في قاعدة البيانات بشكل صحيح."
+
 frontend:
   - task: "Delete Button in PostDetail"
     implemented: true
