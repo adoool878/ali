@@ -1016,7 +1016,7 @@ const AdminDashboard = () => {
                 ) : (
                   <div className="space-y-4">
                     {staticPages.map((page) => (
-                      <Card key={page.id} className={!page.is_active ? 'opacity-50' : ''} data-testid={`static-page-${page.id}`}>
+                      <Card key={page.id} className={!page.is_published ? 'opacity-50' : ''} data-testid={`static-page-${page.id}`}>
                         <CardContent className="py-4">
                           <div className="flex justify-between items-start">
                             <div className="flex-1">
@@ -1025,7 +1025,7 @@ const AdminDashboard = () => {
                                 <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                                   /{page.slug}
                                 </span>
-                                {!page.is_active && (
+                                {!page.is_published && (
                                   <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
                                     غير مفعّل
                                   </span>
@@ -1040,10 +1040,11 @@ const AdminDashboard = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => handleToggleStaticPage(page.id)}
-                                data-testid={`toggle-static-page-${page.id}`}
+                                onClick={() => window.open(`/page/${page.slug}`, '_blank')}
+                                title="معاينة"
+                                className="text-[#6b8afc]"
                               >
-                                <Power className={`w-4 h-4 ${page.is_active ? 'text-green-600' : 'text-gray-400'}`} />
+                                <FileText className="w-4 h-4" />
                               </Button>
                               <Button
                                 variant="ghost"
