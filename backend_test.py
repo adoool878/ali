@@ -754,6 +754,246 @@ def test_ai_assistant_functionality():
         else:
             results.add_fail("جلب رسائل المحادثة", f"Status: {response.status_code if response else 'No response'}")
 
+def test_pin_unpin_posts_functionality():
+    """اختبار Pin/Unpin Posts functionality"""
+    
+    print("\n" + "="*60)
+    print("📌 اختبار Pin/Unpin Posts")
+    print("="*60)
+    
+    if not admin_token:
+        print("⚠️ لا يوجد مستخدم admin متاح، سيتم تخطي اختبارات Pin/Unpin")
+        results.add_fail("اختبار Pin/Unpin Posts", "لا يوجد مستخدم admin متاح")
+        return
+    
+    if not user1_token:
+        results.add_fail("اختبار Pin/Unpin Posts", "لا يوجد token للمستخدم")
+        return
+    
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    user_headers = {"Authorization": f"Bearer {user1_token}"}
+    
+    # إنشاء عدة منشورات للاختبار
+    print("\n📝 إنشاء منشورات للاختبار...")
+    
+    post_ids = []
+    post_types = ["post", "question", "discussion"]
+    
+    for i, post_type in enumerate(post_types):
+        post_data = {
+            "title": f"منشور اختبار {i+1} - نوع {post_type}",
+            "body_markdown": f"هذا منشور اختبار رقم {i+1} من نوع {post_type} لاختبار ميزة التثبيت",
+            "post_type": post_type,
+            "visibility": "members"
+        }
+        
+        response = test_api_call("POST", "/posts", headers=user_headers, json_data=post_data)
+        if response and response.status_code == 200:
+            post_id = response.json()["id"]
+            post_ids.append(post_id)
+            print(f"   ✅ تم إنشاء منشور {post_type}: {post_id}")
+        else:
+            results.add_fail(f"إنشاء منشور {post_type}", f"Status: {response.status_code if response else 'No response'}")
+            return
+    
+    if len(post_ids) < 3:
+        results.add_fail("إنشاء منشورات للاختبار", "فشل في إنشاء المنشورات المطلوبة")
+        return
+    
+    # Test 1: Pin a Post
+    print("\n📌 Test 1: اختبار تثبيت منشور...")
+    
+    first_post_id = post_ids[0]
+    response = test_api_call("POST", f"/posts/{first_post_id}/pin", headers=admin_headers)
+    if response and response.status_code == 200:
+        results.add_pass("تثبيت منشور")
+        print(f"   ✅ تم تثبيت المنشور: {first_post_id}")
+    else:
+        results.add_fail("تثبيت منشور", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    # التحقق من أن المنشور المثبت يظهر أولاً
+    print("\n🔍 التحقق من ظهور المنشور المثبت أولاً...")
+    
+    response = test_api_call("GET", "/posts")
+    if response and response.status_code == 200:
+        posts = response.json()
+        if posts and posts[0]["id"] == first_post_id and posts[0].get("is_pinned") == True:
+            results.add_pass("المنشور المثبت يظهر أولاً")
+            print(f"   ✅ المنشور المثبت {first_post_id} يظهر في المقدمة")
+            print(f"   📅 تاريخ التثبيت: {posts[0].get('pinned_at')}")
+        else:
+            results.add_fail("المنشور المثبت يظهر أولاً", "المنشور المثبت لا يظهر في المقدمة")
+    else:
+        results.add_fail("جلب المنشورات للتحقق من التثبيت", f"Status: {response.status_code if response else 'No response'}")
+    
+    # Test 2: Multiple Pinned Posts
+    print("\n📌📌 Test 2: اختبار تثبيت منشورات متعددة...")
+    
+    second_post_id = post_ids[1]
+    third_post_id = post_ids[2]
+    
+    # تثبيت المنشور الثاني
+    response = test_api_call("POST", f"/posts/{second_post_id}/pin", headers=admin_headers)
+    if response and response.status_code == 200:
+        print(f"   ✅ تم تثبيت المنشور الثاني: {second_post_id}")
+    else:
+        results.add_fail("تثبيت المنشور الثاني", f"Status: {response.status_code if response else 'No response'}")
+    
+    # تثبيت المنشور الثالث
+    response = test_api_call("POST", f"/posts/{third_post_id}/pin", headers=admin_headers)
+    if response and response.status_code == 200:
+        results.add_pass("تثبيت منشورات متعددة")
+        print(f"   ✅ تم تثبيت المنشور الثالث: {third_post_id}")
+    else:
+        results.add_fail("تثبيت المنشور الثالث", f"Status: {response.status_code if response else 'No response'}")
+    
+    # التحقق من أن جميع المنشورات المثبتة تظهر في المقدمة
+    print("\n🔍 التحقق من ظهور جميع المنشورات المثبتة في المقدمة...")
+    
+    response = test_api_call("GET", "/posts")
+    if response and response.status_code == 200:
+        posts = response.json()
+        pinned_posts = [post for post in posts if post.get("is_pinned") == True]
+        non_pinned_posts = [post for post in posts if post.get("is_pinned") != True]
+        
+        if len(pinned_posts) >= 3:
+            # التحقق من أن المنشورات المثبتة تأتي قبل غير المثبتة
+            first_non_pinned_index = next((i for i, post in enumerate(posts) if not post.get("is_pinned")), len(posts))
+            last_pinned_index = next((i for i, post in enumerate(reversed(posts)) if post.get("is_pinned")), -1)
+            last_pinned_index = len(posts) - 1 - last_pinned_index if last_pinned_index != -1 else -1
+            
+            if first_non_pinned_index > last_pinned_index or first_non_pinned_index == len(posts):
+                results.add_pass("المنشورات المثبتة تظهر قبل غير المثبتة")
+                print(f"   ✅ {len(pinned_posts)} منشورات مثبتة تظهر في المقدمة")
+            else:
+                results.add_fail("ترتيب المنشورات المثبتة", "المنشورات المثبتة لا تظهر جميعها في المقدمة")
+        else:
+            results.add_fail("عدد المنشورات المثبتة", f"متوقع 3 منشورات مثبتة، وُجد {len(pinned_posts)}")
+    else:
+        results.add_fail("جلب المنشورات للتحقق من التثبيت المتعدد", f"Status: {response.status_code if response else 'No response'}")
+    
+    # Test 3: Unpin a Post
+    print("\n📌❌ Test 3: اختبار إلغاء تثبيت منشور...")
+    
+    response = test_api_call("DELETE", f"/posts/{second_post_id}/pin", headers=admin_headers)
+    if response and response.status_code == 200:
+        results.add_pass("إلغاء تثبيت منشور")
+        print(f"   ✅ تم إلغاء تثبيت المنشور: {second_post_id}")
+    else:
+        results.add_fail("إلغاء تثبيت منشور", f"Status: {response.status_code if response else 'No response'}")
+    
+    # التحقق من أن المنشور لم يعد مثبتاً
+    print("\n🔍 التحقق من إلغاء التثبيت...")
+    
+    response = test_api_call("GET", "/posts")
+    if response and response.status_code == 200:
+        posts = response.json()
+        unpinned_post = next((post for post in posts if post["id"] == second_post_id), None)
+        
+        if unpinned_post and unpinned_post.get("is_pinned") == False:
+            results.add_pass("التحقق من إلغاء التثبيت")
+            print(f"   ✅ المنشور {second_post_id} لم يعد مثبتاً")
+        else:
+            results.add_fail("التحقق من إلغاء التثبيت", "المنشور ما زال مثبتاً")
+        
+        # التحقق من أن المنشورات الأخرى ما زالت مثبتة
+        remaining_pinned = [post for post in posts if post.get("is_pinned") == True]
+        if len(remaining_pinned) >= 2:
+            results.add_pass("المنشورات الأخرى ما زالت مثبتة")
+            print(f"   ✅ {len(remaining_pinned)} منشورات أخرى ما زالت مثبتة")
+        else:
+            results.add_fail("المنشورات الأخرى ما زالت مثبتة", f"متوقع منشورين مثبتين، وُجد {len(remaining_pinned)}")
+    else:
+        results.add_fail("التحقق من حالة المنشورات بعد إلغاء التثبيت", f"Status: {response.status_code if response else 'No response'}")
+    
+    # Test 4: Pin with Different Post Types
+    print("\n📌🔍 Test 4: اختبار التثبيت مع فلترة حسب نوع المنشور...")
+    
+    # فلترة المنشورات حسب النوع والتحقق من ظهور المثبتة أولاً
+    for post_type in ["post", "question", "discussion"]:
+        print(f"\n   🔍 اختبار فلترة نوع {post_type}...")
+        
+        response = test_api_call("GET", f"/posts?post_type={post_type}")
+        if response and response.status_code == 200:
+            filtered_posts = response.json()
+            pinned_in_type = [post for post in filtered_posts if post.get("is_pinned") == True]
+            
+            if filtered_posts:
+                # التحقق من أن المنشورات المثبتة من هذا النوع تظهر أولاً
+                first_post_pinned = filtered_posts[0].get("is_pinned", False) if pinned_in_type else True
+                if first_post_pinned or not pinned_in_type:
+                    print(f"     ✅ فلترة {post_type}: المنشورات المثبتة تظهر أولاً ({len(pinned_in_type)} مثبت)")
+                else:
+                    results.add_fail(f"فلترة {post_type}", "المنشورات المثبتة لا تظهر أولاً")
+            else:
+                print(f"     ℹ️ لا توجد منشورات من نوع {post_type}")
+        else:
+            results.add_fail(f"فلترة نوع {post_type}", f"Status: {response.status_code if response else 'No response'}")
+    
+    results.add_pass("التثبيت مع فلترة أنواع المنشورات")
+    
+    # Test 5: Authorization
+    print("\n🔒 Test 5: اختبار التفويضات...")
+    
+    # محاولة تثبيت منشور بدون صلاحيات admin
+    print("   🚫 محاولة تثبيت منشور بدون صلاحيات admin...")
+    
+    response = test_api_call("POST", f"/posts/{post_ids[0]}/pin", headers=user_headers)
+    if response and response.status_code == 403:
+        results.add_pass("منع التثبيت بدون صلاحيات admin")
+        print("     ✅ تم منع التثبيت بدون صلاحيات admin")
+    else:
+        results.add_fail("منع التثبيت بدون صلاحيات admin", f"Status: {response.status_code if response else 'No response'}")
+    
+    # محاولة إلغاء تثبيت منشور بدون صلاحيات admin
+    print("   🚫 محاولة إلغاء تثبيت منشور بدون صلاحيات admin...")
+    
+    response = test_api_call("DELETE", f"/posts/{post_ids[0]}/pin", headers=user_headers)
+    if response and response.status_code == 403:
+        results.add_pass("منع إلغاء التثبيت بدون صلاحيات admin")
+        print("     ✅ تم منع إلغاء التثبيت بدون صلاحيات admin")
+    else:
+        results.add_fail("منع إلغاء التثبيت بدون صلاحيات admin", f"Status: {response.status_code if response else 'No response'}")
+    
+    # اختبار مع منشور غير موجود
+    print("   🚫 اختبار تثبيت منشور غير موجود...")
+    
+    fake_post_id = "non-existent-post-id"
+    response = test_api_call("POST", f"/posts/{fake_post_id}/pin", headers=admin_headers)
+    if response and response.status_code == 404:
+        results.add_pass("التعامل مع منشور غير موجود")
+        print("     ✅ تم التعامل بشكل صحيح مع منشور غير موجود")
+    else:
+        results.add_fail("التعامل مع منشور غير موجود", f"Status: {response.status_code if response else 'No response'}")
+    
+    # اختبار الترتيب مع معاملات sort_by مختلفة
+    print("\n📊 اختبار الترتيب مع المنشورات المثبتة...")
+    
+    for sort_by in ["newest", "most_viewed", "most_engaged"]:
+        print(f"   📊 اختبار ترتيب {sort_by}...")
+        
+        response = test_api_call("GET", f"/posts?sort_by={sort_by}")
+        if response and response.status_code == 200:
+            posts = response.json()
+            if posts:
+                # التحقق من أن المنشورات المثبتة تظهر أولاً حتى مع الترتيب
+                pinned_posts = [post for post in posts if post.get("is_pinned") == True]
+                if pinned_posts:
+                    first_non_pinned_index = next((i for i, post in enumerate(posts) if not post.get("is_pinned")), len(posts))
+                    if first_non_pinned_index >= len(pinned_posts):
+                        print(f"     ✅ ترتيب {sort_by}: المنشورات المثبتة تظهر أولاً")
+                    else:
+                        results.add_fail(f"ترتيب {sort_by}", "المنشورات المثبتة لا تظهر أولاً")
+                else:
+                    print(f"     ℹ️ لا توجد منشورات مثبتة في ترتيب {sort_by}")
+        else:
+            results.add_fail(f"ترتيب {sort_by}", f"Status: {response.status_code if response else 'No response'}")
+    
+    results.add_pass("الترتيب مع المنشورات المثبتة")
+    
+    print("\n✅ انتهى اختبار Pin/Unpin Posts بنجاح!")
+
 def test_admin_features():
     """اختبار Admin Features"""
     
