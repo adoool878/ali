@@ -1249,6 +1249,66 @@ const AdminDashboard = () => {
                   </div>
                 </div>
 
+                {/* Social Media Links Section */}
+                <div className="space-y-4 pt-6 border-t">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    📱 روابط التواصل الاجتماعي
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    أضف روابط حساباتك على منصات التواصل الاجتماعي. سيتم عرض الروابط المُفعّلة في أسفل الموقع.
+                  </p>
+                  
+                  {['facebook', 'twitter', 'instagram', 'linkedin', 'youtube', 'tiktok', 'snapchat', 'whatsapp'].map((platform) => {
+                    const platformLabels = {
+                      facebook: 'Facebook',
+                      twitter: 'Twitter (X)',
+                      instagram: 'Instagram',
+                      linkedin: 'LinkedIn',
+                      youtube: 'YouTube',
+                      tiktok: 'TikTok',
+                      snapchat: 'Snapchat',
+                      whatsapp: 'WhatsApp'
+                    };
+                    
+                    const socialData = settings.social_links?.[platform] || { url: '', enabled: false };
+                    
+                    return (
+                      <div key={platform} className="flex items-center gap-3 p-3 border rounded-lg">
+                        <Switch
+                          checked={socialData.enabled}
+                          onCheckedChange={(checked) =>
+                            setSettings({
+                              ...settings,
+                              social_links: {
+                                ...settings.social_links,
+                                [platform]: { ...socialData, enabled: checked }
+                              }
+                            })
+                          }
+                        />
+                        <div className="flex-1">
+                          <Label className="text-sm font-medium">{platformLabels[platform]}</Label>
+                          <Input
+                            value={socialData.url}
+                            onChange={(e) =>
+                              setSettings({
+                                ...settings,
+                                social_links: {
+                                  ...settings.social_links,
+                                  [platform]: { ...socialData, url: e.target.value }
+                                }
+                              })
+                            }
+                            placeholder={`https://...`}
+                            className="mt-1"
+                            disabled={!socialData.enabled}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
                 <Button
                   onClick={handleUpdateSettings}
                   data-testid="save-settings-btn"
