@@ -55,14 +55,19 @@ const CreatePost = () => {
     setIsSubmitting(true);
 
     try {
-      const tagsArray = formData.tags
-        .split(',')
-        .map((t) => t.trim())
-        .filter((t) => t);
+      // تحديد category_id حسب نوع المنشور
+      let category_id = null;
+      if (formData.post_type === 'post' && formData.category_id) {
+        category_id = formData.category_id;
+      }
 
       const { data } = await axiosInstance.post('/posts', {
-        ...formData,
-        tags: tagsArray,
+        title: formData.title,
+        body_markdown: formData.body_markdown,
+        post_type: formData.post_type,
+        category_id: category_id,
+        tags: [],
+        visibility: 'members',
       });
 
       // Upload attachments if any
