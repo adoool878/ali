@@ -192,10 +192,32 @@ const PostDetail = () => {
     }
   };
 
+  const handlePinPost = async () => {
+    try {
+      if (post.is_pinned) {
+        await axiosInstance.delete(`/posts/${id}/pin`);
+        toast.success('تم إلغاء تثبيت المنشور');
+        setPost({ ...post, is_pinned: false });
+      } else {
+        await axiosInstance.post(`/posts/${id}/pin`);
+        toast.success('تم تثبيت المنشور بنجاح');
+        setPost({ ...post, is_pinned: true });
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'حدث خطأ في تثبيت المنشور');
+    }
+  };
+
   // التحقق من صلاحية الحذف
   const canDeletePost = () => {
     if (!user || !post) return false;
     return user.id === post.author_id || user.role === 'admin';
+  };
+
+  // التحقق من صلاحية التثبيت
+  const canPinPost = () => {
+    if (!user || !post) return false;
+    return user.role === 'admin' || user.role === 'moderator';
   };
 
   const handleShare = (platform) => {
