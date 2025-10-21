@@ -52,6 +52,16 @@ const AdminDashboard = () => {
     announcement_enabled: false,
     announcement_text: '',
     announcement_color: '#6b8afc',
+    social_links: {
+      facebook: { url: '', enabled: false },
+      twitter: { url: '', enabled: false },
+      instagram: { url: '', enabled: false },
+      linkedin: { url: '', enabled: false },
+      youtube: { url: '', enabled: false },
+      tiktok: { url: '', enabled: false },
+      snapchat: { url: '', enabled: false },
+      whatsapp: { url: '', enabled: false }
+    }
   });
   const [searchEmail, setSearchEmail] = useState('');
   const [loading, setLoading] = useState(false);
