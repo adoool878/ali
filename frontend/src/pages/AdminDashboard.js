@@ -484,7 +484,7 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full md:w-auto md:inline-grid grid-cols-4 gap-2">
+          <TabsList className="grid w-full md:w-auto md:inline-grid grid-cols-5 gap-2">
             <TabsTrigger value="users" data-testid="tab-users">
               <Users className="w-4 h-4 ml-2" />
               المستخدمون
@@ -496,6 +496,10 @@ const AdminDashboard = () => {
             <TabsTrigger value="knowledge" data-testid="tab-knowledge">
               <BookOpen className="w-4 h-4 ml-2" />
               قاعدة المعرفة
+            </TabsTrigger>
+            <TabsTrigger value="static-pages" data-testid="tab-static-pages">
+              <File className="w-4 h-4 ml-2" />
+              الصفحات الثابتة
             </TabsTrigger>
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 ml-2" />
