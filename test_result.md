@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "إصلاح شريط الإعلانات: يتم تفعيله وكتابة النص لكن بعد ثوانٍ يُغلق تلقائياً ويحذف النص ولم يتم التفعيل"
+user_problem_statement: "تحسين سرعة فتح المنشورات (مثل تويتر) + إضافة ميزة تثبيت المنشورات للأدمن"
 
 backend:
   - task: "Authentication System"
