@@ -439,8 +439,11 @@ const HomeFeed = () => {
                         bg: 'bg-gray-100',
                         text: 'text-gray-700',
                         hover: 'hover:bg-gray-200',
-                        selected: 'bg-gray-500 text-white'
+                        selected: 'bg-gray-500 text-white',
+                        icon: Package
                       };
+                      
+                      const CategoryIcon = colors.icon;
                       
                       return (
                         <button
@@ -456,7 +459,7 @@ const HomeFeed = () => {
                               : `${colors.bg} ${colors.text} ${colors.hover}`
                           }`}
                         >
-                          <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                          <CategoryIcon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                           <span className="text-xs sm:text-sm truncate font-medium">{CATEGORY_LABELS[category.name] || category.name}</span>
                         </button>
                       );
