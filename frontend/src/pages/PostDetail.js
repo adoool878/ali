@@ -299,19 +299,48 @@ const PostDetail = () => {
                   {formatDate(post.created_at)}
                 </CardDescription>
               </div>
-              {canDeletePost() && (
-                <Button
-                  onClick={handleDeletePost}
-                  variant="destructive"
-                  size="sm"
-                  className="gap-2"
-                  data-testid="delete-post-button"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  حذف
-                </Button>
-              )}
+              <div className="flex gap-2">
+                {canPinPost() && (
+                  <Button
+                    onClick={handlePinPost}
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    data-testid="pin-post-button"
+                  >
+                    {post.is_pinned ? (
+                      <>
+                        <PinOff className="w-4 h-4" />
+                        إلغاء التثبيت
+                      </>
+                    ) : (
+                      <>
+                        <Pin className="w-4 h-4" />
+                        تثبيت
+                      </>
+                    )}
+                  </Button>
+                )}
+                {canDeletePost() && (
+                  <Button
+                    onClick={handleDeletePost}
+                    variant="destructive"
+                    size="sm"
+                    className="gap-2"
+                    data-testid="delete-post-button"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    حذف
+                  </Button>
+                )}
+              </div>
             </div>
+            {/* Badge للمنشورات المثبتة */}
+            {post.is_pinned && (
+              <Badge className="bg-[#6b8afc] text-white mb-4">
+                📌 منشور مثبت
+              </Badge>
+            )}
           </CardHeader>
           <CardContent>
             <div className="prose prose-lg max-w-none" dir="rtl">
