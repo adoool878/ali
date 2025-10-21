@@ -149,9 +149,28 @@ const AIAssistant = () => {
             <ScrollArea className="flex-1 p-6">
               <div className="space-y-4" data-testid="chat-messages">
                 {messages.length === 0 && (
-                  <div className="text-center py-12 text-gray-500">
-                    <Brain className="w-16 h-16 mx-auto mb-4 text-purple-400" />
-                    <p className="text-lg">مرحبًا! كيف يمكنني مساعدتك اليوم؟</p>
+                  <div className="text-center py-12">
+                    <Brain className="w-16 h-16 mx-auto mb-4 text-[#6b8afc]" />
+                    <h2 className="text-2xl font-bold text-gray-800 mb-3">هلا وغلا 👋</h2>
+                    <p className="text-lg text-gray-700 mb-6">أنا مساعد عادل الذكي، كيف أقدر أساعدك اليوم؟</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto text-right">
+                      <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg">
+                        <p className="text-sm font-semibold text-blue-900 mb-1">📢 تسويق واعلانات</p>
+                        <p className="text-xs text-blue-700">خطط تسويقية، حملات إعلانية</p>
+                      </div>
+                      <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg">
+                        <p className="text-sm font-semibold text-purple-900 mb-1">✍️ كتابة محتوى</p>
+                        <p className="text-xs text-purple-700">مقالات، أوصاف منتجات</p>
+                      </div>
+                      <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg">
+                        <p className="text-sm font-semibold text-green-900 mb-1">🛒 تجارة إلكترونية</p>
+                        <p className="text-xs text-green-700">نصائح، استراتيجيات، حلول</p>
+                      </div>
+                      <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-lg">
+                        <p className="text-sm font-semibold text-orange-900 mb-1">🎓 تعليم وإرشاد</p>
+                        <p className="text-xs text-orange-700">شروحات، دروس، استشارات</p>
+                      </div>
+                    </div>
                   </div>
                 )}
 
