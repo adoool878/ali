@@ -48,6 +48,16 @@ class AppSettings(BaseModel):
     announcement_enabled: bool = Field(default=False)
     announcement_text: Optional[str] = Field(default="")
     announcement_color: Optional[str] = Field(default="#6b8afc")
+    social_links: Optional[dict] = Field(default_factory=lambda: {
+        "facebook": {"url": "", "enabled": False},
+        "twitter": {"url": "", "enabled": False},
+        "instagram": {"url": "", "enabled": False},
+        "linkedin": {"url": "", "enabled": False},
+        "youtube": {"url": "", "enabled": False},
+        "tiktok": {"url": "", "enabled": False},
+        "snapchat": {"url": "", "enabled": False},
+        "whatsapp": {"url": "", "enabled": False}
+    })
 
 class AppSettingsUpdate(BaseModel):
     auto_approve: Optional[bool] = None
@@ -56,6 +66,7 @@ class AppSettingsUpdate(BaseModel):
     announcement_enabled: Optional[bool] = None
     announcement_text: Optional[str] = None
     announcement_color: Optional[str] = None
+    social_links: Optional[dict] = None
 
 class UserBase(BaseModel):
     email: EmailStr
