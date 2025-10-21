@@ -605,76 +605,305 @@ def test_reactions_functionality():
         results.add_fail("حذف reaction", f"Status: {response.status_code if response else 'No response'}")
 
 def test_attachments_functionality():
-    """اختبار Attachments functionality"""
+    """اختبار Attachments functionality مع التركيز على مشكلة التحميل"""
     
     print("\n" + "="*60)
-    print("📎 اختبار Attachments")
+    print("📎 اختبار Attachments - Debug Download Issues")
     print("="*60)
     
-    if not user1_token:
-        results.add_fail("اختبار Attachments", "لا يوجد token للمستخدم")
+    if not admin_token:
+        results.add_fail("اختبار Attachments", "لا يوجد admin token للاختبار")
         return
     
-    # إنشاء منشور للاختبار
-    headers = {"Authorization": f"Bearer {user1_token}"}
+    # استخدام admin token للاختبار
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    
+    # Test 1: List All Posts and Find Attachments
+    print("\n📋 Test 1: جلب جميع المنشورات والبحث عن المرفقات...")
+    
+    response = test_api_call("GET", "/posts")
+    if not (response and response.status_code == 200):
+        results.add_fail("جلب المنشورات", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    posts = response.json()
+    print(f"   تم جلب {len(posts)} منشور")
+    
+    # البحث عن منشورات تحتوي على مرفقات
+    posts_with_attachments = []
+    attachment_ids = []
+    
+    for post in posts:
+        post_id = post["id"]
+        response = test_api_call("GET", f"/posts/{post_id}/attachments")
+        if response and response.status_code == 200:
+            attachments = response.json()
+            if attachments:
+                posts_with_attachments.append(post_id)
+                for att in attachments:
+                    attachment_ids.append(att["id"])
+                print(f"   📎 المنشور {post_id}: {len(attachments)} مرفق")
+    
+    print(f"   إجمالي المرفقات الموجودة: {len(attachment_ids)}")
+    
+    if not attachment_ids:
+        # إنشاء منشور جديد مع مرفق للاختبار
+        print("\n📝 إنشاء منشور جديد مع مرفق للاختبار...")
+        
+        post_data = {
+            "title": "منشور اختبار تحميل المرفقات",
+            "body_markdown": "هذا منشور لاختبار مشكلة تحميل المرفقات المبلغ عنها",
+            "post_type": "post",
+            "visibility": "members"
+        }
+        
+        response = test_api_call("POST", "/posts", headers=headers, json_data=post_data)
+        if not (response and response.status_code == 200):
+            results.add_fail("إنشاء منشور للاختبار", "فشل في إنشاء المنشور")
+            return
+        
+        post_id = response.json()["id"]
+        
+        # رفع صورة اختبار
+        print("   🖼️ رفع صورة اختبار...")
+        
+        # إنشاء صورة PNG صغيرة حقيقية
+        fake_image_data = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU77mgAAAABJRU5ErkJggg==")
+        
+        files = {
+            'file': ('test_download_image.png', fake_image_data, 'image/png')
+        }
+        
+        try:
+            url = f"{API_URL}/posts/{post_id}/attachments/upload"
+            response = requests.post(url, headers=headers, files=files, timeout=60)
+            if response and response.status_code == 200:
+                results.add_pass("رفع صورة اختبار")
+                attachment_data = response.json()
+                attachment_ids = [attachment_data.get("id")]
+                print(f"   ✅ تم رفع المرفق: {attachment_ids[0]}")
+            else:
+                results.add_fail("رفع صورة اختبار", f"Status: {response.status_code if response else 'No response'}")
+                return
+        except Exception as e:
+            results.add_fail("رفع صورة اختبار", f"خطأ في الاتصال: {str(e)}")
+            return
+    
+    # Test 2: Download Attachment - Main Test
+    print(f"\n⬇️ Test 2: اختبار تحميل المرفقات ({len(attachment_ids)} مرفق)...")
+    
+    successful_downloads = 0
+    failed_downloads = 0
+    
+    for i, attachment_id in enumerate(attachment_ids[:5]):  # اختبار أول 5 مرفقات فقط
+        print(f"\n   📎 اختبار المرفق {i+1}: {attachment_id}")
+        
+        # التحقق من metadata المرفق أولاً
+        print(f"     🔍 فحص metadata المرفق...")
+        
+        try:
+            # جلب معلومات المرفق من قاعدة البيانات مباشرة
+            import pymongo
+            from motor.motor_asyncio import AsyncIOMotorClient
+            import asyncio
+            
+            async def check_attachment_in_db():
+                mongo_url = "mongodb://localhost:27017"
+                client = AsyncIOMotorClient(mongo_url)
+                db = client["arabic_community"]
+                attachment = await db.attachments.find_one({"id": attachment_id}, {"_id": 0})
+                client.close()
+                return attachment
+            
+            # تشغيل الفحص
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            attachment_doc = loop.run_until_complete(check_attachment_in_db())
+            loop.close()
+            
+            if attachment_doc:
+                print(f"     ✅ المرفق موجود في قاعدة البيانات")
+                print(f"     📄 النوع: {attachment_doc.get('kind')}")
+                print(f"     📏 الحجم: {attachment_doc.get('file_size')} bytes")
+                print(f"     🎭 MIME: {attachment_doc.get('mime_type')}")
+                
+                file_data_field = attachment_doc.get("file_data", "")
+                if len(file_data_field) < 500 and ("/" in file_data_field or file_data_field.endswith(('.mp4', '.mov', '.jpg', '.jpeg', '.png', '.webm', '.pdf'))):
+                    print(f"     💾 نظام الملفات: filename = {file_data_field}")
+                    
+                    # التحقق من وجود الملف
+                    from pathlib import Path
+                    file_path = Path("/app/backend/uploads") / file_data_field
+                    if file_path.exists():
+                        print(f"     ✅ الملف موجود على الخادم: {file_path}")
+                        print(f"     📏 حجم الملف الفعلي: {file_path.stat().st_size} bytes")
+                    else:
+                        print(f"     ❌ الملف غير موجود على الخادم: {file_path}")
+                        results.add_fail(f"وجود الملف {attachment_id}", f"الملف غير موجود: {file_path}")
+                        failed_downloads += 1
+                        continue
+                else:
+                    print(f"     💾 نظام قديم: base64 data ({len(file_data_field)} chars)")
+            else:
+                print(f"     ❌ المرفق غير موجود في قاعدة البيانات")
+                results.add_fail(f"وجود المرفق {attachment_id}", "غير موجود في قاعدة البيانات")
+                failed_downloads += 1
+                continue
+                
+        except Exception as e:
+            print(f"     ❌ خطأ في فحص قاعدة البيانات: {str(e)}")
+        
+        # اختبار تحميل المرفق
+        print(f"     ⬇️ محاولة تحميل المرفق...")
+        
+        try:
+            response = test_api_call("GET", f"/attachments/{attachment_id}/download")
+            
+            if response:
+                print(f"     📊 Status Code: {response.status_code}")
+                print(f"     📋 Headers: {dict(response.headers)}")
+                
+                if response.status_code == 200:
+                    content_length = len(response.content)
+                    content_type = response.headers.get('content-type', 'unknown')
+                    
+                    print(f"     ✅ تحميل ناجح!")
+                    print(f"     📏 حجم المحتوى: {content_length} bytes")
+                    print(f"     🎭 Content-Type: {content_type}")
+                    
+                    # التحقق من أن المحتوى ليس فارغاً
+                    if content_length > 0:
+                        successful_downloads += 1
+                        results.add_pass(f"تحميل المرفق {attachment_id}")
+                    else:
+                        print(f"     ⚠️ المحتوى فارغ!")
+                        results.add_fail(f"تحميل المرفق {attachment_id}", "المحتوى فارغ")
+                        failed_downloads += 1
+                        
+                elif response.status_code == 404:
+                    print(f"     ❌ المرفق غير موجود (404)")
+                    results.add_fail(f"تحميل المرفق {attachment_id}", "404 - المرفق غير موجود")
+                    failed_downloads += 1
+                    
+                elif response.status_code == 500:
+                    print(f"     ❌ خطأ خادم (500)")
+                    try:
+                        error_detail = response.json().get("detail", "خطأ غير محدد")
+                        print(f"     📝 تفاصيل الخطأ: {error_detail}")
+                        results.add_fail(f"تحميل المرفق {attachment_id}", f"500 - {error_detail}")
+                    except:
+                        results.add_fail(f"تحميل المرفق {attachment_id}", "500 - خطأ خادم")
+                    failed_downloads += 1
+                    
+                else:
+                    print(f"     ❌ خطأ غير متوقع: {response.status_code}")
+                    try:
+                        error_text = response.text[:200]
+                        print(f"     📝 نص الاستجابة: {error_text}")
+                    except:
+                        pass
+                    results.add_fail(f"تحميل المرفق {attachment_id}", f"Status: {response.status_code}")
+                    failed_downloads += 1
+            else:
+                print(f"     ❌ لا توجد استجابة من الخادم")
+                results.add_fail(f"تحميل المرفق {attachment_id}", "لا توجد استجابة")
+                failed_downloads += 1
+                
+        except Exception as e:
+            print(f"     ❌ خطأ في الاتصال: {str(e)}")
+            results.add_fail(f"تحميل المرفق {attachment_id}", f"خطأ اتصال: {str(e)}")
+            failed_downloads += 1
+    
+    # Test 3: Create New Post with Image and Test Download
+    print(f"\n📝 Test 3: إنشاء منشور جديد مع صورة واختبار التحميل الفوري...")
+    
+    # إنشاء منشور جديد
     post_data = {
-        "title": "منشور لاختبار المرفقات",
-        "body_markdown": "هذا منشور لاختبار وظائف المرفقات",
+        "title": "اختبار التحميل الفوري للمرفقات",
+        "body_markdown": "هذا منشور لاختبار التحميل الفوري للمرفقات المرفوعة حديثاً",
         "post_type": "post",
         "visibility": "members"
     }
     
     response = test_api_call("POST", "/posts", headers=headers, json_data=post_data)
-    if not (response and response.status_code == 200):
-        results.add_fail("إنشاء منشور للمرفقات", "فشل في إنشاء المنشور")
-        return
+    if response and response.status_code == 200:
+        new_post_id = response.json()["id"]
+        print(f"   ✅ تم إنشاء منشور جديد: {new_post_id}")
+        
+        # رفع صورة جديدة
+        print("   🖼️ رفع صورة جديدة...")
+        
+        # إنشاء صورة أكبر قليلاً للاختبار
+        larger_image_data = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mNkYGBgYGBgYGBgYGBgYAAABQABDQottAAAAABJRU5ErkJggg==")
+        
+        files = {
+            'file': ('fresh_test_image.png', larger_image_data, 'image/png')
+        }
+        
+        try:
+            url = f"{API_URL}/posts/{new_post_id}/attachments/upload"
+            response = requests.post(url, headers=headers, files=files, timeout=60)
+            if response and response.status_code == 200:
+                fresh_attachment_data = response.json()
+                fresh_attachment_id = fresh_attachment_data.get("id")
+                print(f"   ✅ تم رفع المرفق الجديد: {fresh_attachment_id}")
+                
+                # اختبار التحميل الفوري
+                print("   ⬇️ اختبار التحميل الفوري...")
+                
+                response = test_api_call("GET", f"/attachments/{fresh_attachment_id}/download")
+                if response and response.status_code == 200:
+                    content_length = len(response.content)
+                    print(f"   ✅ التحميل الفوري نجح! الحجم: {content_length} bytes")
+                    results.add_pass("التحميل الفوري للمرفق الجديد")
+                else:
+                    print(f"   ❌ فشل التحميل الفوري: Status {response.status_code if response else 'No response'}")
+                    results.add_fail("التحميل الفوري للمرفق الجديد", f"Status: {response.status_code if response else 'No response'}")
+                    
+            else:
+                results.add_fail("رفع المرفق الجديد", f"Status: {response.status_code if response else 'No response'}")
+                
+        except Exception as e:
+            results.add_fail("رفع المرفق الجديد", f"خطأ: {str(e)}")
+    else:
+        results.add_fail("إنشاء منشور جديد للاختبار", f"Status: {response.status_code if response else 'No response'}")
     
-    post_id = response.json()["id"]
-    
-    # رفع صورة (محاكاة)
-    print("\n🖼️ اختبار رفع صورة...")
-    
-    # إنشاء صورة وهمية صغيرة (1x1 pixel PNG)
-    fake_image_data = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU77mgAAAABJRU5ErkJggg==")
-    
-    files = {
-        'file': ('test_image.png', fake_image_data, 'image/png')
-    }
+    # Test 4: Check /app/uploads/ Directory
+    print(f"\n📁 Test 4: فحص مجلد /app/uploads/...")
     
     try:
-        url = f"{API_URL}/posts/{post_id}/attachments/upload"
-        response = requests.post(url, headers=headers, files=files, timeout=60)
-        if response and response.status_code == 200:
-            results.add_pass("رفع صورة")
-            attachment_data = response.json()
-            attachment_id = attachment_data.get("id")
-        else:
-            results.add_fail("رفع صورة", f"Status: {response.status_code if response else 'No response'}")
-            attachment_id = None
-    except Exception as e:
-        results.add_fail("رفع صورة", f"خطأ في الاتصال: {str(e)}")
-        attachment_id = None
-    
-    # جلب مرفقات المنشور
-    print("\n📋 اختبار جلب مرفقات المنشور...")
-    
-    response = test_api_call("GET", f"/posts/{post_id}/attachments")
-    if response and response.status_code == 200:
-        results.add_pass("جلب مرفقات المنشور")
-        attachments = response.json()
-        print(f"   تم جلب {len(attachments)} مرفق")
-    else:
-        results.add_fail("جلب مرفقات المنشور", f"Status: {response.status_code if response else 'No response'}")
-    
-    # تحميل attachment
-    if attachment_id:
-        print("\n⬇️ اختبار تحميل attachment...")
+        from pathlib import Path
+        uploads_dir = Path("/app/backend/uploads")
         
-        response = test_api_call("GET", f"/attachments/{attachment_id}/download")
-        if response and response.status_code == 200:
-            results.add_pass("تحميل attachment")
+        if uploads_dir.exists():
+            files_in_uploads = list(uploads_dir.glob("*"))
+            print(f"   📁 مجلد uploads موجود: {uploads_dir}")
+            print(f"   📄 عدد الملفات: {len(files_in_uploads)}")
+            
+            for file_path in files_in_uploads[:10]:  # أول 10 ملفات
+                if file_path.is_file():
+                    file_size = file_path.stat().st_size
+                    print(f"     📄 {file_path.name}: {file_size} bytes")
+                    
+            results.add_pass("فحص مجلد uploads")
         else:
-            results.add_fail("تحميل attachment", f"Status: {response.status_code if response else 'No response'}")
+            print(f"   ❌ مجلد uploads غير موجود: {uploads_dir}")
+            results.add_fail("فحص مجلد uploads", "المجلد غير موجود")
+            
+    except Exception as e:
+        print(f"   ❌ خطأ في فحص مجلد uploads: {str(e)}")
+        results.add_fail("فحص مجلد uploads", f"خطأ: {str(e)}")
+    
+    # ملخص النتائج
+    print(f"\n📊 ملخص اختبار تحميل المرفقات:")
+    print(f"   ✅ تحميلات ناجحة: {successful_downloads}")
+    print(f"   ❌ تحميلات فاشلة: {failed_downloads}")
+    print(f"   📊 معدل النجاح: {(successful_downloads/(successful_downloads+failed_downloads)*100):.1f}%" if (successful_downloads+failed_downloads) > 0 else "   📊 لا توجد اختبارات")
+    
+    if failed_downloads > 0:
+        results.add_fail("اختبار تحميل المرفقات الشامل", f"{failed_downloads} من {successful_downloads+failed_downloads} تحميلات فشلت")
+    else:
+        results.add_pass("اختبار تحميل المرفقات الشامل")
 
 def test_ai_assistant_functionality():
     """اختبار AI Assistant functionality"""
