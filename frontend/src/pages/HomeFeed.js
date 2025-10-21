@@ -488,13 +488,14 @@ const HomeFeed = () => {
                       <Input
                         type="file"
                         accept="image/*,video/*"
-                        onChange={(e) => setQuickPostFile(e.target.files[0])}
+                        multiple
+                        onChange={(e) => setQuickPostFiles(Array.from(e.target.files))}
                         className="text-xs sm:text-sm flex-1"
                         disabled={isPostingQuick}
                       />
                       <Button
                         onClick={handleQuickPost}
-                        disabled={isPostingQuick || (!quickPostText.trim() && !quickPostFile)}
+                        disabled={isPostingQuick || (!quickPostText.trim() && quickPostFiles.length === 0)}
                         className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white w-full sm:w-auto"
                         size="sm"
                       >
@@ -502,10 +503,18 @@ const HomeFeed = () => {
                       </Button>
                     </div>
                     
-                    {quickPostFile && (
-                      <p className="text-xs text-gray-600 truncate">
-                        📎 {quickPostFile.name} ({(quickPostFile.size / (1024 * 1024)).toFixed(2)} MB)
-                      </p>
+                    {quickPostFiles.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="text-xs text-gray-600 font-medium">
+                          📎 {quickPostFiles.length} ملف(ات) محدد
+                        </p>
+                        {quickPostFiles.map((file, idx) => (
+                          <div key={idx} className="flex items-center justify-between text-xs text-gray-600 bg-gray-50 p-2 rounded">
+                            <span className="truncate flex-1">{file.name}</span>
+                            <span className="text-gray-400 ml-2">({(file.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </CardContent>
