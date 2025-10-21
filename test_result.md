@@ -252,8 +252,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Delete Button in PostDetail"
-    - "Posts Management in Admin Dashboard"
+    - "Announcement Bar Settings Save"
+    - "Announcement Bar Display and Close"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
