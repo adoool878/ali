@@ -178,6 +178,8 @@ class PostResponse(BaseModel):
     comments_count: int = 0
     reactions: Optional[dict] = None  # {"like": 5, "love": 3, ...}
     user_reaction: Optional[str] = None  # تفاعل المستخدم الحالي
+    is_pinned: bool = False  # تثبيت المنشور
+    pinned_at: Optional[datetime] = None  # تاريخ التثبيت
     created_at: datetime
     updated_at: datetime
 
