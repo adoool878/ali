@@ -121,6 +121,14 @@ const AdminDashboard = () => {
     fetchKnowledgeBase();
     fetchCategories();
     fetchStaticPages();
+    
+    // Auto-refresh every 15 seconds
+    const interval = setInterval(() => {
+      fetchUsers();
+      fetchPosts();
+    }, 15000);
+    
+    return () => clearInterval(interval);
   }, [user, navigate]);
 
   const fetchUsers = async (status = '') => {
