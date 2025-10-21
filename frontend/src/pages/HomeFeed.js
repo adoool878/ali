@@ -484,23 +484,52 @@ const HomeFeed = () => {
                       disabled={isPostingQuick}
                     />
                     
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-                      <Input
-                        type="file"
-                        accept="image/*,video/*"
-                        multiple
-                        onChange={(e) => setQuickPostFiles(Array.from(e.target.files))}
-                        className="text-xs sm:text-sm flex-1"
-                        disabled={isPostingQuick}
-                      />
-                      <Button
-                        onClick={handleQuickPost}
-                        disabled={isPostingQuick || (!quickPostText.trim() && quickPostFiles.length === 0)}
-                        className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white w-full sm:w-auto"
-                        size="sm"
-                      >
-                        {isPostingQuick ? 'جاري النشر...' : 'نشر'}
-                      </Button>
+                    <div className="space-y-2">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                        <div className="flex-1 flex gap-2">
+                          <input
+                            type="file"
+                            id="quick-post-files"
+                            accept="image/*,video/*"
+                            multiple
+                            onChange={(e) => {
+                              const newFiles = Array.from(e.target.files);
+                              setQuickPostFiles([...quickPostFiles, ...newFiles]);
+                              e.target.value = ''; // Reset input for re-selection
+                            }}
+                            className="hidden"
+                            disabled={isPostingQuick}
+                          />
+                          <label
+                            htmlFor="quick-post-files"
+                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-50 transition-colors text-xs sm:text-sm"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            {quickPostFiles.length === 0 ? 'اختر صور/فيديو' : `أضف المزيد (${quickPostFiles.length})`}
+                          </label>
+                          {quickPostFiles.length > 0 && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setQuickPostFiles([])}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            >
+                              مسح الكل
+                            </Button>
+                          )}
+                        </div>
+                        <Button
+                          onClick={handleQuickPost}
+                          disabled={isPostingQuick || (!quickPostText.trim() && quickPostFiles.length === 0)}
+                          className="bg-[#6b8afc] hover:bg-[#5a7aec] text-white w-full sm:w-auto"
+                          size="sm"
+                        >
+                          {isPostingQuick ? 'جاري النشر...' : 'نشر'}
+                        </Button>
+                      </div>
                     </div>
                     
                     {quickPostFiles.length > 0 && (
