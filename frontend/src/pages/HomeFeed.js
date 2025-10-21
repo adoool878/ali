@@ -129,12 +129,19 @@ const HomeFeed = () => {
 
     setIsPostingQuick(true);
     try {
+      // Validation: منشور عادي يجب أن يكون له فئة
+      if (quickPostType === 'post' && !quickPostCategory) {
+        toast.error('يرجى اختيار الفئة للمنشور');
+        setIsPostingQuick(false);
+        return;
+      }
+      
       // Create post
       const postData = {
         title: null,
         body_markdown: quickPostText.trim() || 'منشور سريع',
         post_type: quickPostType,
-        category_id: null,
+        category_id: quickPostType === 'post' ? quickPostCategory : null,
         tags: [],
         visibility: 'members'
       };
