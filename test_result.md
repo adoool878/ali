@@ -209,6 +209,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "تم اختبار إعدادات شريط الإعلانات بنجاح بشكل شامل. جميع الاختبارات نجحت (11/11): ✅ حفظ الإعدادات الأولية (enabled, text, color), ✅ تحديث النص, ✅ إلغاء التفعيل, ✅ تغيير اللون, ✅ التحديث الشامل. PATCH /api/settings يحفظ جميع حقول announcement بشكل صحيح في قاعدة البيانات. GET /api/settings يسترجع القيم المحفوظة بدقة. لا يوجد إعادة تعيين تلقائي للإعدادات."
+      - working: true
+        agent: "user"
+        comment: "تم اختبار شريط الإعلانات - يعمل بشكل ممتاز"
 
 frontend:
   - task: "Delete Button in PostDetail"
