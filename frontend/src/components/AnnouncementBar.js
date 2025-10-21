@@ -37,6 +37,16 @@ const AnnouncementBar = () => {
     sessionStorage.setItem('announcement_dismissed', 'true');
   };
 
+  // Helper function to darken color
+  const adjustColor = (color, amount) => {
+    const clamp = (num) => Math.min(Math.max(num, 0), 255);
+    const num = parseInt(color.replace('#', ''), 16);
+    const r = clamp((num >> 16) + amount);
+    const g = clamp(((num >> 8) & 0x00FF) + amount);
+    const b = clamp((num & 0x0000FF) + amount);
+    return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+  };
+
   if (!announcement || !isVisible || isDismissed) {
     return null;
   }
