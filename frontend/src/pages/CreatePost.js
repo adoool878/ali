@@ -52,6 +52,13 @@ const CreatePost = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Validation: منشور عادي يجب أن يكون له فئة
+    if (formData.post_type === 'post' && !formData.category_id) {
+      toast.error('يرجى اختيار الفئة للمنشور');
+      return;
+    }
+    
     setIsSubmitting(true);
 
     try {
