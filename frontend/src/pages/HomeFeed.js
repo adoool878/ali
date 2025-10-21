@@ -90,10 +90,10 @@ const HomeFeed = () => {
     }
     fetchPosts();
     
-    // Auto-refresh posts every 30 seconds
+    // Auto-refresh posts every 10 seconds
     const interval = setInterval(() => {
       fetchPosts();
-    }, 30000);
+    }, 10000);
     
     return () => clearInterval(interval);
   }, [user, navigate, sortBy, selectedCategory, selectedPostType]);
