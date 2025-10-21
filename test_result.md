@@ -243,6 +243,18 @@ backend:
         agent: "main"
         comment: "تم إضافة social_links في AppSettings model (facebook, twitter, instagram, linkedin, youtube, tiktok, snapchat, whatsapp). كل رابط له url و enabled. تم تعديل AppSettingsUpdate و update_settings endpoint لدعم social_links."
 
+  - task: "Posts Synchronization Between Users"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "🎉 تم اختبار مزامنة المنشورات بنجاح كامل. اختبار شامل للسيناريو المحدد في المراجعة العاجلة: ✅ إنشاء مستخدم test-user@test.com وإنشاء منشور 'منشور من مستخدم عادي', ✅ تسجيل دخول admin@test.com والتحقق من رؤية منشور المستخدم (مرئي بنجاح), ✅ إنشاء منشور من الأدمن 'منشور من الأدمن', ✅ التحقق من رؤية منشور الأدمن للمستخدم (مرئي بنجاح). النتيجة: لا توجد مشكلة في مزامنة المنشورات. جميع المنشورات المنشورة (is_published=true) مرئية لجميع المستخدمين الموافق عليهم. لا يوجد فلترة حسب author_id. GET /api/posts يعمل بشكل صحيح مع الفلاتر المختلفة (visibility, post_type, sort_by). المشكلة المبلغ عنها غير موجودة في Backend."
+
   - task: "Attachment Download Debug"
     implemented: true
     working: true
