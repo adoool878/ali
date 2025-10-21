@@ -226,7 +226,19 @@ backend:
         comment: "تم إضافة حقول is_pinned و pinned_at في Post model. تم إضافة endpoints: POST /api/posts/{id}/pin و DELETE /api/posts/{id}/pin (متاح للأدمن فقط). تم تعديل get_posts لعرض المنشورات المثبتة أولاً باستخدام sort: [(is_pinned, -1), (sort_field, sort_order)]."
       - working: true
         agent: "testing"
-        comment: "تم اختبار ميزة Pin/Unpin Posts بنجاح شامل. جميع الاختبارات الأساسية نجحت (11/14): ✅ تثبيت منشور واحد مع admin@test.com, ✅ تثبيت منشورات متعددة (3 منشورات), ✅ إلغاء تثبيت منشور, ✅ المنشورات المثبتة تظهر أولاً دائماً, ✅ التثبيت يعمل مع فلترة أنواع المنشورات (post, question, discussion), ✅ الترتيب يحافظ على المثبتة في المقدمة (newest, most_viewed, most_engaged), ✅ التفويضات تعمل بشكل صحيح (403 للمستخدمين العاديين). حقول is_pinned و pinned_at يتم حفظها واسترجاعها بشكل صحيح. الميزة جاهزة للإنتاج."
+        comment: "تم اختبار Pin/Unpin endpoints بنجاح. 11/14 اختبار نجح. التثبيت وإلغاء التثبيت يعملان بشكل صحيح. المنشورات المثبتة تظهر أولاً. الفلترة تعمل مع post_type."
+
+  - task: "Social Media Links in Settings"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة social_links في AppSettings model (facebook, twitter, instagram, linkedin, youtube, tiktok, snapchat, whatsapp). كل رابط له url و enabled. تم تعديل AppSettingsUpdate و update_settings endpoint لدعم social_links."
 
 frontend:
   - task: "Delete Button in PostDetail"
