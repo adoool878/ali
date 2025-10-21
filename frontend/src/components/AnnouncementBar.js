@@ -1,0 +1,92 @@
+import React, { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
+import { axiosInstance } from '../App';
+
+const AnnouncementBar = () => {
+  const [announcement, setAnnouncement] = useState(null);
+  const [isVisible, setIsVisible] = useState(true);
+  const [isDismissed, setIsDismissed] = useState(false);
+
+  useEffect(() => {
+    fetchAnnouncement();
+    
+    // Check if user dismissed the announcement in this session
+    const dismissed = sessionStorage.getItem('announcement_dismissed');
+    if (dismissed) {
+      setIsDismissed(true);
+      setIsVisible(false);
+    }
+  }, []);
+
+  const fetchAnnouncement = async () => {
+    try {
+      const { data } = await axiosInstance.get('/settings');
+      if (data.announcement_enabled && data.announcement_text) {
+        setAnnouncement(data.announcement_text);
+      }
+    } catch (error) {
+      console.error('Failed to fetch announcement:', error);
+    }
+  };
+
+  const handleDismiss = () => {
+    setIsVisible(false);
+    setIsDismissed(true);
+    sessionStorage.setItem('announcement_dismissed', 'true');
+  };
+
+  if (!announcement || !isVisible || isDismissed) {
+    return null;
+  }
+
+  return (
+    <div className="bg-gradient-to-r from-[#6b8afc] to-[#5a7aec] text-white relative overflow-hidden">
+      <div className="announcement-ticker">
+        <div className="announcement-content py-2 px-4 flex items-center justify-center gap-4">
+          {/* Repeat text multiple times for continuous scroll */}
+          {[...Array(10)].map((_, i) => (
+            <span key={i} className="whitespace-nowrap text-sm sm:text-base font-medium">
+              {announcement} •
+            </span>
+          ))}
+        </div>
+      </div>
+      
+      {/* Close Button */}
+      <button
+        onClick={handleDismiss}
+        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/30 rounded-full p-1 transition-colors z-10"
+        aria-label="إغلاق"
+      >
+        <X className="w-4 h-4" />
+      </button>
+
+      <style jsx>{`
+        .announcement-ticker {
+          width: 100%;
+          overflow: hidden;
+        }
+
+        .announcement-content {
+          display: inline-flex;
+          animation: scroll 30s linear infinite;
+        }
+
+        @keyframes scroll {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+
+        .announcement-ticker:hover .announcement-content {
+          animation-play-state: paused;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default AnnouncementBar;
