@@ -1592,6 +1592,73 @@ async def toggle_knowledge_base(kb_id: str, admin: dict = Depends(require_admin)
     
     return {"message": "تم تحديث الحالة", "is_active": new_status}
 
+# ===== Static Pages Endpoints =====
+
+@api_router.get("/pages")
+async def get_static_pages():
+    """جلب جميع الصفحات الثابتة المنشورة"""
+    pages = await db.static_pages.find({"is_published": True}, {"_id": 0}).to_list(100)
+    return pages
+
+@api_router.get("/pages/{slug}")
+async def get_static_page(slug: str):
+    """جلب صفحة ثابتة حسب الـ slug"""
+    page = await db.static_pages.find_one({"slug": slug, "is_published": True}, {"_id": 0})
+    if not page:
+        raise HTTPException(status_code=404, detail="الصفحة غير موجودة")
+    return page
+
+@api_router.get("/admin/pages", dependencies=[Depends(require_admin)])
+async def get_all_static_pages_admin():
+    """جلب جميع الصفحات الثابتة (للأدمن)"""
+    pages = await db.static_pages.find({}, {"_id": 0}).to_list(100)
+    return pages
+
+@api_router.post("/admin/pages", dependencies=[Depends(require_admin)])
+async def create_static_page(data: StaticPageCreate):
+    """إنشاء صفحة ثابتة جديدة"""
+    # التحقق من عدم تكرار الـ slug
+    existing = await db.static_pages.find_one({"slug": data.slug}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="هذا الـ slug موجود مسبقاً")
+    
+    page = StaticPage(
+        slug=data.slug,
+        title=data.title,
+        content=data.content,
+        is_published=data.is_published
+    )
+    
+    page_dict = page.model_dump()
+    page_dict["created_at"] = page_dict["created_at"].isoformat()
+    page_dict["updated_at"] = page_dict["updated_at"].isoformat()
+    
+    await db.static_pages.insert_one(page_dict)
+    return page
+
+@api_router.put("/admin/pages/{page_id}", dependencies=[Depends(require_admin)])
+async def update_static_page(page_id: str, data: StaticPageUpdate):
+    """تحديث صفحة ثابتة"""
+    page = await db.static_pages.find_one({"id": page_id}, {"_id": 0})
+    if not page:
+        raise HTTPException(status_code=404, detail="الصفحة غير موجودة")
+    
+    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+    if update_data:
+        update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        await db.static_pages.update_one({"id": page_id}, {"$set": update_data})
+    
+    updated_page = await db.static_pages.find_one({"id": page_id}, {"_id": 0})
+    return updated_page
+
+@api_router.delete("/admin/pages/{page_id}", dependencies=[Depends(require_admin)])
+async def delete_static_page(page_id: str):
+    """حذف صفحة ثابتة"""
+    result = await db.static_pages.delete_one({"id": page_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="الصفحة غير موجودة")
+    return {"message": "تم حذف الصفحة بنجاح"}
+
 app.include_router(api_router)
 
 app.add_middleware(
