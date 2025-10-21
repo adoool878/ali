@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { axiosInstance } from '../App';
+import { Facebook, Twitter, Instagram, Linkedin, Youtube, MessageCircle } from 'lucide-react';
 
 const Footer = () => {
   const [pages, setPages] = useState([]);
+  const [socialLinks, setSocialLinks] = useState({});
 
   useEffect(() => {
     fetchPages();
+    fetchSettings();
   }, []);
 
   const fetchPages = async () => {
@@ -17,6 +20,32 @@ const Footer = () => {
       console.error(error);
     }
   };
+
+  const fetchSettings = async () => {
+    try {
+      const { data } = await axiosInstance.get('/settings');
+      setSocialLinks(data.social_links || {});
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // أيقونات منصات التواصل
+  const socialIcons = {
+    facebook: { icon: Facebook, color: '#1877F2', label: 'Facebook' },
+    twitter: { icon: Twitter, color: '#1DA1F2', label: 'Twitter' },
+    instagram: { icon: Instagram, color: '#E4405F', label: 'Instagram' },
+    linkedin: { icon: Linkedin, color: '#0A66C2', label: 'LinkedIn' },
+    youtube: { icon: Youtube, color: '#FF0000', label: 'YouTube' },
+    tiktok: { icon: MessageCircle, color: '#000000', label: 'TikTok' },
+    snapchat: { icon: MessageCircle, color: '#FFFC00', label: 'Snapchat' },
+    whatsapp: { icon: MessageCircle, color: '#25D366', label: 'WhatsApp' }
+  };
+
+  // فلترة الروابط المُفعّلة فقط
+  const enabledSocialLinks = Object.entries(socialLinks).filter(
+    ([_, data]) => data?.enabled && data?.url
+  );
 
   return (
     <footer className="bg-gray-900 text-white py-8 mt-auto" dir="rtl">
@@ -70,7 +99,34 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-6 text-center text-sm text-gray-400">
+        {/* Social Media Links */}
+        {enabledSocialLinks.length > 0 && (
+          <div className="border-t border-gray-800 mt-8 pt-6">
+            <div className="flex justify-center items-center gap-4 flex-wrap">
+              <span className="text-gray-400 text-sm ml-2">تابعنا على:</span>
+              {enabledSocialLinks.map(([platform, data]) => {
+                const { icon: Icon, color, label } = socialIcons[platform] || {};
+                if (!Icon) return null;
+                
+                return (
+                  <a
+                    key={platform}
+                    href={data.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-center w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 transition-all duration-300"
+                    title={label}
+                    style={{ '--hover-color': color }}
+                  >
+                    <Icon className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="border-t border-gray-800 mt-6 pt-6 text-center text-sm text-gray-400">
           <p>&copy; {new Date().getFullYear()} مجتمع عادل الأكاديمي. جميع الحقوق محفوظة.</p>
         </div>
       </div>
