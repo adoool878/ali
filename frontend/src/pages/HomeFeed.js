@@ -588,27 +588,31 @@ const HomeFeed = () => {
                   <div className="space-y-3">
                     {/* Post Type Selector */}
                     <div className="flex gap-1.5 sm:gap-2 mb-2 overflow-x-auto pb-1">
-                      {POST_TYPE_OPTIONS.filter(opt => opt.value !== 'all').map((option) => (
-                        <button
-                          key={option.value}
-                          onClick={() => {
-                            setQuickPostType(option.value);
-                            // Reset category when changing post type
-                            if (option.value !== 'post') {
-                              setQuickPostCategory('');
-                            }
-                          }}
-                          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition-colors whitespace-nowrap flex-shrink-0 ${
-                            quickPostType === option.value
-                              ? 'bg-[#6b8afc] text-white'
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                          }`}
-                          disabled={isPostingQuick}
-                        >
-                          <option.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                          {option.label}
-                        </button>
-                      ))}
+                      {POST_TYPE_OPTIONS.filter(opt => opt.value !== 'all').map((option) => {
+                        const colors = POST_TYPE_COLORS[option.value] || POST_TYPE_COLORS.all;
+                        
+                        return (
+                          <button
+                            key={option.value}
+                            onClick={() => {
+                              setQuickPostType(option.value);
+                              // Reset category when changing post type
+                              if (option.value !== 'post') {
+                                setQuickPostCategory('');
+                              }
+                            }}
+                            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition-colors whitespace-nowrap flex-shrink-0 font-medium ${
+                              quickPostType === option.value
+                                ? colors.selected
+                                : `${colors.bg} ${colors.text} ${colors.hover}`
+                            }`}
+                            disabled={isPostingQuick}
+                          >
+                            <option.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            {option.label}
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {/* Category Selector - Only for Post type */}
