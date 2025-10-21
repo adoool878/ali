@@ -248,6 +248,27 @@ class AIAskRequest(BaseModel):
 class AIAskResponse(BaseModel):
     conversation_id: str
     answer: str
+
+class StaticPage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    slug: str  # about-us, privacy-policy, terms
+    title: str
+    content: str  # Markdown content
+    is_published: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class StaticPageCreate(BaseModel):
+    slug: str
+    title: str
+    content: str
+    is_published: bool = True
+
+class StaticPageUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    is_published: Optional[bool] = None
     citations: List[dict]
     message_id: str
 
