@@ -392,7 +392,7 @@ const AdminDashboard = () => {
   // Static Pages Functions
   const fetchStaticPages = async () => {
     try {
-      const { data } = await axiosInstance.get('/static-pages');
+      const { data } = await axiosInstance.get('/admin/pages');
       setStaticPages(data);
     } catch (error) {
       console.error(error);
