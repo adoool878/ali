@@ -178,6 +178,31 @@ const HomeFeed = () => {
     fetchCategories();
   }, []);
 
+  // Fetch advertisements based on category
+  const fetchAdvertisements = useCallback(async () => {
+    try {
+      const params = { 
+        position: 'feed',
+        user_type: user ? 'member' : 'visitor'
+      };
+      
+      // إضافة category_id إذا كان محدداً
+      if (selectedCategory && selectedCategory !== 'all') {
+        params.category_id = selectedCategory;
+      }
+      
+      const { data } = await axiosInstance.get('/advertisements', { params });
+      setAdvertisements(data);
+    } catch (error) {
+      console.error('Error fetching advertisements:', error);
+      setAdvertisements([]);
+    }
+  }, [selectedCategory, user]);
+
+  useEffect(() => {
+    fetchAdvertisements();
+  }, [fetchAdvertisements]);
+
   const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
