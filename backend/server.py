@@ -1900,10 +1900,15 @@ async def create_advertisement(ad_data: AdvertisementCreate):
         "image_url": ad_data.image_url,
         "link_url": ad_data.link_url,
         "position": ad_data.position,
+        "banner_size": ad_data.banner_size,
+        "category_ids": ad_data.category_ids,
+        "show_for": ad_data.show_for,
         "is_active": True,
         "is_paid": ad_data.is_paid,
         "priority": ad_data.priority,
         "created_at": datetime.now(timezone.utc).isoformat(),
+        "start_date": ad_data.start_date.isoformat() if ad_data.start_date else None,
+        "end_date": ad_data.end_date.isoformat() if ad_data.end_date else None,
         "expires_at": ad_data.expires_at.isoformat() if ad_data.expires_at else None
     }
     
@@ -1912,6 +1917,10 @@ async def create_advertisement(ad_data: AdvertisementCreate):
     ad_dict["created_at"] = datetime.fromisoformat(ad_dict["created_at"])
     if ad_dict.get("expires_at"):
         ad_dict["expires_at"] = datetime.fromisoformat(ad_dict["expires_at"])
+    if ad_dict.get("start_date"):
+        ad_dict["start_date"] = datetime.fromisoformat(ad_dict["start_date"])
+    if ad_dict.get("end_date"):
+        ad_dict["end_date"] = datetime.fromisoformat(ad_dict["end_date"])
     
     return ad_dict
 
