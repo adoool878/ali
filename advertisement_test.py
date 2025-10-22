@@ -228,8 +228,8 @@ def test_advanced_advertisement_system():
         "category_ids": [category_id],
         "show_for": "members",
         "priority": 8,
-        "start_date": start_date,
-        "end_date": end_date,
+        "start_date": None,
+        "end_date": None,
         "is_paid": False
     }
     
