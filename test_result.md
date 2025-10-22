@@ -246,6 +246,18 @@ backend:
         agent: "main"
         comment: "تم إضافة social_links في AppSettings model (facebook, twitter, instagram, linkedin, youtube, tiktok, snapchat, whatsapp). كل رابط له url و enabled. تم تعديل AppSettingsUpdate و update_settings endpoint لدعم social_links."
 
+  - task: "Advanced Advertisement System"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تطوير نظام إعلانات متقدم: (1) تحديث Advertisement model بإضافة حقول: category_ids (قائمة أقسام), show_for (all/visitors/members), banner_size (small/medium/large), start_date, end_date. (2) تحديث GET /api/advertisements لدعم فلترة حسب category_id و user_type مع التحقق من التواريخ. (3) تحديث CREATE/UPDATE endpoints لدعم جميع الحقول الجديدة. (4) تحديث default advertisements في startup. جميع endpoints جاهزة للاختبار."
+
   - task: "Posts Synchronization Between Users"
     implemented: true
     working: true
