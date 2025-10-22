@@ -156,6 +156,9 @@ const HomeFeed = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   
+  // Advertisements states
+  const [advertisements, setAdvertisements] = useState([]);
+  
   // Quick Post states
   const [quickPostText, setQuickPostText] = useState('');
   const [quickPostFiles, setQuickPostFiles] = useState([]);
