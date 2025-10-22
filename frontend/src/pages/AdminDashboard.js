@@ -519,6 +519,105 @@ const AdminDashboard = () => {
     }
   };
 
+  // Advertisements Management Functions
+  const fetchAdvertisements = async () => {
+    try {
+      const { data } = await axiosInstance.get('/admin/advertisements');
+      setAdvertisements(data);
+    } catch (error) {
+      console.error(error);
+      toast.error('حدث خطأ في جلب الإعلانات');
+    }
+  };
+
+  const handleCreateAd = () => {
+    setEditingAd(null);
+    setAdForm({
+      title: '',
+      description: '',
+      image_url: '',
+      link_url: '',
+      position: 'feed',
+      banner_size: 'medium',
+      category_ids: [],
+      show_for: 'all',
+      is_paid: false,
+      priority: 5,
+      start_date: '',
+      end_date: ''
+    });
+    setIsAdDialogOpen(true);
+  };
+
+  const handleEditAd = (ad) => {
+    setEditingAd(ad);
+    setAdForm({
+      title: ad.title,
+      description: ad.description || '',
+      image_url: ad.image_url || '',
+      link_url: ad.link_url || '',
+      position: ad.position,
+      banner_size: ad.banner_size || 'medium',
+      category_ids: ad.category_ids || [],
+      show_for: ad.show_for || 'all',
+      is_paid: ad.is_paid || false,
+      priority: ad.priority || 5,
+      start_date: ad.start_date ? new Date(ad.start_date).toISOString().split('T')[0] : '',
+      end_date: ad.end_date ? new Date(ad.end_date).toISOString().split('T')[0] : ''
+    });
+    setIsAdDialogOpen(true);
+  };
+
+  const handleSaveAd = async () => {
+    try {
+      const payload = {
+        ...adForm,
+        start_date: adForm.start_date ? new Date(adForm.start_date).toISOString() : null,
+        end_date: adForm.end_date ? new Date(adForm.end_date).toISOString() : null
+      };
+
+      if (editingAd) {
+        await axiosInstance.patch(`/admin/advertisements/${editingAd.id}`, payload);
+        toast.success('تم تحديث الإعلان');
+      } else {
+        await axiosInstance.post('/admin/advertisements', payload);
+        toast.success('تم إنشاء الإعلان');
+      }
+
+      fetchAdvertisements();
+      setIsAdDialogOpen(false);
+    } catch (error) {
+      const errorMsg = typeof error.response?.data?.detail === 'string' 
+        ? error.response.data.detail 
+        : 'حدث خطأ في حفظ الإعلان';
+      toast.error(errorMsg);
+      console.error('Save error:', error);
+    }
+  };
+
+  const handleToggleAd = async (adId) => {
+    try {
+      await axiosInstance.patch(`/admin/advertisements/${adId}/toggle`);
+      toast.success('تم تحديث حالة الإعلان');
+      fetchAdvertisements();
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
+  const handleDeleteAd = async (adId) => {
+    if (!window.confirm('هل أنت متأكد من حذف هذا الإعلان؟')) return;
+    
+    try {
+      await axiosInstance.delete(`/admin/advertisements/${adId}`);
+      toast.success('تم حذف الإعلان');
+      fetchAdvertisements();
+    } catch (error) {
+      toast.error('حدث خطأ');
+    }
+  };
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50" data-testid="admin-dashboard">
       <div className="max-w-7xl mx-auto px-4 py-8">
