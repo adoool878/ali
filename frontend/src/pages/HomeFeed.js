@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import Footer from '../components/Footer';
 import AnnouncementBar from '../components/AnnouncementBar';
 import Advertisement from '../components/Advertisement';
+import AdvertisementCarousel from '../components/AdvertisementCarousel';
 import { 
   Home as HomeIcon, 
   PlusCircle, 
