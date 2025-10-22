@@ -9,6 +9,7 @@ import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import Footer from '../components/Footer';
 import AnnouncementBar from '../components/AnnouncementBar';
+import Advertisement from '../components/Advertisement';
 import { 
   Home as HomeIcon, 
   PlusCircle, 
