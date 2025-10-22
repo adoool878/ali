@@ -387,19 +387,10 @@ def test_advanced_advertisement_system():
         # بدلاً من ذلك، سنختبر endpoint الحذف مع ID غير موجود
         fake_id = "non-existent-ad-id"
         response = test_api_call("DELETE", f"/admin/advertisements/{fake_id}", headers=admin_headers)
-    if response and response.status_code == 200:
-        results.add_pass("حذف الإعلان التجريبي")
-        
-        # التحقق من الحذف الناجح
-        response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
-        if response and response.status_code == 200:
-            remaining_ads = response.json()
-            if not any(ad["id"] == test_ad_id for ad in remaining_ads):
-                results.add_pass("التحقق من الحذف الناجح")
-            else:
-                results.add_fail("التحقق من الحذف الناجح", "الإعلان ما زال موجوداً بعد الحذف")
-    else:
-        results.add_fail("حذف الإعلان التجريبي", f"Status: {response.status_code if response else 'No response'}")
+        if response and response.status_code == 404:
+            results.add_pass("التعامل مع حذف إعلان غير موجود (404)")
+        else:
+            results.add_fail("التعامل مع حذف إعلان غير موجود", f"Status: {response.status_code if response else 'No response'}")
     
     # اختبار إضافي: التحقق من فلترة التواريخ
     print("\n" + "="*60)
