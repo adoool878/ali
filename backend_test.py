@@ -193,6 +193,530 @@ def run_comprehensive_backend_tests():
     # 9. اختبار Admin Features
     test_admin_features()
 
+def test_advanced_advertisement_system():
+    """اختبار نظام الإعلانات المتقدم (Advanced Advertisement System)"""
+    
+    print("\n" + "="*80)
+    print("📢 اختبار نظام الإعلانات المتقدم (Advanced Advertisement System)")
+    print("="*80)
+    
+    if not admin_token:
+        results.add_fail("اختبار نظام الإعلانات", "لا يوجد admin token للاختبار")
+        return
+    
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    
+    # متغيرات للاختبار
+    test_ad_id = None
+    category_id = None
+    
+    # الحصول على category_id من /api/categories
+    print("\n🏷️ الحصول على category_id من /api/categories...")
+    
+    response = test_api_call("GET", "/categories")
+    if response and response.status_code == 200:
+        categories = response.json()
+        if categories:
+            category_id = categories[0]["id"]
+            results.add_pass("الحصول على category_id")
+            print(f"   ✅ تم الحصول على category_id: {category_id}")
+        else:
+            results.add_fail("الحصول على category_id", "لا توجد أقسام متاحة")
+            return
+    else:
+        results.add_fail("الحصول على category_id", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    # Test 1: GET /api/advertisements - جلب الإعلانات النشطة
+    print("\n" + "="*60)
+    print("📋 Test 1: GET /api/advertisements - جلب الإعلانات النشطة")
+    print("="*60)
+    
+    # 1.1 جلب جميع الإعلانات النشطة بدون فلاتر
+    print("\n📋 1.1: جلب جميع الإعلانات النشطة بدون فلاتر...")
+    
+    response = test_api_call("GET", "/advertisements")
+    if response and response.status_code == 200:
+        results.add_pass("جلب جميع الإعلانات النشطة")
+        all_ads = response.json()
+        print(f"   ✅ تم جلب {len(all_ads)} إعلان نشط")
+        
+        # التحقق من أن جميع الإعلانات نشطة
+        inactive_ads = [ad for ad in all_ads if not ad.get("is_active", True)]
+        if not inactive_ads:
+            results.add_pass("التحقق من أن الإعلانات المعطلة لا تظهر")
+            print("   ✅ جميع الإعلانات المعروضة نشطة")
+        else:
+            results.add_fail("التحقق من أن الإعلانات المعطلة لا تظهر", f"وُجد {len(inactive_ads)} إعلان معطل")
+    else:
+        results.add_fail("جلب جميع الإعلانات النشطة", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    # 1.2 الفلترة حسب position
+    print("\n📍 1.2: اختبار الفلترة حسب position...")
+    
+    positions = ["feed", "top", "sidebar"]
+    for position in positions:
+        print(f"   🔍 اختبار position: {position}")
+        
+        response = test_api_call("GET", f"/advertisements?position={position}")
+        if response and response.status_code == 200:
+            filtered_ads = response.json()
+            # التحقق من أن جميع الإعلانات من الموضع المطلوب
+            wrong_position_ads = [ad for ad in filtered_ads if ad.get("position") != position]
+            if not wrong_position_ads:
+                results.add_pass(f"فلترة حسب position: {position}")
+                print(f"     ✅ تم جلب {len(filtered_ads)} إعلان من موضع {position}")
+            else:
+                results.add_fail(f"فلترة حسب position: {position}", f"وُجد {len(wrong_position_ads)} إعلان من موضع خاطئ")
+        else:
+            results.add_fail(f"فلترة حسب position: {position}", f"Status: {response.status_code if response else 'No response'}")
+    
+    # 1.3 الفلترة حسب category_id
+    print(f"\n🏷️ 1.3: اختبار الفلترة حسب category_id: {category_id}...")
+    
+    response = test_api_call("GET", f"/advertisements?category_id={category_id}")
+    if response and response.status_code == 200:
+        category_ads = response.json()
+        results.add_pass("فلترة حسب category_id")
+        print(f"   ✅ تم جلب {len(category_ads)} إعلان للقسم {category_id}")
+        
+        # التحقق من أن الإعلانات إما تحتوي على القسم أو قائمة فارغة (جميع الأقسام)
+        for ad in category_ads:
+            category_ids = ad.get("category_ids", [])
+            if category_ids and category_id not in category_ids:
+                results.add_fail("صحة فلترة category_id", f"إعلان {ad['id']} لا يحتوي على القسم المطلوب")
+                break
+        else:
+            results.add_pass("صحة فلترة category_id")
+    else:
+        results.add_fail("فلترة حسب category_id", f"Status: {response.status_code if response else 'No response'}")
+    
+    # 1.4 الفلترة حسب user_type
+    print("\n👥 1.4: اختبار الفلترة حسب user_type...")
+    
+    user_types = ["all", "visitor", "member"]
+    for user_type in user_types:
+        print(f"   🔍 اختبار user_type: {user_type}")
+        
+        response = test_api_call("GET", f"/advertisements?user_type={user_type}")
+        if response and response.status_code == 200:
+            user_type_ads = response.json()
+            results.add_pass(f"فلترة حسب user_type: {user_type}")
+            print(f"     ✅ تم جلب {len(user_type_ads)} إعلان لنوع المستخدم {user_type}")
+            
+            # التحقق من صحة الفلترة
+            for ad in user_type_ads:
+                show_for = ad.get("show_for", "all")
+                if user_type == "visitor" and show_for not in ["all", "visitors"]:
+                    results.add_fail(f"صحة فلترة user_type: {user_type}", f"إعلان {ad['id']} لا يجب أن يظهر للزوار")
+                    break
+                elif user_type == "member" and show_for not in ["all", "members"]:
+                    results.add_fail(f"صحة فلترة user_type: {user_type}", f"إعلان {ad['id']} لا يجب أن يظهر للأعضاء")
+                    break
+            else:
+                results.add_pass(f"صحة فلترة user_type: {user_type}")
+        else:
+            results.add_fail(f"فلترة حسب user_type: {user_type}", f"Status: {response.status_code if response else 'No response'}")
+    
+    # 1.5 التحقق من الترتيب حسب priority
+    print("\n📊 1.5: التحقق من الترتيب حسب priority (الأعلى أولاً)...")
+    
+    response = test_api_call("GET", "/advertisements")
+    if response and response.status_code == 200:
+        ads = response.json()
+        if len(ads) > 1:
+            # التحقق من أن الإعلانات مرتبة حسب الأولوية (الأعلى أولاً)
+            priorities = [ad.get("priority", 0) for ad in ads]
+            is_sorted = all(priorities[i] >= priorities[i+1] for i in range(len(priorities)-1))
+            
+            if is_sorted:
+                results.add_pass("ترتيب الإعلانات حسب priority")
+                print(f"   ✅ الإعلانات مرتبة بشكل صحيح حسب الأولوية: {priorities[:5]}...")
+            else:
+                results.add_fail("ترتيب الإعلانات حسب priority", f"الترتيب غير صحيح: {priorities[:5]}...")
+        else:
+            print("   ℹ️ عدد الإعلانات قليل جداً لاختبار الترتيب")
+    
+    # Test 2: GET /api/admin/advertisements - جلب جميع الإعلانات (للأدمن)
+    print("\n" + "="*60)
+    print("👑 Test 2: GET /api/admin/advertisements - جلب جميع الإعلانات (للأدمن)")
+    print("="*60)
+    
+    print("\n👑 2.1: جلب جميع الإعلانات بما فيها المعطلة...")
+    
+    response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
+    if response and response.status_code == 200:
+        results.add_pass("جلب جميع الإعلانات للأدمن")
+        admin_ads = response.json()
+        print(f"   ✅ تم جلب {len(admin_ads)} إعلان (شامل المعطلة)")
+        
+        # التحقق من وجود الحقول الجديدة
+        print("\n🔍 2.2: التحقق من وجود جميع الحقول الجديدة...")
+        
+        required_fields = ["category_ids", "show_for", "banner_size", "start_date", "end_date"]
+        if admin_ads:
+            sample_ad = admin_ads[0]
+            missing_fields = [field for field in required_fields if field not in sample_ad]
+            
+            if not missing_fields:
+                results.add_pass("وجود جميع الحقول الجديدة")
+                print("   ✅ جميع الحقول الجديدة موجودة")
+                print(f"     - category_ids: {sample_ad.get('category_ids')}")
+                print(f"     - show_for: {sample_ad.get('show_for')}")
+                print(f"     - banner_size: {sample_ad.get('banner_size')}")
+                print(f"     - start_date: {sample_ad.get('start_date')}")
+                print(f"     - end_date: {sample_ad.get('end_date')}")
+            else:
+                results.add_fail("وجود جميع الحقول الجديدة", f"حقول مفقودة: {missing_fields}")
+        else:
+            print("   ℹ️ لا توجد إعلانات لاختبار الحقول")
+    else:
+        results.add_fail("جلب جميع الإعلانات للأدمن", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    # Test 3: POST /api/admin/advertisements - إنشاء إعلان جديد
+    print("\n" + "="*60)
+    print("➕ Test 3: POST /api/admin/advertisements - إنشاء إعلان جديد")
+    print("="*60)
+    
+    print("\n➕ 3.1: إنشاء إعلان بجميع الخيارات...")
+    
+    from datetime import timedelta
+    now = datetime.now()
+    start_date = now.isoformat()
+    end_date = (now + timedelta(days=7)).isoformat()
+    
+    new_ad_data = {
+        "title": "إعلان تجريبي",
+        "description": "وصف الإعلان",
+        "image_url": "https://example.com/image.jpg",
+        "link_url": "https://example.com",
+        "position": "feed",
+        "banner_size": "large",
+        "category_ids": [category_id],
+        "show_for": "members",
+        "priority": 8,
+        "start_date": start_date,
+        "end_date": end_date,
+        "is_paid": False
+    }
+    
+    response = test_api_call("POST", "/admin/advertisements", headers=admin_headers, json_data=new_ad_data)
+    if response and response.status_code == 200:
+        results.add_pass("إنشاء إعلان جديد")
+        created_ad = response.json()
+        test_ad_id = created_ad["id"]
+        print(f"   ✅ تم إنشاء الإعلان بنجاح: {test_ad_id}")
+        
+        # التحقق من حفظ جميع الحقول بشكل صحيح
+        print("\n🔍 3.2: التحقق من حفظ جميع الحقول بشكل صحيح...")
+        
+        field_checks = [
+            ("title", "إعلان تجريبي"),
+            ("description", "وصف الإعلان"),
+            ("image_url", "https://example.com/image.jpg"),
+            ("link_url", "https://example.com"),
+            ("position", "feed"),
+            ("banner_size", "large"),
+            ("show_for", "members"),
+            ("priority", 8),
+            ("is_paid", False)
+        ]
+        
+        all_fields_correct = True
+        for field_name, expected_value in field_checks:
+            actual_value = created_ad.get(field_name)
+            if actual_value == expected_value:
+                print(f"     ✅ {field_name}: {actual_value}")
+            else:
+                print(f"     ❌ {field_name}: متوقع {expected_value}, وُجد {actual_value}")
+                all_fields_correct = False
+        
+        # التحقق من category_ids
+        if created_ad.get("category_ids") == [category_id]:
+            print(f"     ✅ category_ids: {created_ad.get('category_ids')}")
+        else:
+            print(f"     ❌ category_ids: متوقع [{category_id}], وُجد {created_ad.get('category_ids')}")
+            all_fields_correct = False
+        
+        # التحقق من التواريخ
+        if created_ad.get("start_date") and created_ad.get("end_date"):
+            print(f"     ✅ start_date: {created_ad.get('start_date')}")
+            print(f"     ✅ end_date: {created_ad.get('end_date')}")
+        else:
+            print(f"     ❌ التواريخ: start_date={created_ad.get('start_date')}, end_date={created_ad.get('end_date')}")
+            all_fields_correct = False
+        
+        if all_fields_correct:
+            results.add_pass("حفظ جميع الحقول بشكل صحيح")
+        else:
+            results.add_fail("حفظ جميع الحقول بشكل صحيح", "بعض الحقول لم تُحفظ بشكل صحيح")
+            
+    else:
+        results.add_fail("إنشاء إعلان جديد", f"Status: {response.status_code if response else 'No response'}")
+        return
+    
+    # Test 4: PATCH /api/admin/advertisements/{ad_id} - تحديث إعلان
+    print("\n" + "="*60)
+    print("✏️ Test 4: PATCH /api/admin/advertisements/{ad_id} - تحديث إعلان")
+    print("="*60)
+    
+    if test_ad_id:
+        print(f"\n✏️ 4.1: تحديث الإعلان {test_ad_id}...")
+        
+        # الحصول على category_id إضافي للاختبار
+        additional_category_id = None
+        if len(categories) > 1:
+            additional_category_id = categories[1]["id"]
+        
+        update_data = {
+            "title": "إعلان تجريبي محدث",
+            "description": "وصف الإعلان المحدث",
+            "image_url": "https://example.com/updated-image.jpg",
+            "link_url": "https://example.com/updated",
+            "position": "sidebar",
+            "banner_size": "medium",
+            "category_ids": [category_id, additional_category_id] if additional_category_id else [category_id],
+            "show_for": "all",
+            "priority": 9,
+            "start_date": start_date,
+            "end_date": end_date,
+            "is_paid": True
+        }
+        
+        response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}", headers=admin_headers, json_data=update_data)
+        if response and response.status_code == 200:
+            results.add_pass("تحديث الإعلان")
+            print("   ✅ تم تحديث الإعلان بنجاح")
+            
+            # التحقق من التحديث بجلب الإعلان
+            print("\n🔍 4.2: التحقق من التحديث...")
+            
+            response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
+            if response and response.status_code == 200:
+                updated_ads = response.json()
+                updated_ad = next((ad for ad in updated_ads if ad["id"] == test_ad_id), None)
+                
+                if updated_ad:
+                    # التحقق من التحديثات
+                    update_checks = [
+                        ("show_for", "all"),
+                        ("banner_size", "medium"),
+                        ("position", "sidebar"),
+                        ("priority", 9),
+                        ("is_paid", True)
+                    ]
+                    
+                    all_updates_correct = True
+                    for field_name, expected_value in update_checks:
+                        actual_value = updated_ad.get(field_name)
+                        if actual_value == expected_value:
+                            print(f"     ✅ {field_name}: {actual_value}")
+                        else:
+                            print(f"     ❌ {field_name}: متوقع {expected_value}, وُجد {actual_value}")
+                            all_updates_correct = False
+                    
+                    # التحقق من category_ids المحدثة
+                    expected_categories = [category_id, additional_category_id] if additional_category_id else [category_id]
+                    actual_categories = updated_ad.get("category_ids", [])
+                    if set(actual_categories) == set(expected_categories):
+                        print(f"     ✅ category_ids: {actual_categories}")
+                    else:
+                        print(f"     ❌ category_ids: متوقع {expected_categories}, وُجد {actual_categories}")
+                        all_updates_correct = False
+                    
+                    if all_updates_correct:
+                        results.add_pass("التحقق من التحديث")
+                    else:
+                        results.add_fail("التحقق من التحديث", "بعض التحديثات لم تُطبق بشكل صحيح")
+                else:
+                    results.add_fail("العثور على الإعلان المحدث", "الإعلان غير موجود بعد التحديث")
+            else:
+                results.add_fail("جلب الإعلانات للتحقق من التحديث", f"Status: {response.status_code if response else 'No response'}")
+        else:
+            results.add_fail("تحديث الإعلان", f"Status: {response.status_code if response else 'No response'}")
+    
+    # Test 5: PATCH /api/admin/advertisements/{ad_id}/toggle - تفعيل/تعطيل
+    print("\n" + "="*60)
+    print("🔄 Test 5: PATCH /api/admin/advertisements/{ad_id}/toggle - تفعيل/تعطيل")
+    print("="*60)
+    
+    if test_ad_id:
+        print(f"\n🔄 5.1: تعطيل الإعلان {test_ad_id}...")
+        
+        response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
+        if response and response.status_code == 200:
+            toggle_result = response.json()
+            if not toggle_result.get("is_active", True):
+                results.add_pass("تعطيل الإعلان")
+                print("   ✅ تم تعطيل الإعلان بنجاح")
+                
+                # التحقق من أن الإعلان لم يعد يظهر في GET /api/advertisements
+                print("\n🔍 5.2: التحقق من أن الإعلان المعطل لا يظهر...")
+                
+                response = test_api_call("GET", "/advertisements")
+                if response and response.status_code == 200:
+                    active_ads = response.json()
+                    disabled_ad_found = any(ad["id"] == test_ad_id for ad in active_ads)
+                    
+                    if not disabled_ad_found:
+                        results.add_pass("الإعلان المعطل لا يظهر في القائمة النشطة")
+                        print("   ✅ الإعلان المعطل لا يظهر في القائمة النشطة")
+                    else:
+                        results.add_fail("الإعلان المعطل لا يظهر في القائمة النشطة", "الإعلان المعطل ما زال يظهر")
+                else:
+                    results.add_fail("جلب الإعلانات النشطة للتحقق", f"Status: {response.status_code if response else 'No response'}")
+                
+                # إعادة تفعيل الإعلان
+                print(f"\n🔄 5.3: إعادة تفعيل الإعلان {test_ad_id}...")
+                
+                response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
+                if response and response.status_code == 200:
+                    toggle_result = response.json()
+                    if toggle_result.get("is_active", False):
+                        results.add_pass("إعادة تفعيل الإعلان")
+                        print("   ✅ تم إعادة تفعيل الإعلان بنجاح")
+                        
+                        # التحقق من ظهوره مرة أخرى
+                        print("\n🔍 5.4: التحقق من ظهور الإعلان مرة أخرى...")
+                        
+                        response = test_api_call("GET", "/advertisements")
+                        if response and response.status_code == 200:
+                            active_ads = response.json()
+                            reactivated_ad_found = any(ad["id"] == test_ad_id for ad in active_ads)
+                            
+                            if reactivated_ad_found:
+                                results.add_pass("الإعلان المُعاد تفعيله يظهر في القائمة النشطة")
+                                print("   ✅ الإعلان المُعاد تفعيله يظهر في القائمة النشطة")
+                            else:
+                                results.add_fail("الإعلان المُعاد تفعيله يظهر في القائمة النشطة", "الإعلان المُعاد تفعيله لا يظهر")
+                        else:
+                            results.add_fail("جلب الإعلانات النشطة للتحقق من إعادة التفعيل", f"Status: {response.status_code if response else 'No response'}")
+                    else:
+                        results.add_fail("إعادة تفعيل الإعلان", "الإعلان لم يُفعل")
+                else:
+                    results.add_fail("إعادة تفعيل الإعلان", f"Status: {response.status_code if response else 'No response'}")
+            else:
+                results.add_fail("تعطيل الإعلان", "الإعلان لم يُعطل")
+        else:
+            results.add_fail("تعطيل الإعلان", f"Status: {response.status_code if response else 'No response'}")
+    
+    # Test 6: DELETE /api/admin/advertisements/{ad_id} - حذف إعلان
+    print("\n" + "="*60)
+    print("🗑️ Test 6: DELETE /api/admin/advertisements/{ad_id} - حذف إعلان")
+    print("="*60)
+    
+    if test_ad_id:
+        print(f"\n🗑️ 6.1: حذف الإعلان التجريبي {test_ad_id}...")
+        
+        response = test_api_call("DELETE", f"/admin/advertisements/{test_ad_id}", headers=admin_headers)
+        if response and response.status_code == 200:
+            results.add_pass("حذف الإعلان التجريبي")
+            print("   ✅ تم حذف الإعلان التجريبي بنجاح")
+            
+            # التحقق من الحذف الناجح
+            print("\n🔍 6.2: التحقق من الحذف الناجح...")
+            
+            response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
+            if response and response.status_code == 200:
+                remaining_ads = response.json()
+                deleted_ad_found = any(ad["id"] == test_ad_id for ad in remaining_ads)
+                
+                if not deleted_ad_found:
+                    results.add_pass("التحقق من الحذف الناجح")
+                    print("   ✅ الإعلان تم حذفه بنجاح ولا يظهر في القائمة")
+                else:
+                    results.add_fail("التحقق من الحذف الناجح", "الإعلان ما زال موجوداً بعد الحذف")
+            else:
+                results.add_fail("جلب الإعلانات للتحقق من الحذف", f"Status: {response.status_code if response else 'No response'}")
+        else:
+            results.add_fail("حذف الإعلان التجريبي", f"Status: {response.status_code if response else 'No response'}")
+    
+    # Test 7: اختبار فلترة التواريخ
+    print("\n" + "="*60)
+    print("📅 Test 7: اختبار فلترة التواريخ")
+    print("="*60)
+    
+    print("\n📅 7.1: إنشاء إعلانات لاختبار التواريخ...")
+    
+    # إنشاء إعلان بتاريخ بداية في المستقبل
+    future_start = (now + timedelta(days=1)).isoformat()
+    future_ad_data = {
+        "title": "إعلان مستقبلي",
+        "description": "إعلان بتاريخ بداية في المستقبل",
+        "position": "feed",
+        "banner_size": "small",
+        "category_ids": [],
+        "show_for": "all",
+        "priority": 5,
+        "start_date": future_start,
+        "end_date": None,
+        "is_paid": False
+    }
+    
+    response = test_api_call("POST", "/admin/advertisements", headers=admin_headers, json_data=future_ad_data)
+    future_ad_id = None
+    if response and response.status_code == 200:
+        future_ad_id = response.json()["id"]
+        print(f"   ✅ تم إنشاء إعلان مستقبلي: {future_ad_id}")
+    
+    # إنشاء إعلان بتاريخ نهاية في الماضي
+    past_end = (now - timedelta(days=1)).isoformat()
+    past_start = (now - timedelta(days=2)).isoformat()
+    past_ad_data = {
+        "title": "إعلان منتهي",
+        "description": "إعلان بتاريخ نهاية في الماضي",
+        "position": "feed",
+        "banner_size": "small",
+        "category_ids": [],
+        "show_for": "all",
+        "priority": 5,
+        "start_date": past_start,
+        "end_date": past_end,
+        "is_paid": False
+    }
+    
+    response = test_api_call("POST", "/admin/advertisements", headers=admin_headers, json_data=past_ad_data)
+    past_ad_id = None
+    if response and response.status_code == 200:
+        past_ad_id = response.json()["id"]
+        print(f"   ✅ تم إنشاء إعلان منتهي: {past_ad_id}")
+    
+    # التحقق من فلترة التواريخ
+    print("\n🔍 7.2: التحقق من فلترة التواريخ...")
+    
+    response = test_api_call("GET", "/advertisements")
+    if response and response.status_code == 200:
+        current_ads = response.json()
+        
+        # التحقق من أن الإعلان المستقبلي لا يظهر
+        future_ad_found = any(ad["id"] == future_ad_id for ad in current_ads) if future_ad_id else False
+        if not future_ad_found:
+            results.add_pass("الإعلانات المستقبلية لا تظهر")
+            print("   ✅ الإعلانات بتاريخ بداية مستقبلي لا تظهر")
+        else:
+            results.add_fail("الإعلانات المستقبلية لا تظهر", "إعلان مستقبلي يظهر في القائمة النشطة")
+        
+        # التحقق من أن الإعلان المنتهي لا يظهر
+        past_ad_found = any(ad["id"] == past_ad_id for ad in current_ads) if past_ad_id else False
+        if not past_ad_found:
+            results.add_pass("الإعلانات المنتهية لا تظهر")
+            print("   ✅ الإعلانات بتاريخ نهاية في الماضي لا تظهر")
+        else:
+            results.add_fail("الإعلانات المنتهية لا تظهر", "إعلان منتهي يظهر في القائمة النشطة")
+    
+    # تنظيف الإعلانات التجريبية
+    print("\n🧹 تنظيف الإعلانات التجريبية...")
+    
+    for ad_id, ad_name in [(future_ad_id, "المستقبلي"), (past_ad_id, "المنتهي")]:
+        if ad_id:
+            response = test_api_call("DELETE", f"/admin/advertisements/{ad_id}", headers=admin_headers)
+            if response and response.status_code == 200:
+                print(f"   ✅ تم حذف الإعلان {ad_name}: {ad_id}")
+    
+    print("\n🎉 انتهى اختبار نظام الإعلانات المتقدم!")
+
 def test_authentication_and_users():
     """اختبار Authentication & Users"""
     global user1_token, user2_token, admin_token, user1_info, user2_info, admin_info
