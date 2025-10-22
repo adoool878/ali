@@ -782,8 +782,9 @@ const HomeFeed = () => {
               </Card>
             ) : (
               <div className="space-y-4">
-                {filteredPosts.map((post) => (
-                  <Card key={post.id} className="shadow-sm hover:shadow-md transition-shadow">
+                {filteredPosts.map((post, index) => (
+                  <React.Fragment key={post.id}>
+                  <Card className="shadow-sm hover:shadow-md transition-shadow">
                     <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6">
                       <div className="flex items-start gap-2 sm:gap-3">
                         <Avatar className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0">
