@@ -412,14 +412,14 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 2
+  test_sequence: 3
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Pin/Unpin Posts Endpoints"
-    - "Fast Post Navigation (Twitter-like)"
-    - "Pin/Unpin Posts UI"
+    - "Advanced Advertisement System"
+    - "Advertisement Display in HomeFeed"
+    - "Advertisement Management in Admin Dashboard"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
