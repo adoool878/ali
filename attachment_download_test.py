@@ -13,7 +13,7 @@ import pymongo
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # Configuration
-BASE_URL = "https://arabic-community.preview.emergentagent.com"
+BASE_URL = "https://communityflow.preview.emergentagent.com"
 API_URL = f"{BASE_URL}/api"
 
 def login_admin():

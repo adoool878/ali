@@ -1,31 +1,30 @@
 <analysis>
-The AI engineer iteratively developed an Arabic (RTL) community application, moving from initial setup to implementing several complex features. Key accomplishments include creating a FastAPI backend with MongoDB and a React frontend. The development trajectory focused on enhancing user experience, administrative controls, and AI integration. Challenges encountered involved UI component rendering, incorrect state management for settings, and inefficient file upload mechanisms, all of which were systematically addressed. The engineer successfully integrated new features like user avatars, configurable AI prompts, quick posts, sorting, and post reactions. The most recent significant shift was optimizing video uploads from MongoDB base64 storage to a faster filesystem-based approach, directly addressing user feedback on performance.
+The AI engineer successfully iterated through numerous user requests, transforming an Arabic community app with FastAPI/MongoDB/React. Initially, the focus was debugging announcement bar settings in  and , ensuring  correctly saved the fields. Post-fix, the engineer implemented significant features: optimizing post loading via state passing, adding admin-only post pinning, enabling multiple image uploads with mobile compatibility for Quick Post, integrating social media links in the footer, refining the Create Post form, and enhancing UI with dynamic colors and icons for categories and post types. Crucially, various synchronization, auto-refresh, and performance issues were tackled, including fixing stale  dependencies, optimizing API calls by removing redundant fetches, and increasing attachment file size. The final task was the advertisement system, with backend models and endpoints completed, and frontend component creation initiated.
 </analysis>
 
 <product_requirements>
-The goal is an Arabic (RTL) interactive community application with post creation, commenting, attachments, and a RAG-based AI assistant.
-**Core Features:** User roles (visitor, member, moderator, admin) with approval workflow. Entities: ,  (with name, gender, avatar_url, country, specialty), , ,  (with attachments, visibility, optional title, views, comments, reactions), , , , . Permissions based on role. Pages: Landing, Auth, Home Feed, Post Detail, Create/Edit Post, AI Assistant, Profile, Admin Dashboard, Knowledge Base. Automation for user status and RAG indexing. RAG AI Assistant uses OpenAI GPT-4o, with admin-configurable system prompt. File size limits for uploads.
-**Implemented Enhancements (as of trajectory end):**
-*   Customizable app name (مجتمع عادل الأكاديمي) and color scheme (from ).
-*   Mandatory gender, country, specialty fields in signup/profile.
-*   Admin user creation, user password reset (admin and self-service via profile), and a forgot password message redirecting to admin.
-*   SEO setup (meta tags, robots.txt, sitemap.xml).
-*   AI System Prompt saving/loading fix and usage.
-*   Quick posts (text + media, optional title).
-*   Post sorting (Latest, Most Engaged, Most Viewed).
-*   Post reactions (likes, hearts, etc.).
-*   Improved video upload (transitioning from MongoDB base64 to filesystem storage for performance).
+The application serves as an interactive Arabic community platform, facilitating post creation, commenting, attachments, and offering a RAG-based AI assistant. It supports tiered user roles (visitor, member, moderator, admin) with an approval process. Key entities are , , , , , , , , , and .
+Implemented features include:
+- **Announcement Bar:** Admin-configurable text, color, and enablement.
+- **Performance:** Optimized post loading, instant post-creation updates, 10-30s auto-refresh for posts and Admin Dashboard, removed redundant API calls for attachments/reactions.
+- **Post Management:** Admin-only post pinning/unpinning, dynamic category filtering.
+- **Content Creation:** Multiple image/video uploads for Quick Posts (mobile-responsive), streamlined Add Post form (removed tags/visibility, conditional category), increased attachment size to 15MB.
+- **Social Integration:** Footer social media links, admin-configurable.
+- **UI/UX:** Category names (not IDs) displayed, distinct colors/icons for categories and post types in UI, mobile visibility for badges.
+- **Advertisement System:** Admin-managed advertisement spaces on the homepage with enable/disable functionality.
 </product_requirements>
 
 <key_technical_concepts>
--   **Backend:** FastAPI for API services.
--   **Database:** MongoDB for data storage, including Atlas Vector Search for RAG.
--   **Frontend:** React.js for interactive UI.
--   **UI/Styling:** Shadcn UI, Tailwind CSS, RTL support.
--   **Authentication:** JWT (JSON Web Tokens).
--   **AI/RAG:** OpenAI GPT-4o for LLM and embeddings, emergentintegrations library.
--   **Deployment:** Kubernetes container environment, Supervisor.
--   **File Storage:** Transitioning from MongoDB base64 to filesystem for attachments.
+-   **Backend:** FastAPI (Python).
+-   **Database:** MongoDB.
+-   **Frontend:** React.js, Shadcn UI.
+-   **Styling:** Tailwind CSS, RTL support.
+-   **Authentication:** JWT.
+-   **AI/RAG:** OpenAI GPT-4o, .
+-   **Deployment:** Kubernetes, Supervisor.
+-   **File Storage:** Filesystem ().
+-   **UI State Management:** , , .
+-   **Markdown:** , .
 </key_technical_concepts>
 
 <code_architecture>
@@ -33,90 +32,39 @@ The goal is an Arabic (RTL) interactive community application with post creation
 
 
 
-**Key Files and Changes:**
-
 *   ****:
-    *   **Importance:** Core FastAPI backend, handles all API, database, and business logic.
-    *   **Changes:**
-        *   Updated  model: , ,  made mandatory.
-        *   Added , ,  models.
-        *   New endpoints for admin user creation, user password change, admin password reset.
-        *    model/endpoints updated to correctly handle  (saving/retrieving).
-        *    model updated:  optional, added , .
-        *    updated to include , , and .
-        *    endpoint updated to support  parameter.
-        *   New endpoint  to increment .
-        *    updated to increment .
-        *   Added  model and endpoints ().
-        *   Refactored  placement.
-        *   Modified  to save files to  (filesystem) and  to serve from there, moving away from MongoDB base64 storage.
+    *   **Importance:** Centralizes API, database interactions, and business logic.
+    *   **Changes:**  and  updated for , , , and . / models gained .  now returns  and , and sorts pinned posts first. New  endpoint.  increased to 15MB. Introduced  model and CRUD endpoints (, ), with default ads on startup.
 *   ****:
-    *   **Importance:** Tailwind CSS configuration for custom colors.
-    *   **Changes:** Updated with custom color palette from .
+    *   **Importance:** Provides administrative controls for app settings and user management.
+    *   **Changes:** Fixed announcement bar settings saving. Added UI for social media links. Implemented pin/unpin functionality for posts in the table. Integrated auto-refresh for user list.
 *   ****:
-    *   **Importance:** Main application structure and routes.
-    *   **Changes:** Updated application title and loading screen colors.
+    *   **Importance:** Displays the main user content feed.
+    *   **Changes:** Optimized  navigation. Redesigned  display for multiple images. Quick Post modified for multiple file uploads (mobile support).  refactored with  and instant refresh logic. Removed redundant attachment/reaction fetches. Dynamic category filtering. Implemented  and  for visual enhancements. Made post type/category badges visible on mobile.
 *   ****:
-    *   **Importance:** Global CSS for custom styles.
-    *   **Changes:** Implicitly updated by  changes.
+    *   **Importance:** Renders individual post content.
+    *   **Changes:** Uses  for faster loading. Added admin-only pin/unpin functionality. Incorporated error handling for attachment display.
 *   ****:
-    *   **Importance:** User authentication (login/signup).
-    *   **Changes:** Updated signup form to include mandatory , ,  with predefined lists. Added Forgot Password message directing to admin. Updated styling with new color scheme.
+    *   **Importance:** Handles user post creation.
+    *   **Changes:** Streamlined form: removed Tags and Visibility inputs, updated Content label, added conditional category selection logic and validation based on .
 *   ****:
-    *   **Importance:** Displays main feed of posts.
-    *   **Changes:** Updated with new color scheme. Added Quick Post UI (text, file upload, post button, without mandatory title). Integrated Tabs for sorting posts by , , . Added display for video attachments. Incorporated reactions UI (Like, Love, etc.) and logic. Improved error handling for quick posts and added file size/type warnings.
+    *   **Importance:** Displays persistent navigation and social links.
+    *   **Changes:** Integrated  to conditionally display configurable social media links.
 *   ****:
-    *   **Importance:** Displays single post content.
-    *   **Changes:** Updated with new color scheme. Added logic to register a view when the page loads. Incorporated reactions UI and logic before comments section.
-*   ****:
-    *   **Importance:** User profile management.
-    *   **Changes:** Updated to use same  and  lists as Auth page for consistency. Added a section for users to change their own password. Updated styling.
-*   ****:
-    *   **Importance:** Admin controls.
-    *   **Changes:** Updated with new color scheme. Added functionality to create new users directly from the dashboard. Added Reset Password buttons for individual users in the user table. Fixed state initialization for  and ensured it fetches after saving.
-*   ****:
-    *   **Importance:** Application landing page.
-    *   **Changes:** Updated application name and color scheme.
-*   ****:
-    *   **Importance:** Page for users awaiting admin approval.
-    *   **Changes:** Updated application name and color scheme.
-*   ****:
-    *   **Importance:** Main HTML file.
-    *   **Changes:** Added SEO meta tags (description, keywords, author).
-*   ****:
-    *   **Importance:** Directs search engine crawlers.
-    *   **Changes:** Newly created basic .
-*   ****:
-    *   **Importance:** Lists important URLs for search engines.
-    *   **Changes:** Newly created basic .
-*   ****:
-    *   **Importance:** Documentation for SEO setup.
-    *   **Changes:** Newly created.
-*   ****:
-    *   **Importance:** Documentation for video upload best practices, including compression.
-    *   **Changes:** Newly created.
+    *   **Importance:** New component for displaying advertisements.
+    *   **Changes:** Newly created file, intended to display advertisement data.
 </code_architecture>
 
 <pending_tasks>
--   The implementation of filesystem-based video uploads has been started but is not fully verified or completed, specifically the frontend integration and comprehensive testing of the new attachment handling.
--   The user's request to delete posts (by admin and user for their own posts) has been planned, and the backend endpoint for deletion is about to be implemented.
+-   Integrate the newly created  component into  or other relevant pages to display the advertisements.
+-   Implement the frontend logic for the Admin Dashboard to create, edit, and delete  entries.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary request, the AI engineer was addressing a critical performance issue reported by the user regarding video uploads. The user observed that videos تعلق بدون نشر (get stuck without publishing) and specifically mentioned a large file size (80.39 MB), questioning why it takes so long. The AI engineer diagnosed the root cause as the previous implementation saving videos as  directly into MongoDB, which is inefficient and slow for large files.
-
-The current work involves implementing a more robust and performant file upload system. The AI engineer's plan is to shift from MongoDB base64 storage to saving files directly on the filesystem (in ) and serving them from there.
-The backend () has been modified to support this new approach:
-- The  endpoint has been updated to write uploaded files to the  directory.
-- The  endpoint has been modified to read and serve files from the filesystem.
-- The necessary import for  from  was ensured.
-The backend changes were completed, and the backend server was restarted.
-The immediate next step in the trajectory was to begin implementing the user's request for post deletion, indicating the file upload issue's backend part was considered done, but the full integration and testing with the frontend for the *new* file storage system are still implicitly ongoing as the issue was about performance.
-
-The user's last explicit request was: امكانية حذف المنشورات من لوحة التحكم المستخدم والادمن (Ability to delete posts from admin dashboard and by user). The AI engineer has just acknowledged this and started planning for it, specifically beginning with the backend .
+The AI engineer is currently implementing a new feature for dynamic advertising spaces on the home page. The backend work for this feature is complete, which involved creating a new  Pydantic model (uid=0(root) gid=0(root) groups=0(root), , , , , , , ) in . CRUD API endpoints for managing these advertisements ( for admin, and  for public access) have been added to . Additionally, the  function in  was modified to insert default advertisements into the database if no advertisements exist, ensuring the system starts with example content. On the frontend, a new React component file, , has just been successfully created. The immediate next step is to integrate this component into the  page to render the advertisements fetched from the backend.
 </current_work>
 
 <optional_next_step>
-Implement the backend endpoint for deleting posts, incorporating appropriate authorization for users and administrators.
+Integrate the  component into .
 </optional_next_step>
 

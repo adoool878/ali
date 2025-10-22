@@ -73,7 +73,7 @@ Sitemap: https://YOUR-ACTUAL-DOMAIN.com/sitemap.xml
 #### **ج) ملف `sitemap.xml`:**
 غير جميع الروابط من:
 ```
-https://arabic-community.preview.emergentagent.com/
+https://communityflow.preview.emergentagent.com/
 ```
 إلى:
 ```
