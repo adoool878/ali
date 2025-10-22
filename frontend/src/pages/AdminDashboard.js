@@ -905,6 +905,325 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
 
+
+          {/* Advertisements Management Tab */}
+          <TabsContent value="ads" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>إدارة الإعلانات</CardTitle>
+                    <CardDescription>إنشاء وإدارة الإعلانات المعروضة في الموقع</CardDescription>
+                  </div>
+                  <Dialog open={isAdDialogOpen} onOpenChange={setIsAdDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        onClick={handleCreateAd}
+                        className="gap-2 bg-[#6b8afc] hover:bg-[#5a7aec] text-white"
+                      >
+                        <Plus className="w-4 h-4" />
+                        إعلان جديد
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>{editingAd ? 'تعديل الإعلان' : 'إعلان جديد'}</DialogTitle>
+                        <DialogDescription>
+                          {editingAd ? 'تعديل بيانات الإعلان' : 'إضافة إعلان جديد للموقع'}
+                        </DialogDescription>
+                      </DialogHeader>
+                      
+                      <div className="space-y-4 mt-4">
+                        <div className="space-y-2">
+                          <Label>العنوان *</Label>
+                          <Input
+                            value={adForm.title}
+                            onChange={(e) => setAdForm({ ...adForm, title: e.target.value })}
+                            placeholder="عنوان الإعلان"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>الوصف</Label>
+                          <Textarea
+                            value={adForm.description}
+                            onChange={(e) => setAdForm({ ...adForm, description: e.target.value })}
+                            placeholder="وصف الإعلان (اختياري)"
+                            rows={3}
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>رابط الصورة</Label>
+                          <Input
+                            value={adForm.image_url}
+                            onChange={(e) => setAdForm({ ...adForm, image_url: e.target.value })}
+                            placeholder="https://example.com/image.jpg"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>رابط الوجهة</Label>
+                          <Input
+                            value={adForm.link_url}
+                            onChange={(e) => setAdForm({ ...adForm, link_url: e.target.value })}
+                            placeholder="https://example.com"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>موضع الإعلان</Label>
+                            <Select value={adForm.position} onValueChange={(value) => setAdForm({ ...adForm, position: value })}>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="top">أعلى الصفحة</SelectItem>
+                                <SelectItem value="feed">في التغذية</SelectItem>
+                                <SelectItem value="sidebar">الشريط الجانبي</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>حجم البنر</Label>
+                            <Select value={adForm.banner_size} onValueChange={(value) => setAdForm({ ...adForm, banner_size: value })}>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="small">صغير</SelectItem>
+                                <SelectItem value="medium">متوسط</SelectItem>
+                                <SelectItem value="large">كبير</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>عرض للمستخدمين</Label>
+                          <Select value={adForm.show_for} onValueChange={(value) => setAdForm({ ...adForm, show_for: value })}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">الجميع</SelectItem>
+                              <SelectItem value="visitors">الزوار فقط</SelectItem>
+                              <SelectItem value="members">الأعضاء فقط</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>الأقسام المستهدفة</Label>
+                          <div className="grid grid-cols-2 gap-2 p-4 border rounded-lg bg-gray-50">
+                            <div className="flex items-center space-x-2 space-x-reverse">
+                              <input
+                                type="checkbox"
+                                id="all-categories"
+                                checked={adForm.category_ids.length === 0}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setAdForm({ ...adForm, category_ids: [] });
+                                  }
+                                }}
+                                className="w-4 h-4"
+                              />
+                              <label htmlFor="all-categories" className="text-sm font-medium">
+                                جميع الأقسام
+                              </label>
+                            </div>
+                            {categories.map((cat) => (
+                              <div key={cat.id} className="flex items-center space-x-2 space-x-reverse">
+                                <input
+                                  type="checkbox"
+                                  id={`cat-${cat.id}`}
+                                  checked={adForm.category_ids.includes(cat.id)}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setAdForm({ ...adForm, category_ids: [...adForm.category_ids, cat.id] });
+                                    } else {
+                                      setAdForm({ ...adForm, category_ids: adForm.category_ids.filter(id => id !== cat.id) });
+                                    }
+                                  }}
+                                  className="w-4 h-4"
+                                />
+                                <label htmlFor={`cat-${cat.id}`} className="text-sm">
+                                  {CATEGORY_LABELS[cat.name] || cat.name}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>
+                              <Calendar className="w-4 h-4 inline ml-2" />
+                              تاريخ البداية
+                            </Label>
+                            <Input
+                              type="date"
+                              value={adForm.start_date}
+                              onChange={(e) => setAdForm({ ...adForm, start_date: e.target.value })}
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>
+                              <Calendar className="w-4 h-4 inline ml-2" />
+                              تاريخ النهاية
+                            </Label>
+                            <Input
+                              type="date"
+                              value={adForm.end_date}
+                              onChange={(e) => setAdForm({ ...adForm, end_date: e.target.value })}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>الأولوية (1-10)</Label>
+                            <Input
+                              type="number"
+                              min="1"
+                              max="10"
+                              value={adForm.priority}
+                              onChange={(e) => setAdForm({ ...adForm, priority: parseInt(e.target.value) || 5 })}
+                            />
+                          </div>
+
+                          <div className="flex items-center space-x-2 space-x-reverse pt-8">
+                            <input
+                              type="checkbox"
+                              id="is-paid"
+                              checked={adForm.is_paid}
+                              onChange={(e) => setAdForm({ ...adForm, is_paid: e.target.checked })}
+                              className="w-4 h-4"
+                            />
+                            <label htmlFor="is-paid" className="text-sm font-medium">
+                              إعلان مدفوع
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsAdDialogOpen(false)}>
+                          إلغاء
+                        </Button>
+                        <Button 
+                          onClick={handleSaveAd}
+                          className="bg-[#6b8afc] hover:bg-[#5a7aec]"
+                        >
+                          {editingAd ? 'تحديث' : 'إنشاء'}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-right py-2 px-4">الصورة</th>
+                        <th className="text-right py-2 px-4">العنوان</th>
+                        <th className="text-right py-2 px-4">الموضع</th>
+                        <th className="text-right py-2 px-4">الحجم</th>
+                        <th className="text-right py-2 px-4">المستهدفون</th>
+                        <th className="text-right py-2 px-4">الحالة</th>
+                        <th className="text-right py-2 px-4">الإجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {advertisements.length === 0 ? (
+                        <tr>
+                          <td colSpan="7" className="text-center py-8 text-gray-500">
+                            لا توجد إعلانات
+                          </td>
+                        </tr>
+                      ) : (
+                        advertisements.map((ad) => (
+                          <tr key={ad.id} className="border-b hover:bg-gray-50">
+                            <td className="py-3 px-4">
+                              {ad.image_url ? (
+                                <img src={ad.image_url} alt={ad.title} className="w-16 h-10 object-cover rounded" />
+                              ) : (
+                                <div className="w-16 h-10 bg-gray-200 rounded flex items-center justify-center">
+                                  <ImageIcon className="w-6 h-6 text-gray-400" />
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 max-w-xs">
+                              <div className="font-medium truncate">{ad.title}</div>
+                              <div className="text-xs text-gray-500 truncate">{ad.description}</div>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded">
+                                {ad.position === 'top' ? 'أعلى' : ad.position === 'feed' ? 'تغذية' : 'جانبي'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 rounded">
+                                {ad.banner_size === 'small' ? 'صغير' : ad.banner_size === 'large' ? 'كبير' : 'متوسط'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="text-xs">
+                                {ad.show_for === 'all' ? 'الجميع' : ad.show_for === 'visitors' ? 'زوار' : 'أعضاء'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className={`text-xs px-2 py-1 rounded ${ad.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
+                                {ad.is_active ? 'نشط' : 'معطل'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <div className="flex gap-2">
+                                <Button
+                                  onClick={() => handleToggleAd(ad.id)}
+                                  variant="outline"
+                                  size="sm"
+                                  className="gap-2"
+                                >
+                                  <Power className="w-4 h-4" />
+                                  {ad.is_active ? 'تعطيل' : 'تفعيل'}
+                                </Button>
+                                <Button
+                                  onClick={() => handleEditAd(ad)}
+                                  variant="outline"
+                                  size="sm"
+                                  className="gap-2"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                  تعديل
+                                </Button>
+                                <Button
+                                  onClick={() => handleDeleteAd(ad.id)}
+                                  variant="destructive"
+                                  size="sm"
+                                  className="gap-2"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  حذف
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+
           {/* Knowledge Base Tab */}
           <TabsContent value="knowledge" className="space-y-4">
             <Card>
