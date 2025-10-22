@@ -280,9 +280,14 @@ class Advertisement(BaseModel):
     image_url: Optional[str] = None
     link_url: Optional[str] = None
     position: Literal["top", "sidebar", "feed"] = "sidebar"  # موقع الإعلان
+    banner_size: Literal["small", "medium", "large"] = "medium"  # حجم البنر
+    category_ids: List[str] = Field(default_factory=list)  # قائمة الأقسام (فارغة = جميع الأقسام)
+    show_for: Literal["all", "visitors", "members"] = "all"  # لمن يظهر الإعلان
     is_active: bool = True
     is_paid: bool = False
     priority: int = 0  # الأولوية (الأعلى يظهر أولاً)
+    start_date: Optional[datetime] = None  # تاريخ البداية
+    end_date: Optional[datetime] = None  # تاريخ النهاية
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     expires_at: Optional[datetime] = None
 
@@ -292,8 +297,13 @@ class AdvertisementCreate(BaseModel):
     image_url: Optional[str] = None
     link_url: Optional[str] = None
     position: Literal["top", "sidebar", "feed"] = "sidebar"
+    banner_size: Literal["small", "medium", "large"] = "medium"
+    category_ids: List[str] = Field(default_factory=list)
+    show_for: Literal["all", "visitors", "members"] = "all"
     is_paid: bool = False
     priority: int = 0
+    start_date: Optional[datetime] = None
+    end_date: Optional[datetime] = None
     expires_at: Optional[datetime] = None
 
 class StaticPage(BaseModel):
