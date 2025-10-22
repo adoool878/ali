@@ -976,12 +976,62 @@ const AdminDashboard = () => {
                         </div>
 
                         <div className="space-y-2">
-                          <Label>رابط الصورة</Label>
-                          <Input
-                            value={adForm.image_url}
-                            onChange={(e) => setAdForm({ ...adForm, image_url: e.target.value })}
-                            placeholder="https://example.com/image.jpg"
-                          />
+                          <Label>صورة البنر</Label>
+                          <div className="space-y-2">
+                            {/* زر رفع الصورة */}
+                            <div className="flex gap-2">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                  const file = e.target.files[0];
+                                  if (file) handleUploadAdImage(file);
+                                }}
+                                className="hidden"
+                                id="ad-image-upload"
+                              />
+                              <label
+                                htmlFor="ad-image-upload"
+                                className="flex-1 cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                              >
+                                <ImageIcon className="w-4 h-4" />
+                                رفع صورة
+                              </label>
+                              <span className="text-xs text-gray-500 flex items-center">أو</span>
+                            </div>
+                            
+                            {/* حقل رابط الصورة */}
+                            <Input
+                              value={adForm.image_url}
+                              onChange={(e) => setAdForm({ ...adForm, image_url: e.target.value })}
+                              placeholder="https://example.com/image.jpg"
+                            />
+                            
+                            {/* معاينة الصورة */}
+                            {adForm.image_url && (
+                              <div className="relative w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
+                                <img
+                                  src={adForm.image_url.startsWith('/') ? `${process.env.REACT_APP_BACKEND_URL}${adForm.image_url}` : adForm.image_url}
+                                  alt="معاينة"
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE4IiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+2LXZiNix2Kkg2LrZitixINmF2KrYp9it2Kk8L3RleHQ+PC9zdmc+';
+                                  }}
+                                />
+                              </div>
+                            )}
+                            
+                            {/* المقاسات المقترحة */}
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs">
+                              <p className="font-semibold text-blue-900 mb-1">📐 المقاسات المناسبة للبنرات:</p>
+                              <ul className="text-blue-800 space-y-1">
+                                <li>• <strong>كبير:</strong> 1200x300 بكسل (أعلى الصفحة)</li>
+                                <li>• <strong>متوسط:</strong> 728x200 بكسل (في التغذية)</li>
+                                <li>• <strong>صغير:</strong> 320x100 بكسل (الشريط الجانبي)</li>
+                              </ul>
+                              <p className="text-blue-700 mt-2">💡 الحد الأقصى لحجم الملف: 15MB</p>
+                            </div>
+                          </div>
                         </div>
 
                         <div className="space-y-2">
