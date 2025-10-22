@@ -283,8 +283,8 @@ def test_advanced_advertisement_system():
         "category_ids": [category_id, additional_category_id],  # إضافة category جديد
         "show_for": "all",  # تغيير من members إلى all
         "priority": 8,
-        "start_date": start_date,
-        "end_date": end_date,
+        "start_date": None,
+        "end_date": None,
         "is_paid": False
     }
     
