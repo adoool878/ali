@@ -341,35 +341,37 @@ def test_advanced_advertisement_system():
     else:
         # تعطيل الإعلان (is_active = false)
         response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
-    if response and response.status_code == 200:
-        toggle_result = response.json()
-        if not toggle_result.get("is_active", True):
-            results.add_pass("تعطيل الإعلان (is_active = false)")
-            
-            # التحقق من أن الإعلان لم يعد يظهر في GET /api/advertisements
-            response = test_api_call("GET", "/advertisements")
-            if response and response.status_code == 200:
-                active_ads = response.json()
-                if not any(ad["id"] == test_ad_id for ad in active_ads):
-                    results.add_pass("الإعلان لم يعد يظهر في GET /api/advertisements")
-                else:
-                    results.add_fail("الإعلان لم يعد يظهر في GET /api/advertisements", "الإعلان المعطل ما زال يظهر")
-            
-            # إعادة تفعيل الإعلان
-            response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
-            if response and response.status_code == 200:
-                toggle_result = response.json()
-                if toggle_result.get("is_active", False):
-                    results.add_pass("إعادة تفعيل الإعلان")
-                    
-                    # التحقق من ظهوره مرة أخرى
-                    response = test_api_call("GET", "/advertisements")
-                    if response and response.status_code == 200:
-                        active_ads = response.json()
-                        if any(ad["id"] == test_ad_id for ad in active_ads):
-                            results.add_pass("الإعلان يظهر مرة أخرى")
-                        else:
-                            results.add_fail("الإعلان يظهر مرة أخرى", "الإعلان المُعاد تفعيله لا يظهر")
+        if response and response.status_code == 200:
+            toggle_result = response.json()
+            if not toggle_result.get("is_active", True):
+                results.add_pass("تعطيل الإعلان (is_active = false)")
+                
+                # التحقق من أن الإعلان لم يعد يظهر في GET /api/advertisements
+                response = test_api_call("GET", "/advertisements")
+                if response and response.status_code == 200:
+                    active_ads = response.json()
+                    if not any(ad["id"] == test_ad_id for ad in active_ads):
+                        results.add_pass("الإعلان لم يعد يظهر في GET /api/advertisements")
+                    else:
+                        results.add_fail("الإعلان لم يعد يظهر في GET /api/advertisements", "الإعلان المعطل ما زال يظهر")
+                
+                # إعادة تفعيل الإعلان
+                response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
+                if response and response.status_code == 200:
+                    toggle_result = response.json()
+                    if toggle_result.get("is_active", False):
+                        results.add_pass("إعادة تفعيل الإعلان")
+                        
+                        # التحقق من ظهوره مرة أخرى
+                        response = test_api_call("GET", "/advertisements")
+                        if response and response.status_code == 200:
+                            active_ads = response.json()
+                            if any(ad["id"] == test_ad_id for ad in active_ads):
+                                results.add_pass("الإعلان يظهر مرة أخرى")
+                            else:
+                                results.add_fail("الإعلان يظهر مرة أخرى", "الإعلان المُعاد تفعيله لا يظهر")
+        else:
+            results.add_fail("تفعيل/تعطيل الإعلان", f"Status: {response.status_code if response else 'No response'}")
     
     # **6. DELETE /api/admin/advertisements/{ad_id} - حذف إعلان**
     print("\n" + "="*60)
