@@ -1787,6 +1787,133 @@ async def delete_static_page(page_id: str):
         raise HTTPException(status_code=404, detail="الصفحة غير موجودة")
     return {"message": "تم حذف الصفحة بنجاح"}
 
+
+# ========== Advertisements Endpoints ==========
+
+@api_router.get("/advertisements")
+async def get_active_advertisements(position: Optional[str] = None):
+    """
+    جلب الإعلانات النشطة
+    """
+    query = {"is_active": True}
+    
+    # فلترة حسب الموقع
+    if position:
+        query["position"] = position
+    
+    # التحقق من انتهاء الصلاحية
+    now = datetime.now(timezone.utc).isoformat()
+    query["$or"] = [
+        {"expires_at": None},
+        {"expires_at": {"$gt": now}}
+    ]
+    
+    ads = await db.advertisements.find(query, {"_id": 0}).sort("priority", -1).to_list(100)
+    
+    for ad in ads:
+        ad["created_at"] = datetime.fromisoformat(ad["created_at"])
+        if ad.get("expires_at"):
+            ad["expires_at"] = datetime.fromisoformat(ad["expires_at"])
+    
+    return ads
+
+@api_router.get("/admin/advertisements", dependencies=[Depends(require_admin)])
+async def get_all_advertisements():
+    """
+    جلب جميع الإعلانات (للأدمن)
+    """
+    ads = await db.advertisements.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    for ad in ads:
+        ad["created_at"] = datetime.fromisoformat(ad["created_at"])
+        if ad.get("expires_at"):
+            ad["expires_at"] = datetime.fromisoformat(ad["expires_at"])
+    
+    return ads
+
+@api_router.post("/admin/advertisements", dependencies=[Depends(require_admin)])
+async def create_advertisement(ad_data: AdvertisementCreate):
+    """
+    إنشاء إعلان جديد (للأدمن)
+    """
+    ad_dict = {
+        "id": str(uuid.uuid4()),
+        "title": ad_data.title,
+        "description": ad_data.description,
+        "image_url": ad_data.image_url,
+        "link_url": ad_data.link_url,
+        "position": ad_data.position,
+        "is_active": True,
+        "is_paid": ad_data.is_paid,
+        "priority": ad_data.priority,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "expires_at": ad_data.expires_at.isoformat() if ad_data.expires_at else None
+    }
+    
+    await db.advertisements.insert_one(ad_dict)
+    
+    ad_dict["created_at"] = datetime.fromisoformat(ad_dict["created_at"])
+    if ad_dict.get("expires_at"):
+        ad_dict["expires_at"] = datetime.fromisoformat(ad_dict["expires_at"])
+    
+    return ad_dict
+
+@api_router.patch("/admin/advertisements/{ad_id}", dependencies=[Depends(require_admin)])
+async def update_advertisement(ad_id: str, ad_data: AdvertisementCreate):
+    """
+    تحديث إعلان (للأدمن)
+    """
+    update_data = {
+        "title": ad_data.title,
+        "description": ad_data.description,
+        "image_url": ad_data.image_url,
+        "link_url": ad_data.link_url,
+        "position": ad_data.position,
+        "is_paid": ad_data.is_paid,
+        "priority": ad_data.priority,
+        "expires_at": ad_data.expires_at.isoformat() if ad_data.expires_at else None
+    }
+    
+    result = await db.advertisements.update_one(
+        {"id": ad_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="الإعلان غير موجود")
+    
+    return {"message": "تم تحديث الإعلان بنجاح"}
+
+@api_router.patch("/admin/advertisements/{ad_id}/toggle", dependencies=[Depends(require_admin)])
+async def toggle_advertisement(ad_id: str):
+    """
+    تفعيل/تعطيل إعلان (للأدمن)
+    """
+    ad = await db.advertisements.find_one({"id": ad_id})
+    if not ad:
+        raise HTTPException(status_code=404, detail="الإعلان غير موجود")
+    
+    new_status = not ad.get("is_active", True)
+    
+    await db.advertisements.update_one(
+        {"id": ad_id},
+        {"$set": {"is_active": new_status}}
+    )
+    
+    return {"message": f"تم {'تفعيل' if new_status else 'تعطيل'} الإعلان بنجاح", "is_active": new_status}
+
+@api_router.delete("/admin/advertisements/{ad_id}", dependencies=[Depends(require_admin)])
+async def delete_advertisement(ad_id: str):
+    """
+    حذف إعلان (للأدمن)
+    """
+    result = await db.advertisements.delete_one({"id": ad_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="الإعلان غير موجود")
+    
+    return {"message": "تم حذف الإعلان بنجاح"}
+
+
 app.include_router(api_router)
 
 app.add_middleware(
