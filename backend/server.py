@@ -1801,29 +1801,76 @@ async def delete_static_page(page_id: str):
 # ========== Advertisements Endpoints ==========
 
 @api_router.get("/advertisements")
-async def get_active_advertisements(position: Optional[str] = None):
+async def get_active_advertisements(
+    position: Optional[str] = None,
+    category_id: Optional[str] = None,
+    user_type: Optional[str] = "all"  # all, visitor, member
+):
     """
-    جلب الإعلانات النشطة
+    جلب الإعلانات النشطة مع فلترة حسب القسم ونوع المستخدم
     """
+    now = datetime.now(timezone.utc)
+    now_iso = now.isoformat()
+    
     query = {"is_active": True}
     
     # فلترة حسب الموقع
     if position:
         query["position"] = position
     
-    # التحقق من انتهاء الصلاحية
-    now = datetime.now(timezone.utc).isoformat()
-    query["$or"] = [
-        {"expires_at": None},
-        {"expires_at": {"$gt": now}}
-    ]
+    # فلترة حسب القسم
+    if category_id:
+        # إما أن يكون الإعلان للقسم المحدد أو لجميع الأقسام (قائمة فارغة)
+        query["$or"] = [
+            {"category_ids": category_id},
+            {"category_ids": []}
+        ]
     
-    ads = await db.advertisements.find(query, {"_id": 0}).sort("priority", -1).to_list(100)
+    # فلترة حسب نوع المستخدم
+    if user_type == "visitor":
+        query["show_for"] = {"$in": ["all", "visitors"]}
+    elif user_type == "member":
+        query["show_for"] = {"$in": ["all", "members"]}
+    
+    # التحقق من التواريخ
+    # يجب أن يكون start_date قبل الآن أو null
+    # ويجب أن يكون end_date بعد الآن أو null
+    date_query = {
+        "$and": [
+            {
+                "$or": [
+                    {"start_date": None},
+                    {"start_date": {"$lte": now_iso}}
+                ]
+            },
+            {
+                "$or": [
+                    {"end_date": None},
+                    {"end_date": {"$gte": now_iso}}
+                ]
+            },
+            {
+                "$or": [
+                    {"expires_at": None},
+                    {"expires_at": {"$gte": now_iso}}
+                ]
+            }
+        ]
+    }
+    
+    # دمج الشروط
+    final_query = {"$and": [query, date_query]}
+    
+    ads = await db.advertisements.find(final_query, {"_id": 0}).sort("priority", -1).to_list(100)
     
     for ad in ads:
         ad["created_at"] = datetime.fromisoformat(ad["created_at"])
         if ad.get("expires_at"):
             ad["expires_at"] = datetime.fromisoformat(ad["expires_at"])
+        if ad.get("start_date"):
+            ad["start_date"] = datetime.fromisoformat(ad["start_date"])
+        if ad.get("end_date"):
+            ad["end_date"] = datetime.fromisoformat(ad["end_date"])
     
     return ads
 
