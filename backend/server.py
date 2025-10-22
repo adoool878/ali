@@ -2118,8 +2118,13 @@ async def startup_event():
             "image_url": "https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?w=400&h=200&fit=crop",
             "link_url": "#",
             "position": "top",
+            "banner_size": "large",
+            "category_ids": [],  # يظهر في جميع الأقسام
+            "show_for": "all",
             "is_paid": False,
-            "priority": 10
+            "priority": 10,
+            "start_date": None,
+            "end_date": None
         },
         {
             "title": "💡 استشارات مجانية",
@@ -2127,8 +2132,13 @@ async def startup_event():
             "image_url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&h=400&fit=crop",
             "link_url": "#",
             "position": "sidebar",
+            "banner_size": "medium",
+            "category_ids": [],
+            "show_for": "all",
             "is_paid": False,
-            "priority": 5
+            "priority": 5,
+            "start_date": None,
+            "end_date": None
         },
         {
             "title": "🎯 أدوات التسويق الذكية",
@@ -2136,8 +2146,13 @@ async def startup_event():
             "image_url": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=300&fit=crop",
             "link_url": "#",
             "position": "feed",
+            "banner_size": "medium",
+            "category_ids": [],
+            "show_for": "members",  # للأعضاء فقط
             "is_paid": True,
-            "priority": 8
+            "priority": 8,
+            "start_date": None,
+            "end_date": None
         }
     ]
     
