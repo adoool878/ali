@@ -294,41 +294,41 @@ def test_advanced_advertisement_system():
         additional_category_id = categories[1]["id"] if len(categories) > 1 else category_id
         
         update_data = {
-        "title": "إعلان تجريبي محدث",
-        "description": "وصف الإعلان",
-        "image_url": "https://example.com/image.jpg",
-        "link_url": "https://example.com",
-        "position": "feed",
-        "banner_size": "medium",  # تغيير من large إلى medium
-        "category_ids": [category_id, additional_category_id],  # إضافة category جديد
-        "show_for": "all",  # تغيير من members إلى all
-        "priority": 8,
-        "start_date": None,
-        "end_date": None,
-        "is_paid": False
-    }
-    
-    response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}", headers=admin_headers, json_data=update_data)
-    if response and response.status_code == 200:
-        results.add_pass("تحديث الإعلان (show_for: members→all, banner_size: large→medium, إضافة category_id)")
+            "title": "إعلان تجريبي محدث",
+            "description": "وصف الإعلان",
+            "image_url": "https://example.com/image.jpg",
+            "link_url": "https://example.com",
+            "position": "feed",
+            "banner_size": "medium",  # تغيير من large إلى medium
+            "category_ids": [category_id, additional_category_id],  # إضافة category جديد
+            "show_for": "all",  # تغيير من members إلى all
+            "priority": 8,
+            "start_date": None,
+            "end_date": None,
+            "is_paid": False
+        }
         
-        # التحقق من التحديث
-        response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
+        response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}", headers=admin_headers, json_data=update_data)
         if response and response.status_code == 200:
-            updated_ads = response.json()
-            updated_ad = next((ad for ad in updated_ads if ad["id"] == test_ad_id), None)
+            results.add_pass("تحديث الإعلان (show_for: members→all, banner_size: large→medium, إضافة category_id)")
             
-            if updated_ad:
-                if (updated_ad.get("show_for") == "all" and 
-                    updated_ad.get("banner_size") == "medium" and
-                    set(updated_ad.get("category_ids", [])) == {category_id, additional_category_id}):
-                    results.add_pass("التحقق من التحديث")
+            # التحقق من التحديث
+            response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
+            if response and response.status_code == 200:
+                updated_ads = response.json()
+                updated_ad = next((ad for ad in updated_ads if ad["id"] == test_ad_id), None)
+                
+                if updated_ad:
+                    if (updated_ad.get("show_for") == "all" and 
+                        updated_ad.get("banner_size") == "medium" and
+                        set(updated_ad.get("category_ids", [])) == {category_id, additional_category_id}):
+                        results.add_pass("التحقق من التحديث")
+                    else:
+                        results.add_fail("التحقق من التحديث", "التحديثات لم تُطبق بشكل صحيح")
                 else:
-                    results.add_fail("التحقق من التحديث", "التحديثات لم تُطبق بشكل صحيح")
-            else:
-                results.add_fail("العثور على الإعلان المحدث", "الإعلان غير موجود")
-    else:
-        results.add_fail("تحديث الإعلان", f"Status: {response.status_code if response else 'No response'}")
+                    results.add_fail("العثور على الإعلان المحدث", "الإعلان غير موجود")
+        else:
+            results.add_fail("تحديث الإعلان", f"Status: {response.status_code if response else 'No response'}")
     
     # **5. PATCH /api/admin/advertisements/{ad_id}/toggle - تفعيل/تعطيل**
     print("\n" + "="*60)
