@@ -183,7 +183,6 @@ const HomeFeed = () => {
   const fetchAdvertisements = useCallback(async () => {
     try {
       const params = { 
-        position: 'feed',
         user_type: user ? 'member' : 'visitor'
       };
       
@@ -194,6 +193,7 @@ const HomeFeed = () => {
       
       const { data } = await axiosInstance.get('/advertisements', { params });
       setAdvertisements(data);
+      console.log('✅ تم جلب الإعلانات:', data.length, 'إعلان');
     } catch (error) {
       console.error('Error fetching advertisements:', error);
       setAdvertisements([]);
