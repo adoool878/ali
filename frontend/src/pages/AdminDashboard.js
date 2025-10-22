@@ -1129,30 +1129,54 @@ const AdminDashboard = () => {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label>
-                              <Calendar className="w-4 h-4 inline ml-2" />
-                              تاريخ البداية
-                            </Label>
-                            <Input
-                              type="date"
-                              value={adForm.start_date}
-                              onChange={(e) => setAdForm({ ...adForm, start_date: e.target.value })}
-                            />
+                        <div className="space-y-3 p-4 border rounded-lg bg-gradient-to-br from-green-50 to-blue-50">
+                          <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                            <Calendar className="w-5 h-5 text-green-600" />
+                            <span>جدولة الإعلان (اختياري)</span>
                           </div>
+                          
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label className="text-sm flex items-center gap-2">
+                                <span className="text-green-600">🟢</span>
+                                تاريخ البداية
+                              </Label>
+                              <Input
+                                type="datetime-local"
+                                value={adForm.start_date}
+                                onChange={(e) => setAdForm({ ...adForm, start_date: e.target.value })}
+                                className="bg-white"
+                              />
+                              <p className="text-xs text-gray-500">
+                                {adForm.start_date ? `يبدأ: ${new Date(adForm.start_date).toLocaleDateString('ar-EG', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'يبدأ فوراً'}
+                              </p>
+                            </div>
 
-                          <div className="space-y-2">
-                            <Label>
-                              <Calendar className="w-4 h-4 inline ml-2" />
-                              تاريخ النهاية
-                            </Label>
-                            <Input
-                              type="date"
-                              value={adForm.end_date}
-                              onChange={(e) => setAdForm({ ...adForm, end_date: e.target.value })}
-                            />
+                            <div className="space-y-2">
+                              <Label className="text-sm flex items-center gap-2">
+                                <span className="text-red-600">🔴</span>
+                                تاريخ النهاية
+                              </Label>
+                              <Input
+                                type="datetime-local"
+                                value={adForm.end_date}
+                                onChange={(e) => setAdForm({ ...adForm, end_date: e.target.value })}
+                                className="bg-white"
+                              />
+                              <p className="text-xs text-gray-500">
+                                {adForm.end_date ? `ينتهي: ${new Date(adForm.end_date).toLocaleDateString('ar-EG', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'بدون نهاية'}
+                              </p>
+                            </div>
                           </div>
+                          
+                          {adForm.start_date && adForm.end_date && (
+                            <div className="bg-white p-2 rounded border border-blue-200 text-sm">
+                              <span className="font-semibold text-blue-700">⏱️ المدة:</span>
+                              <span className="text-gray-700 mr-2">
+                                {Math.ceil((new Date(adForm.end_date) - new Date(adForm.start_date)) / (1000 * 60 * 60 * 24))} يوم
+                              </span>
+                            </div>
+                          )}
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
