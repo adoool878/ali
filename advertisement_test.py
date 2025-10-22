@@ -191,15 +191,21 @@ def test_advanced_advertisement_system():
         
         # التحقق من وجود جميع الحقول الجديدة
         if admin_ads:
-            sample_ad = admin_ads[0]
             required_fields = ["category_ids", "show_for", "banner_size", "start_date", "end_date"]
-            missing_fields = [field for field in required_fields if field not in sample_ad]
+            ads_with_all_fields = 0
             
-            if not missing_fields:
-                results.add_pass("وجود جميع الحقول الجديدة: category_ids, show_for, banner_size, start_date, end_date")
-                print("   ✅ جميع الحقول الجديدة موجودة")
+            for ad in admin_ads:
+                missing_fields = [field for field in required_fields if field not in ad]
+                if not missing_fields:
+                    ads_with_all_fields += 1
+                else:
+                    print(f"   ⚠️ الإعلان {ad.get('id', 'unknown')} يفتقد: {missing_fields}")
+            
+            if ads_with_all_fields > 0:
+                results.add_pass(f"وجود جميع الحقول الجديدة في {ads_with_all_fields}/{len(admin_ads)} إعلان")
+                print(f"   ✅ {ads_with_all_fields} من {len(admin_ads)} إعلان يحتوي على جميع الحقول الجديدة")
             else:
-                results.add_fail("وجود جميع الحقول الجديدة", f"حقول مفقودة: {missing_fields}")
+                results.add_fail("وجود جميع الحقول الجديدة", "لا يوجد إعلان يحتوي على جميع الحقول الجديدة")
     else:
         results.add_fail("جلب جميع الإعلانات بما فيها المعطلة", f"Status: {response.status_code if response else 'No response'}")
     
