@@ -798,14 +798,18 @@ const HomeFeed = () => {
             ) : (
               <div className="space-y-4">
                 {/* Feed Advertisements Carousel at the beginning */}
-                {advertisements.filter(ad => ad.position === 'feed').length > 0 && (
-                  <AdvertisementCarousel 
-                    ads={advertisements.filter(ad => ad.position === 'feed')}
-                    size="medium"
-                    autoPlay={true}
-                    interval={6000}
-                  />
-                )}
+                {(() => {
+                  const feedAds = advertisements.filter(ad => ad.position === 'feed');
+                  console.log('📰 Feed Ads:', feedAds.length, feedAds.map(ad => ad.title));
+                  return feedAds.length > 0 && (
+                    <AdvertisementCarousel 
+                      ads={feedAds}
+                      size="medium"
+                      autoPlay={true}
+                      interval={6000}
+                    />
+                  );
+                })()}
                 
                 {filteredPosts.map((post, index) => (
                   <React.Fragment key={post.id}>
