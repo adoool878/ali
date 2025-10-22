@@ -36,7 +36,7 @@ const AdvertisementCarousel = ({ ads, size = 'medium', autoPlay = true, interval
       <div className="overflow-hidden">
         <div
           className="flex transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(${currentIndex * 100}%)` }}
+          style={{ transform: `translateX(-${currentIndex * 100}%)` }}
         >
           {ads.map((ad, index) => (
             <div key={ad.id} className="min-w-full">
