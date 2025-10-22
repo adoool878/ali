@@ -1884,9 +1884,14 @@ async def get_all_advertisements():
     ads = await db.advertisements.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
     for ad in ads:
-        ad["created_at"] = datetime.fromisoformat(ad["created_at"])
-        if ad.get("expires_at"):
+        if isinstance(ad.get("created_at"), str):
+            ad["created_at"] = datetime.fromisoformat(ad["created_at"])
+        if ad.get("expires_at") and isinstance(ad.get("expires_at"), str):
             ad["expires_at"] = datetime.fromisoformat(ad["expires_at"])
+        if ad.get("start_date") and isinstance(ad.get("start_date"), str):
+            ad["start_date"] = datetime.fromisoformat(ad["start_date"])
+        if ad.get("end_date") and isinstance(ad.get("end_date"), str):
+            ad["end_date"] = datetime.fromisoformat(ad["end_date"])
     
     return ads
 
