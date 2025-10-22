@@ -373,6 +373,30 @@ frontend:
         agent: "main"
         comment: "تم تحديث Footer لعرض أيقونات التواصل الاجتماعي. يجلب social_links من settings API. يعرض فقط الروابط المُفعّلة (enabled=true). أيقونات ملونة مع hover effect. يدعم 8 منصات: Facebook, Twitter, Instagram, LinkedIn, YouTube, TikTok, Snapchat, WhatsApp."
 
+  - task: "Advertisement Display in HomeFeed"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/HomeFeed.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم دمج نظام الإعلانات في HomeFeed: (1) إضافة state للإعلانات. (2) إضافة fetchAdvertisements مع فلترة حسب القسم المختار و user_type. (3) عرض إعلان بعد كل 5 منشورات باستخدام index % 5. (4) دعم جميع أحجام البنر (small/medium/large). (5) إعادة جلب الإعلانات عند تغيير القسم."
+
+  - task: "Advertisement Management in Admin Dashboard"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة تبويب كامل لإدارة الإعلانات في لوحة الأدمن: (1) جدول عرض جميع الإعلانات مع الصورة والمعلومات. (2) نموذج إنشاء/تعديل شامل يحتوي: معلومات أساسية, اختيار موضع وحجم, checkboxes للأقسام المستهدفة, اختيار show_for (all/visitors/members), تحديد تاريخ البداية والنهاية, الأولوية, إعلان مدفوع. (3) أزرار تفعيل/تعطيل وتعديل وحذف. (4) دعم categories من API."
+
   - task: "Social Media Management in Admin"
     implemented: true
     working: "NA"
