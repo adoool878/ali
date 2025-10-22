@@ -169,25 +169,28 @@ def run_comprehensive_backend_tests():
     # 1. اختبار Authentication & Users
     test_authentication_and_users()
     
-    # 2. اختبار Posts
+    # 2. اختبار Advanced Advertisement System (المطلوب في المراجعة)
+    test_advanced_advertisement_system()
+    
+    # 3. اختبار Posts
     test_posts_functionality()
     
-    # 3. اختبار Comments
+    # 4. اختبار Comments
     test_comments_functionality()
     
-    # 4. اختبار Reactions
+    # 5. اختبار Reactions
     test_reactions_functionality()
     
-    # 5. اختبار Attachments
+    # 6. اختبار Attachments
     test_attachments_functionality()
     
-    # 6. اختبار AI Assistant
+    # 7. اختبار AI Assistant
     test_ai_assistant_functionality()
     
-    # 7. اختبار Pin/Unpin Posts Feature
+    # 8. اختبار Pin/Unpin Posts Feature
     test_pin_unpin_posts_functionality()
     
-    # 8. اختبار Admin Features
+    # 9. اختبار Admin Features
     test_admin_features()
 
 def test_authentication_and_users():
