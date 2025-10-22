@@ -103,6 +103,25 @@ const AdminDashboard = () => {
     is_active: true
   });
 
+  // Advertisements states
+  const [advertisements, setAdvertisements] = useState([]);
+  const [isAdDialogOpen, setIsAdDialogOpen] = useState(false);
+  const [editingAd, setEditingAd] = useState(null);
+  const [adForm, setAdForm] = useState({
+    title: '',
+    description: '',
+    image_url: '',
+    link_url: '',
+    position: 'feed',
+    banner_size: 'medium',
+    category_ids: [],
+    show_for: 'all',
+    is_paid: false,
+    priority: 5,
+    start_date: '',
+    end_date: ''
+  });
+
   // Reset Password states
   const [isResetPasswordDialogOpen, setIsResetPasswordDialogOpen] = useState(false);
   const [resetPasswordUserId, setResetPasswordUserId] = useState(null);
