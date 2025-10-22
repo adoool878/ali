@@ -618,6 +618,27 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleUploadAdImage = async (file) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const { data } = await axiosInstance.post('/admin/advertisements/upload-image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      // تحديث image_url في النموذج
+      setAdForm({ ...adForm, image_url: data.image_url });
+      toast.success('تم رفع الصورة بنجاح');
+    } catch (error) {
+      const errorMsg = typeof error.response?.data?.detail === 'string' 
+        ? error.response.data.detail 
+        : 'حدث خطأ في رفع الصورة';
+      toast.error(errorMsg);
+    }
+  };
+
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-yellow-50" data-testid="admin-dashboard">
