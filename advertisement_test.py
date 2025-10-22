@@ -292,8 +292,8 @@ def test_advanced_advertisement_system():
         # تحديث banner_size من "large" إلى "medium"
         # إضافة category_id جديد للقائمة
         additional_category_id = categories[1]["id"] if len(categories) > 1 else category_id
-    
-    update_data = {
+        
+        update_data = {
         "title": "إعلان تجريبي محدث",
         "description": "وصف الإعلان",
         "image_url": "https://example.com/image.jpg",
