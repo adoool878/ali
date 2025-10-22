@@ -843,6 +843,10 @@ def test_authentication_and_users():
         results.add_fail("تسجيل دخول admin@test.com", f"Status: {response.status_code if response else 'No response'}")
     
         # محاولة استخدام مستخدمين admin آخرين كبديل
+        existing_admin_credentials = [
+            ("admin@example.com", "admin123"),
+            ("moderator@test.com", "mod123")
+        ]
         for email, password in existing_admin_credentials:
             login_data = {"email": email, "password": password}
             response = test_api_call("POST", "/auth/login", json_data=login_data)
