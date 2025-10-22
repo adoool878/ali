@@ -284,10 +284,14 @@ def test_advanced_advertisement_system():
     print("✏️ 4. PATCH /api/admin/advertisements/{ad_id} - تحديث إعلان")
     print("="*60)
     
-    # تحديث show_for من "members" إلى "all"
-    # تحديث banner_size من "large" إلى "medium"
-    # إضافة category_id جديد للقائمة
-    additional_category_id = categories[1]["id"] if len(categories) > 1 else category_id
+    if not test_ad_id:
+        results.add_fail("تحديث الإعلان", "لا يوجد إعلان للاختبار")
+        print("   ❌ تخطي اختبار التحديث - لا يوجد إعلان")
+    else:
+        # تحديث show_for من "members" إلى "all"
+        # تحديث banner_size من "large" إلى "medium"
+        # إضافة category_id جديد للقائمة
+        additional_category_id = categories[1]["id"] if len(categories) > 1 else category_id
     
     update_data = {
         "title": "إعلان تجريبي محدث",
