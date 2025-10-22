@@ -1921,6 +1921,10 @@ async def create_advertisement(ad_data: AdvertisementCreate):
     
     await db.advertisements.insert_one(ad_dict)
     
+    # إزالة _id من MongoDB
+    if "_id" in ad_dict:
+        del ad_dict["_id"]
+    
     ad_dict["created_at"] = datetime.fromisoformat(ad_dict["created_at"])
     if ad_dict.get("expires_at"):
         ad_dict["expires_at"] = datetime.fromisoformat(ad_dict["expires_at"])
