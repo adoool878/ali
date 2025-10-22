@@ -261,7 +261,23 @@ def test_advanced_advertisement_system():
             results.add_fail("حفظ جميع الحقول بشكل صحيح", "بعض الحقول لم تُحفظ بشكل صحيح")
     else:
         results.add_fail("إنشاء إعلان بجميع الخيارات", f"Status: {response.status_code if response else 'No response'}")
-        return
+        print("   ⚠️ سيتم تخطي اختبارات التحديث والحذف بسبب فشل الإنشاء")
+        print("   ℹ️ سيتم اختبار الوظائف الأخرى باستخدام إعلان موجود")
+        
+        # استخدام إعلان موجود للاختبارات المتبقية
+        response = test_api_call("GET", "/admin/advertisements", headers=admin_headers)
+        if response and response.status_code == 200:
+            existing_ads = response.json()
+            # البحث عن إعلان يحتوي على الحقول الجديدة
+            for ad in existing_ads:
+                if all(field in ad for field in ["category_ids", "show_for", "banner_size"]):
+                    test_ad_id = ad["id"]
+                    print(f"   📋 استخدام إعلان موجود للاختبار: {test_ad_id}")
+                    break
+        
+        if not test_ad_id:
+            print("   ❌ لا يوجد إعلان مناسب للاختبار")
+            return
     
     # **4. PATCH /api/admin/advertisements/{ad_id} - تحديث إعلان**
     print("\n" + "="*60)
