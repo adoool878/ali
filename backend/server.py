@@ -1979,6 +1979,49 @@ async def delete_advertisement(ad_id: str):
     حذف إعلان (للأدمن)
     """
     result = await db.advertisements.delete_one({"id": ad_id})
+
+@api_router.post("/admin/advertisements/upload-image", dependencies=[Depends(require_admin)])
+async def upload_advertisement_image(file: UploadFile = File(...)):
+    """
+    رفع صورة إعلان (للأدمن)
+    """
+    # التحقق من نوع الملف
+    if not file.content_type.startswith('image/'):
+        raise HTTPException(status_code=400, detail="الملف يجب أن يكون صورة")
+    
+    # التحقق من حجم الملف (15MB كحد أقصى)
+    contents = await file.read()
+    file_size = len(contents)
+    MAX_SIZE = 15 * 1024 * 1024  # 15MB
+    
+    if file_size > MAX_SIZE:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"حجم الصورة يجب أن يكون أقل من {MAX_SIZE // (1024*1024)}MB"
+        )
+    
+    # إنشاء اسم ملف فريد
+    file_ext = Path(file.filename).suffix
+    unique_filename = f"ad_{uuid.uuid4()}{file_ext}"
+    
+    # مسار حفظ الملف
+    upload_dir = Path("/app/backend/uploads")
+    upload_dir.mkdir(exist_ok=True)
+    file_path = upload_dir / unique_filename
+    
+    # حفظ الملف
+    with open(file_path, 'wb') as f:
+        f.write(contents)
+    
+    # إرجاع رابط الصورة
+    image_url = f"/api/uploads/{unique_filename}"
+    
+    return {
+        "image_url": image_url,
+        "filename": unique_filename,
+        "size": file_size
+    }
+
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="الإعلان غير موجود")
     
