@@ -770,11 +770,13 @@ const HomeFeed = () => {
               </Card>
             )}
 
-            {/* Top Advertisement */}
-            {advertisements.length > 0 && advertisements.find(ad => ad.position === 'top') && (
-              <Advertisement 
-                ad={advertisements.find(ad => ad.position === 'top')} 
-                size={advertisements.find(ad => ad.position === 'top')?.banner_size || 'large'}
+            {/* Top Advertisements Carousel */}
+            {advertisements.filter(ad => ad.position === 'top').length > 0 && (
+              <AdvertisementCarousel 
+                ads={advertisements.filter(ad => ad.position === 'top')}
+                size="large"
+                autoPlay={true}
+                interval={5000}
               />
             )}
 
@@ -791,11 +793,13 @@ const HomeFeed = () => {
               </Card>
             ) : (
               <div className="space-y-4">
-                {/* Feed Advertisement at the beginning */}
-                {advertisements.length > 0 && advertisements.filter(ad => ad.position === 'feed').length > 0 && (
-                  <Advertisement 
-                    ad={advertisements.filter(ad => ad.position === 'feed')[0]} 
-                    size={advertisements.filter(ad => ad.position === 'feed')[0]?.banner_size || 'medium'}
+                {/* Feed Advertisements Carousel at the beginning */}
+                {advertisements.filter(ad => ad.position === 'feed').length > 0 && (
+                  <AdvertisementCarousel 
+                    ads={advertisements.filter(ad => ad.position === 'feed')}
+                    size="medium"
+                    autoPlay={true}
+                    interval={6000}
                   />
                 )}
                 
