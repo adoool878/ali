@@ -140,6 +140,7 @@ const AdminDashboard = () => {
     fetchKnowledgeBase();
     fetchCategories();
     fetchStaticPages();
+    fetchAdvertisements();
     
     // Auto-refresh every 15 seconds
     const interval = setInterval(() => {
