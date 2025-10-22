@@ -2038,6 +2038,50 @@ async def startup_event():
             page_dict["created_at"] = page_dict["created_at"].isoformat()
             page_dict["updated_at"] = page_dict["updated_at"].isoformat()
             await db.static_pages.insert_one(page_dict)
+    
+    # Create default advertisements if they don't exist
+    default_ads = [
+        {
+            "title": "📚 دورة التجارة الإلكترونية الشاملة",
+            "description": "تعلم التجارة الإلكترونية من الصفر حتى الاحتراف مع خصم 50% - استخدم كود: WELCOME50",
+            "image_url": "https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?w=400&h=200&fit=crop",
+            "link_url": "#",
+            "position": "top",
+            "is_paid": False,
+            "priority": 10
+        },
+        {
+            "title": "💡 استشارات مجانية",
+            "description": "احجز جلسة استشارية مجانية مع خبراء التسويق الإلكتروني",
+            "image_url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&h=400&fit=crop",
+            "link_url": "#",
+            "position": "sidebar",
+            "is_paid": False,
+            "priority": 5
+        },
+        {
+            "title": "🎯 أدوات التسويق الذكية",
+            "description": "اكتشف أفضل أدوات التسويق بالذكاء الاصطناعي - عرض خاص لأعضاء المجتمع",
+            "image_url": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=300&fit=crop",
+            "link_url": "#",
+            "position": "feed",
+            "is_paid": True,
+            "priority": 8
+        }
+    ]
+    
+    for ad_data in default_ads:
+        existing = await db.advertisements.find_one({"title": ad_data["title"]})
+        if not existing:
+            ad = {
+                "id": str(uuid.uuid4()),
+                **ad_data,
+                "is_active": True,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "expires_at": None
+            }
+            await db.advertisements.insert_one(ad)
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
