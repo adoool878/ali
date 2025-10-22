@@ -271,6 +271,31 @@ class AIAskResponse(BaseModel):
     conversation_id: str
     answer: str
 
+
+class Advertisement(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    link_url: Optional[str] = None
+    position: Literal["top", "sidebar", "feed"] = "sidebar"  # موقع الإعلان
+    is_active: bool = True
+    is_paid: bool = False
+    priority: int = 0  # الأولوية (الأعلى يظهر أولاً)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    expires_at: Optional[datetime] = None
+
+class AdvertisementCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    link_url: Optional[str] = None
+    position: Literal["top", "sidebar", "feed"] = "sidebar"
+    is_paid: bool = False
+    priority: int = 0
+    expires_at: Optional[datetime] = None
+
 class StaticPage(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
