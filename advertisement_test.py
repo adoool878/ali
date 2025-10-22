@@ -335,8 +335,12 @@ def test_advanced_advertisement_system():
     print("🔄 5. PATCH /api/admin/advertisements/{ad_id}/toggle - تفعيل/تعطيل")
     print("="*60)
     
-    # تعطيل الإعلان (is_active = false)
-    response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
+    if not test_ad_id:
+        results.add_fail("تفعيل/تعطيل الإعلان", "لا يوجد إعلان للاختبار")
+        print("   ❌ تخطي اختبار التفعيل/التعطيل - لا يوجد إعلان")
+    else:
+        # تعطيل الإعلان (is_active = false)
+        response = test_api_call("PATCH", f"/admin/advertisements/{test_ad_id}/toggle", headers=admin_headers)
     if response and response.status_code == 200:
         toggle_result = response.json()
         if not toggle_result.get("is_active", True):
