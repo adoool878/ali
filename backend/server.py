@@ -2024,10 +2024,17 @@ async def upload_advertisement_image(file: UploadFile = File(...)):
         "size": file_size
     }
 
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="الإعلان غير موجود")
+@api_router.get("/uploads/{filename}")
+async def serve_uploaded_file(filename: str):
+    """
+    خدمة الملفات المرفوعة
+    """
+    file_path = Path("/app/backend/uploads") / filename
     
-    return {"message": "تم حذف الإعلان بنجاح"}
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="الملف غير موجود")
+    
+    return FileResponse(file_path)
 
 
 app.include_router(api_router)
