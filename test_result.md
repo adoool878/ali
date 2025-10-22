@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "نظام إعلانات متقدم مع خيارات عرض مخصصة: 1) ربط الإعلانات بالأقسام (كل قسم يعرض إعلانات مخصصة) 2) خيارات عرض للزوار/الأعضاء 3) تحديد تاريخ بداية ونهاية للإعلان 4) خيارات الموضع والحجم responsive للجوال والكمبيوتر"
+user_problem_statement: "تحسينات نظام الإعلانات: 1) رفع صورة البنر من لوحة التحكم 2) توضيح مقاسات البنرات المناسبة 3) تحسين عرض التواريخ مع datetime-local 4) carousel متحرك للإعلانات المتعددة 5) إصلاح مشكلة ObjectId serialization"
 
 backend:
   - task: "Authentication System"
