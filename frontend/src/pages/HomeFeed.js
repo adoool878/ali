@@ -984,6 +984,15 @@ const HomeFeed = () => {
                       </div>
                     </CardContent>
                   </Card>
+                  
+                  {/* إضافة إعلان بعد كل 5 منشورات */}
+                  {(index + 1) % 5 === 0 && advertisements.length > 0 && (
+                    <Advertisement 
+                      ad={advertisements[Math.floor((index + 1) / 5) % advertisements.length]} 
+                      size={advertisements[Math.floor((index + 1) / 5) % advertisements.length]?.banner_size || 'medium'}
+                    />
+                  )}
+                  </React.Fragment>
                 ))}
               </div>
             )}
