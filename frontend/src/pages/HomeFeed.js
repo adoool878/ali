@@ -194,7 +194,6 @@ const HomeFeed = () => {
       
       const { data } = await axiosInstance.get('/advertisements', { params });
       setAdvertisements(data);
-      console.log('✅ تم جلب الإعلانات:', data.length, 'إعلان');
     } catch (error) {
       console.error('Error fetching advertisements:', error);
       setAdvertisements([]);
