@@ -771,14 +771,18 @@ const HomeFeed = () => {
             )}
 
             {/* Top Advertisements Carousel */}
-            {advertisements.filter(ad => ad.position === 'top').length > 0 && (
-              <AdvertisementCarousel 
-                ads={advertisements.filter(ad => ad.position === 'top')}
-                size="large"
-                autoPlay={true}
-                interval={5000}
-              />
-            )}
+            {(() => {
+              const topAds = advertisements.filter(ad => ad.position === 'top');
+              console.log('🔝 Top Ads:', topAds.length, topAds.map(ad => ad.title));
+              return topAds.length > 0 && (
+                <AdvertisementCarousel 
+                  ads={topAds}
+                  size="large"
+                  autoPlay={true}
+                  interval={5000}
+                />
+              );
+            })()}
 
             {/* Posts List */}
             {loading ? (
